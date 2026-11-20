@@ -31,7 +31,7 @@ function Avatar({ name, index }: { name: string; index: number }) {
   return (
     <span
       aria-hidden
-      className={`grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-bold text-white ring-2 ring-panel ${AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]}`}
+      className={`grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-bold text-white ring-2 ring-surface ${AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]}`}
     >
       {name[0]?.toUpperCase()}
     </span>
@@ -58,11 +58,19 @@ export async function SiteChat({ locale }: Props) {
   return (
     <aside
       aria-label={t("label")}
-      className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-panel"
+      className="relative isolate flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface/80 shadow-[var(--shadow-card)] backdrop-blur-md"
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgb(31_122_82/0.14),transparent_55%),radial-gradient(ellipse_60%_40%_at_100%_100%,rgb(95_199_154/0.08),transparent_50%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-10 top-20 -z-10 size-36 rounded-full bg-brand/10 blur-3xl"
+      />
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.05] px-4">
         <span className="flex items-center gap-2 text-sm font-semibold">
-          <span className="size-1.5 rounded-full bg-emerald-400" />
+          <span className="size-1.5 rounded-full bg-secondary shadow-[0_0_8px_rgb(95_199_154/0.55)]" />
           {t("title")}
           <ChevronDownIcon className="size-3 text-muted" />
         </span>
@@ -89,7 +97,13 @@ export async function SiteChat({ locale }: Props) {
                 </p>
               </div>
               <span className="relative block h-[5.5rem] w-[3.7rem] shrink-0 rotate-6 overflow-hidden rounded-lg shadow-[0_10px_24px_-8px_rgb(0_0_0_/_0.8)] ring-2 ring-amber-200/80">
-                <CardImage slug={showcase.slug} name={showcase.name} imagePath={showcase.image_path} />
+                <CardImage
+                  slug={showcase.slug}
+                  name={showcase.name}
+                  imagePath={showcase.image_path}
+                  focusX={showcase.image_focus_x}
+                  focusY={showcase.image_focus_y}
+                />
               </span>
             </div>
           </li>
@@ -99,7 +113,7 @@ export async function SiteChat({ locale }: Props) {
       </ul>
 
       <div className="shrink-0 border-t border-white/[0.05] p-3">
-        <div className="flex items-center gap-2 rounded-xl border border-border bg-[#16161b] px-3 py-1.5">
+        <div className="flex items-center gap-2 rounded-xl border border-border bg-ink/60 px-3 py-1.5">
           <input
             type="text"
             disabled

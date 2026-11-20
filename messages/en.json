@@ -232,6 +232,14 @@
     "title": "Card chrome",
     "subtitle": "One card per rarity, front and back. Local development only."
   },
+  "DevCardFocus": {
+    "title": "Re-centre card art",
+    "subtitle": "Click the photo where the animal's head is: the card preview follows. Local development only.",
+    "save": "Save",
+    "reset": "Centre",
+    "saved": "Saved",
+    "error": "Could not save"
+  },
   "Profile": {
     "settingsTitle": "Public profile",
     "settingsSubtitle": "Bio, visibility, and showcase card on your player page.",

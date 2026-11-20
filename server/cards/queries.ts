@@ -11,6 +11,8 @@ type CardQueryRow = {
   iucn_status: IucnStatus | null;
   rarity: CardRarity;
   image_path: string | null;
+  image_focus_x: number;
+  image_focus_y: number;
   farm_rate_base: number;
   stats: CardStats;
   card_translations: {
@@ -27,6 +29,8 @@ const CARD_COLUMNS = `
   iucn_status,
   rarity,
   image_path,
+  image_focus_x,
+  image_focus_y,
   farm_rate_base,
   stats,
   card_translations ( locale, name, description )
@@ -43,6 +47,8 @@ function mapCard(row: CardQueryRow, locale: string): CatalogCard | null {
     iucn_status: row.iucn_status,
     rarity: row.rarity,
     image_path: row.image_path,
+    image_focus_x: Number(row.image_focus_x),
+    image_focus_y: Number(row.image_focus_y),
     farm_rate_base: Number(row.farm_rate_base),
     stats: row.stats,
     name: translation.name,

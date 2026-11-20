@@ -25,6 +25,8 @@ export type RevealedCard = {
   iucn_status: IucnStatus | null;
   description: string;
   image_path: string | null;
+  image_focus_x: number;
+  image_focus_y: number;
   stats: { power: number; defense: number; speed: number };
 };
 
@@ -154,6 +156,8 @@ export function BoosterShop({ locale, boosters, isLoggedIn }: Props) {
                 iucn_status: revealed[revealIndex].iucn_status,
                 rarity: revealed[revealIndex].rarity,
                 image_path: revealed[revealIndex].image_path,
+                image_focus_x: revealed[revealIndex].image_focus_x,
+                image_focus_y: revealed[revealIndex].image_focus_y,
                 farm_rate_base: 0,
                 stats: revealed[revealIndex].stats,
                 name: revealed[revealIndex].name,
@@ -180,6 +184,8 @@ export function BoosterShop({ locale, boosters, isLoggedIn }: Props) {
                         iucn_status: card.iucn_status,
                         rarity: card.rarity,
                         image_path: card.image_path,
+                        image_focus_x: card.image_focus_x,
+                        image_focus_y: card.image_focus_y,
                         farm_rate_base: 0,
                         stats: card.stats,
                         name: card.name,

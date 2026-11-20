@@ -47,7 +47,8 @@ export function loadWorkFile(): WorkFile {
   if (!existsSync(WORK_PATH)) return { version: 1, entries: {} };
   const work = JSON.parse(readFileSync(WORK_PATH, "utf8")) as WorkFile;
   for (const [slug, entry] of Object.entries(work.entries)) {
-    work.entries[slug] = { ...createWorkEntry(slug, entry.scientificName, entry.pinnedQid), ...entry };
+    const { imageCandidates: _legacy, ...rest } = entry as WorkEntry & { imageCandidates?: unknown };
+    work.entries[slug] = { ...createWorkEntry(slug, entry.scientificName, entry.pinnedQid), ...rest };
   }
   return work;
 }
@@ -55,6 +56,7 @@ export function loadWorkFile(): WorkFile {
 export function saveWorkFile(work: WorkFile): void {
   mkdirSync(DATA_DIR, { recursive: true });
   for (const entry of Object.values(work.entries)) {
+    delete (entry as WorkEntry & { imageCandidates?: unknown }).imageCandidates;
     Object.assign(entry, evaluateEntry(entry));
   }
   const tmp = `${WORK_PATH}.tmp`;

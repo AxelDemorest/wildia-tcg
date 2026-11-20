@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyNameOverrides,
   createWorkEntry,
+  ensureVernacularNames,
   evaluateEntry,
   type WorkEntry,
 } from "@/lib/cards/import/work-entry";
@@ -43,22 +44,9 @@ describe("evaluateEntry", () => {
     expect(evaluateEntry(entry).status).toBe("rejected");
   });
 
-  it("needs review without a confident image", () => {
-    const entry = fetchedEntry({
-      image: null,
-      imageCandidates: [
-        {
-          pixabayId: 2,
-          pageUrl: "",
-          previewUrl: "",
-          user: "",
-          tags: "otter",
-          score: 2,
-          query: "otter",
-        },
-      ],
-    });
-    expect(evaluateEntry(entry)).toEqual({ flags: ["image_uncertain"], status: "needs_review" });
+  it("needs review when Pixabay search found nothing to download", () => {
+    const entry = fetchedEntry({ image: null, imageSearchedAt: "2026-11-01T00:00:00.000Z" });
+    expect(evaluateEntry(entry)).toEqual({ flags: ["image_missing"], status: "needs_review" });
   });
 
   it("flags a scientific-name title until approved or renamed", () => {
@@ -78,7 +66,7 @@ describe("evaluateEntry", () => {
     expect(evaluateEntry(renamed).status).toBe("ready");
   });
 
-  it("needs review until WebP conversion", () => {
+  it("is ready with a downloaded JPEG (WebP is a publish-time step)", () => {
     const entry = fetchedEntry({
       image: {
         ...fetchedEntry().image!,
@@ -86,7 +74,46 @@ describe("evaluateEntry", () => {
         contentType: "image/jpeg",
       },
     });
-    expect(evaluateEntry(entry)).toEqual({ flags: ["image_not_webp"], status: "needs_review" });
+    expect(evaluateEntry(entry)).toEqual({ flags: [], status: "ready" });
+  });
+
+  it("infers a French vernacular name from the lead extract", () => {
+    const entry = fetchedEntry({
+      scientificName: "Canis lupus",
+      translations: {
+        fr: {
+          wikipediaTitle: "Canis lupus",
+          name: "Canis lupus",
+          extract:
+            "Canis lupus, le Loup, plus spécifiquement désigné sous le nom de Loup gris, est une espèce de canidés.",
+          description: "x",
+        },
+        en: { wikipediaTitle: "Wolf", name: "Wolf", extract: "x", description: "x" },
+      },
+    });
+    ensureVernacularNames(entry);
+    expect(entry.translations.fr?.name).toBe("Loup");
+    expect(evaluateEntry(entry).flags).not.toContain("name_is_scientific");
+  });
+
+  it("infers a French name from « Le … ou … est »", () => {
+    const entry = createWorkEntry("oryctolagus-cuniculus", "Oryctolagus cuniculus", null);
+    entry.fetchedAt = "2026-11-01T00:00:00.000Z";
+    entry.rarity = "uncommon";
+    entry.translations = {
+      fr: {
+        wikipediaTitle: "Oryctolagus cuniculus",
+        name: "Oryctolagus cuniculus",
+        extract:
+          "Le Lapin de garenne ou Lapin commun est une espèce de mammifères lagomorphes de la famille des Léporidés.",
+        description: "x",
+      },
+      en: { wikipediaTitle: "European rabbit", name: "European rabbit", extract: "x", description: "x" },
+    };
+    entry.imageSearchedAt = "2026-11-01T00:00:00.000Z";
+    entry.image = fetchedEntry().image;
+    ensureVernacularNames(entry);
+    expect(entry.translations.fr?.name).toBe("Lapin de garenne");
   });
 
   it("stays published until content changes", () => {

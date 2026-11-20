@@ -39,25 +39,25 @@ Côté visible d’une carte retournée : nom de l’espèce, illustration en ap
 _Avoid_: Recto, card front, vignette (quand on parle de la carte elle-même)
 
 **Classeur** :
-Inventaire des cartes qu’un joueur possède : une ligne par espèce avec sa quantité ; l’écran de tri du classeur et la vitrine en monde classeur s’appuient sur le même inventaire (une représentation par espèce en 3D).
+Inventaire des cartes qu’un joueur possède : une ligne par espèce avec sa quantité ; l’onglet classeur du **profil joueur**, la **vitrine (profil)** et le **monde classeur** s’appuient sur le même inventaire (une représentation par espèce en 3D).
 _Avoid_: Collection (comme nom d’écran), binder
 
 ## Profil joueur
 
 **Profil joueur** :
-Identité affichée d’un compte (nom, bio, bannière, carte vitrine) ; peut être rendu visible aux autres ou gardé privé par le titulaire.
+Hub d’identité et de collection d’un **compte joueur** : identité (avatar, pseudo, bio, bannière, date d’inscription), statistiques du classeur, **vitrine (profil)**, classeur complet et accès aux paramètres ; routes sous `players/{id}` (`collection`, `stats`, `showcase`, `settings`). La racine `players/{id}` n’agrège pas les autres onglets : elle affiche uniquement l’identité (bio et métadonnées), sans récapitulatif de collection ni vitrine. Peut être rendu visible aux autres ou gardé privé par le titulaire.
 _Avoid_: Page user, profil compte
 
 **Visibilité du classeur (autres joueurs)** :
-Un visiteur ne peut parcourir le classeur d’un autre joueur (y compris en vitrine 3D) que si le profil de ce titulaire est **public** ; le titulaire accède toujours à son propre classeur, même profil privé.
+Un visiteur ne peut parcourir le **classeur** ni la **vitrine (profil)** d’un autre joueur, ni entrer dans son **monde classeur**, que si le profil de ce titulaire est **public** ; le titulaire accède toujours à l’ensemble de son profil, même profil privé.
 _Avoid_: Partage collection, toggle classeur
 
-**Carte vitrine** :
-Espèce choisie par le titulaire pour représenter son profil ; dans le monde classeur, elle est toujours incluse dans les espèces affichées si le titulaire la possède encore, même au-delà du plafond d’affichage, et y est mise en avant visuellement.
-_Avoid_: Featured card, carte du profil
+**Vitrine (profil)** :
+Jusqu’à **six** espèces que le titulaire met en avant sur son profil, dans l’ordre qu’il choisit ; chaque emplacement ne peut référencer qu’une carte qu’il possède encore. Affichée sur l’onglet vitrine du profil ; les emplacements remplis sont aussi garantis dans le **monde classeur** (s’ils ne sont pas déjà parmi les espèces sélectionnées par rareté), avec mise en avant visuelle.
+_Avoid_: Featured card, carte du profil, showcase
 
 **Monde classeur** :
-Vitrine 3D partagée (même décor pour tous) où flottent les espèces du classeur, disposées en anneaux selon la rareté ; au plus **80** espèces y sont montrées, les plus rares en priorité (carte vitrine réservée), avec indication du total et renvoi vers le classeur 2D. Classeur vide : décor sans cartes et message invitant le titulaire à ouvrir des boosters. Accessible depuis le profil (`Voir le monde classeur`), y compris pour un visiteur non connecté si le profil est public.
+Expérience 3D partagée (même décor pour tous) où flottent les espèces du classeur, disposées en anneaux selon la rareté ; au plus **80** espèces y sont montrées, les plus rares en priorité, avec les emplacements remplis de la **vitrine (profil)** réservés si le titulaire les possède encore. Indication du total et renvoi vers `players/{id}/collection`. Classeur vide : décor sans cartes et message invitant le titulaire à ouvrir des boosters. Accessible depuis le profil (bouton dédié), y compris pour un visiteur non connecté si le profil est public.
 _Avoid_: Binder world, galerie 3D, scène WebGL
 
 ## Signalement et qualité des cartes
@@ -127,3 +127,25 @@ _Avoid_: Slot (dans l’UI seulement si besoin)
 **Boutique premium** (futur) :
 Achats en monnaie réelle, séparés de la boutique boosters et du catalogue cartes.
 _Avoid_: IAP shop, store
+
+## Salon joueur
+
+**Salon (site)** :
+Fil de discussion global affiché sur le site, séparé par langue d’interface (`fr`, `en`) : chaque salon ne montre que les entrées de sa langue.
+_Avoid_: Chat global, channel Discord
+
+**Fil du salon** :
+Chronologie unique des entrées du salon, du plus ancien au plus récent affiché, mêlant messages texte et annonces de tirage mythique selon l’horodatage.
+_Avoid_: Timeline, feed
+
+**Message du salon** :
+Texte envoyé par un joueur connecté dans un salon donné ; identité affichée via pseudo et avatar figés à l’envoi.
+_Avoid_: Chat message, post
+
+**Annonce de tirage mythique (salon)** :
+Entrée automatique du fil lorsqu’une ouverture de booster ajoute une carte de rareté mythique à la collection du joueur ; mise en avant visuelle dédiée dans le fil.
+_Avoid_: System message, notification pull
+
+**Rétention du salon** :
+Les entrées du fil sont conservées vingt-quatre heures après leur création puis retirées ; rien n’est archivé au-delà.
+_Avoid_: TTL technique, purge cron

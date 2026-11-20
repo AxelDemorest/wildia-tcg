@@ -63,6 +63,8 @@ export function TradingCard(props: Props) {
             slug={card.slug}
             name={card.name}
             imagePath={card.image_path}
+            focusX={card.image_focus_x}
+            focusY={card.image_focus_y}
             priority={priorityImage}
           />
           {card.iucn_status && <IucnSeal status={card.iucn_status} />}

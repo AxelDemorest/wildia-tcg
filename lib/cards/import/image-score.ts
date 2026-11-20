@@ -43,9 +43,6 @@ const REJECTED_TAGS = [
   "timbre",
 ];
 
-/** Minimum score for a hit to be picked without human review. */
-export const AUTO_PICK_MIN_SCORE = 4;
-
 function splitTags(tags: string): string[] {
   return tags
     .split(",")
@@ -104,9 +101,4 @@ export function rankImageHits<T extends ImageHit>(hits: readonly T[], names: Ima
   return hits
     .map((hit) => ({ ...hit, ...scoreImageHit(hit, names) }))
     .sort((a, b) => b.score - a.score);
-}
-
-/** A hit is auto-picked only when its tags name the species and nothing suggests a non-photo. */
-export function isAutoPickable(hit: ImageScore): boolean {
-  return hit.matchedName && !hit.penalized && hit.score >= AUTO_PICK_MIN_SCORE;
 }

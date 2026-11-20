@@ -4,7 +4,12 @@
  * Wikipedia: display title (card name) and lead extract (card description).
  */
 import { rarityFromIucnStatus } from "@/lib/cards/iucn";
-import { applyNameOverrides, CARD_LOCALES, type WorkEntry } from "@/lib/cards/import/work-entry";
+import {
+  applyNameOverrides,
+  CARD_LOCALES,
+  ensureVernacularNames,
+  type WorkEntry,
+} from "@/lib/cards/import/work-entry";
 import { wikimediaUserAgent } from "./lib/env";
 import { sleep } from "./lib/http";
 import {
@@ -82,6 +87,7 @@ async function fillEntry(entry: WorkEntry, lookup: TaxonLookup): Promise<void> {
   }
 
   applyNameOverrides(entry);
+  ensureVernacularNames(entry);
   entry.flags = [...new Set(flags)];
   entry.fetchedAt = new Date().toISOString();
   entry.publishedAt = null;

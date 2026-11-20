@@ -32,6 +32,9 @@ export type CardRow = {
   iucn_status: IucnStatus | null;
   rarity: CardRarity;
   image_path: string | null;
+  /** Focal point of the art in percent (0–100); 50/50 is centred. */
+  image_focus_x: number;
+  image_focus_y: number;
   farm_rate_base: number;
   stats: CardStats;
 };

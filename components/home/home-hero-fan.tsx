@@ -75,7 +75,14 @@ export function HomeHeroFan({ cards }: Props) {
                   href={`/cards/${card.slug}`}
                   className={`relative block aspect-[2/3] overflow-hidden rounded-xl bg-[#0f1a15] p-1.5 shadow-[0_30px_50px_-20px_rgb(0_0_0_/_0.8)] ring-2 focus-visible:outline-none focus-visible:ring-brand ${RARITY_RING[card.rarity]}`}
                 >
-                  <CardImage slug={card.slug} name={card.name} imagePath={card.image_path} priority={index < 2} />
+                  <CardImage
+                    slug={card.slug}
+                    name={card.name}
+                    imagePath={card.image_path}
+                    focusX={card.image_focus_x}
+                    focusY={card.image_focus_y}
+                    priority={index < 2}
+                  />
                   <span
                     aria-hidden
                     className="pointer-events-none absolute inset-0 bg-[linear-gradient(130deg,rgb(255_255_255_/_0.28)_0%,transparent_35%,transparent_65%,rgb(95_208_255_/_0.18)_100%)]"

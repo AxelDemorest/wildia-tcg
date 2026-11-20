@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  allowedDevOrigins: ['127.0.0.1'],
   images: {
     remotePatterns: [
       {

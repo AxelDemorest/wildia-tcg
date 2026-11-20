@@ -232,6 +232,14 @@
     "title": "Chrome des cartes",
     "subtitle": "Une carte par rareté, face et dos. Réservé au développement local."
   },
+  "DevCardFocus": {
+    "title": "Recentrer les images",
+    "subtitle": "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit. Réservé au développement local.",
+    "save": "Enregistrer",
+    "reset": "Centrer",
+    "saved": "Enregistré",
+    "error": "Échec de l’enregistrement"
+  },
   "Profile": {
     "settingsTitle": "Profil public",
     "settingsSubtitle": "Bio, visibilité et carte vitrine affichées sur votre page joueur.",

@@ -31,7 +31,7 @@ export default async function SiteLayout({ children, params }: Props) {
         </div>
 
         <div className="sticky top-[7.25rem] hidden h-[calc(100dvh-8.25rem)] w-[19rem] shrink-0 xl:block">
-          <Suspense fallback={<div className="h-full rounded-2xl border border-border bg-panel" aria-hidden />}>
+          <Suspense fallback={<div className="h-full rounded-2xl border border-border bg-surface/80 backdrop-blur-md" aria-hidden />}>
             <SiteChat locale={locale} />
           </Suspense>
         </div>

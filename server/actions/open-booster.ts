@@ -36,6 +36,8 @@ async function enrichCards(locale: string, result: OpenBoosterResult) {
           iucn_status: null,
           description: "",
           image_path: null,
+          image_focus_x: 50,
+          image_focus_y: 50,
           stats: { power: 0, defense: 0, speed: 0 },
         };
       }
@@ -46,6 +48,8 @@ async function enrichCards(locale: string, result: OpenBoosterResult) {
         iucn_status: catalog.iucn_status,
         description: catalog.description,
         image_path: catalog.image_path,
+        image_focus_x: catalog.image_focus_x,
+        image_focus_y: catalog.image_focus_y,
         stats: catalog.stats,
       };
     }),
