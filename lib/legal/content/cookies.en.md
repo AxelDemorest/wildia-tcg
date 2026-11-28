@@ -6,8 +6,9 @@ A cookie is a small file your browser keeps when you visit a website. {{publishe
 
 All of them are strictly necessary, so they do not require your consent.
 
-- **Sign-in**: the session cookies of Supabase, our authentication service, keep you signed in to your player account. A verification cookie (PKCE) is also set when you start an e-mail sign-up or a sign-in with Google or Discord; it is used to finish that sign-in securely.
-- **Language**: the `NEXT_LOCALE` cookie remembers the language you chose, French or English.
+- **Sign-in**: the session cookies of Supabase, our authentication service, keep you signed in to your player account. They are named `sb-…-auth-token` (sometimes split into `sb-…-auth-token.0`, `sb-…-auth-token.1`) and last 400 days at most.
+- **Sign-in verification**: verification cookies (PKCE), whose names end in `-code-verifier` (for example `sb-…-auth-token-code-verifier`), are set when you start an e-mail sign-up or a sign-in with Google or Discord; they are used to finish that sign-in securely. They are normally deleted once the sign-in is complete; otherwise they expire after 400 days at most.
+- **Language**: the `NEXT_LOCALE` cookie remembers the language you chose, French or English. It is a session cookie: it disappears when you close your browser.
 
 ## What we do not use
 

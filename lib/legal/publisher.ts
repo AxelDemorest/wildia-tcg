@@ -13,4 +13,7 @@ export const PUBLISHER = {
   rgpdEmail: "[E-mail données personnelles à compléter]",
   contentReportEmail: "[E-mail de signalement de contenu à compléter]",
   host: "[Nom et adresse de l’hébergeur à compléter]",
+  emailProvider: "[Prestataire d’envoi des e-mails transactionnels (SMTP) à compléter]",
+  dataRegion: "[Régions d’hébergement de Supabase et de Vercel à compléter]",
+  logRetention: "[Durée de conservation des journaux techniques à compléter]",
 } as const;
