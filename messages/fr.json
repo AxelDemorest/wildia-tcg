@@ -369,6 +369,10 @@
       "failed": "Échec de l’envoi."
     }
   },
+  "Legal": {
+    "effectiveDate": "En vigueur au {date}",
+    "bindingNotice": "Cette traduction est fournie à titre informatif. La version française fait foi."
+  },
   "ComingSoon": {
     "title": "WILDIA TCG — Bientôt disponible",
     "description": "Ouvre des boosters et complète ta collection d'animaux. Le site arrive très bientôt.",
