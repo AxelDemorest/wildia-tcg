@@ -1,5 +1,9 @@
+import contestPrivacyEn from "@/lib/legal/content/contest-privacy.en.md?raw";
+import contestPrivacyFr from "@/lib/legal/content/contest-privacy.fr.md?raw";
 import cookiesEn from "@/lib/legal/content/cookies.en.md?raw";
 import cookiesFr from "@/lib/legal/content/cookies.fr.md?raw";
+import legalNoticeEn from "@/lib/legal/content/legal-notice.en.md?raw";
+import legalNoticeFr from "@/lib/legal/content/legal-notice.fr.md?raw";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEffectiveDate } from "@/lib/legal/effective-date";
 import { fillPlaceholders } from "@/lib/legal/placeholders";
@@ -19,6 +23,16 @@ const DOCUMENTS = {
     effectiveDate: "2026-12-01",
     title: { fr: "Politique cookies", en: "Cookie policy" },
     body: { fr: cookiesFr, en: cookiesEn },
+  },
+  "contest-privacy": {
+    effectiveDate: "2026-12-01",
+    title: { fr: "Politique de confidentialité concours", en: "Contest privacy policy" },
+    body: { fr: contestPrivacyFr, en: contestPrivacyEn },
+  },
+  "legal-notice": {
+    effectiveDate: "2026-12-01",
+    title: { fr: "Mentions légales", en: "Legal notice" },
+    body: { fr: legalNoticeFr, en: legalNoticeEn },
   },
 } satisfies Record<string, LegalSource>;
 

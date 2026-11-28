@@ -9,6 +9,7 @@ export const PUBLISHER = {
   siret: "[SIRET à compléter si applicable]",
   publicationDirector: "[Directeur de la publication à compléter]",
   contactEmail: "[E-mail de contact à compléter]",
+  phone: "[Téléphone à compléter]",
   rgpdEmail: "[E-mail données personnelles à compléter]",
   contentReportEmail: "[E-mail de signalement de contenu à compléter]",
   host: "[Nom et adresse de l’hébergeur à compléter]",

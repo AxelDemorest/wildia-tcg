@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import comingSoonImage from "@/assets/coming-soon.png";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { LegalLinks } from "@/components/coming-soon/legal-links";
 import { ContestSection } from "@/components/coming-soon/contest-section";
 import { BrandWordmark } from "@/components/layout/brand-wordmark";
 
@@ -44,6 +45,7 @@ export default async function ComingSoonPage({ params }: Props) {
           </p>
 
           <ContestSection locale={locale} />
+          <LegalLinks />
         </div>
       </section>
 
