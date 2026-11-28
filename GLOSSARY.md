@@ -20,6 +20,14 @@ _Avoid_: Login (comme nom métier), sign-in
 Visiteur qui a une session active sur un compte joueur.
 _Avoid_: Utilisateur authentifié, logged-in user
 
+**Écran d’acceptation** :
+Étape unique après la première connexion d’un compte joueur créé par Google ou Discord, ou quand les CGU ou la politique de confidentialité du jeu changent de version : le joueur y accepte les deux textes avant de jouer. S’il refuse, il peut se déconnecter ou supprimer son compte tout de suite.
+_Avoid_: Consentement, opt-in, onboarding
+
+**Version acceptée** :
+Version des CGU et de la politique de confidentialité du jeu que le titulaire d’un compte joueur a acceptée, conservée avec son compte ; elle n’est visible que de lui et du serveur. Quand une nouvelle version entre en vigueur, l’écran d’acceptation revient une fois.
+_Avoid_: Consentement, opt-in, onboarding
+
 ## Administration (équipe Wildia)
 
 **Équipe Wildia** :
@@ -191,3 +199,21 @@ _Avoid_: Config, settings (libellé métier), réglages admin
 **Historique des paramètres** :
 Trace de chaque changement d’un paramètre du jeu (qui, quand, valeur avant et après), du plus récent au plus ancien ; une ligne peut être **restaurée** après confirmation, ce qui remet sa valeur « Avant » et ajoute elle-même une ligne.
 _Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces)
+
+## Pages légales et concours
+
+**Page légale** :
+Liste des documents juridiques du site (mentions légales, politique de confidentialité, CGU, cookies, crédits et attributions, confidentialité du concours, transparence des tirages), lisibles par tout visiteur en français et en anglais, le texte français faisant foi. Chaque document affiche sa date d’effet ; tout changement est une nouvelle version.
+_Avoid_: Footer légal, CGU (pour l’ensemble), disclaimer
+
+**Transparence des tirages** :
+Texte fixe sur la boutique boosters (fenêtre boutique, emplacements, épuisement, pièces) complété, pour chaque définition de booster active, de son prix en pièces, du nombre de cartes par ouverture, des chances par rareté et de sa part des emplacements boutique ; ces valeurs sont toujours égales aux paramètres du jeu en vigueur.
+_Avoid_: Taux de drop, loot table
+
+**Politique de confidentialité concours** :
+Ce qui est fait de l’adresse e-mail d’un participant au concours, qui n’a pas de compte joueur ; distincte de la politique de confidentialité du jeu.
+_Avoid_: Privacy du concours, RGPD concours
+
+**Concours** :
+Jeu promotionnel où un visiteur participe avec sa seule adresse e-mail, sans compte joueur ; chaque concours a sa propre liste de participants.
+_Avoid_: Giveaway, tirage au sort (le mode de désignation n’est pas défini ici)
