@@ -60,7 +60,7 @@ where user_id = (select id from auth.users where lower(email) = lower('prenom.no
 
 Exécuter ce `delete` seul dans son propre fichier (`-f`) ou dans l’éditeur SQL du Studio.
 
-Supprimer un compte supprime aussi son rôle (suppression en cascade). Quand un écran de gestion des rôles existera, garder au moins un super administrateur pour que quelqu’un puisse encore gérer les rôles depuis l’application.
+Supprimer un compte supprime aussi son rôle (suppression en cascade). Le garde-fou existe pour la suppression en libre-service (CYR-105) : `delete_player_account` refuse la suppression du dernier super administrateur (`last_super_admin`, message affiché au joueur) et verrouille `team_members`, si bien que deux suppressions simultanées des deux derniers ne passent pas toutes les deux. Un `delete` en SQL, comme celui ci-dessus, ne passe pas par ce garde-fou : garder au moins un super administrateur reste à la charge de qui l’exécute.
 
 ## Paramètres du jeu
 

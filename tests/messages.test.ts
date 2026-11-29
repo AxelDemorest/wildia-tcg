@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { DeleteAccountOutcome } from "@/lib/account/delete-account";
 import type { OAuthErrorCode } from "@/lib/auth/oauth-error";
 import type { BoosterField } from "@/lib/admin/booster-values";
 import type { TeamRole } from "@/lib/auth/staff-session";
@@ -214,5 +215,63 @@ describe("Admin booster history labels", () => {
     const messages = locale === "fr" ? fr : en;
     const message = messageAt(messages, `Admin.settings.boosters.fields.${field}.label`);
     expect(typeof message === "string" && message.trim().length > 0).toBe(true);
+  });
+});
+
+type DeletionErrorCode = Extract<DeleteAccountOutcome, { ok: false }>["error"];
+
+// A code added to the deletion's outcome fails typecheck here until it is listed.
+const deletionErrorCodes: Record<DeletionErrorCode, true> = {
+  unauthenticated: true,
+  confirmation_mismatch: true,
+  last_super_admin: true,
+  failed: true,
+};
+
+describe("AccountDeletion messages", () => {
+  it.each(
+    Object.keys(deletionErrorCodes).flatMap((code) => [
+      ["fr", code],
+      ["en", code],
+    ]),
+  )("has a non-empty %s message for the deletion error code %s", (locale, code) => {
+    const message = messageAt(locale === "fr" ? fr : en, `AccountDeletion.error.${code}`);
+    expect(typeof message === "string" && message.trim().length > 0).toBe(true);
+  });
+
+  it("has the same keys in fr and en, none empty", () => {
+    const section = (messages: unknown) => (messages as Record<string, unknown>).AccountDeletion;
+    expect(section(fr)).toBeDefined();
+    expect(section(en)).toBeDefined();
+    // The error.* keys are checked code by code above.
+    const keys = (messages: unknown) =>
+      flatKeys(section(messages))
+        .filter((key) => !key.startsWith("error."))
+        .sort();
+    expect(keys(en)).toEqual(keys(fr));
+    expect(keys(fr).length).toBeGreaterThan(0);
+    for (const messages of [fr, en]) {
+      const empty = keys(messages).filter((key) => {
+        const value = messageAt(section(messages), key);
+        return typeof value !== "string" || value.trim().length === 0;
+      });
+      expect(empty).toEqual([]);
+    }
+  });
+
+  it("warns in French about the pièces, the classeur, the ouvertures, immediate and irreversible", () => {
+    const warning = messageAt(fr, "AccountDeletion.warning");
+    expect(warning).toEqual(expect.stringContaining("pièces"));
+    expect(warning).toEqual(expect.stringContaining("classeur"));
+    expect(warning).toEqual(expect.stringContaining("ouvertures"));
+    expect(warning).toEqual(expect.stringContaining("immédiate et irréversible"));
+  });
+
+  it("warns in English about the coins, the binder, the openings, immediate and irreversible", () => {
+    const warning = messageAt(en, "AccountDeletion.warning");
+    expect(warning).toEqual(expect.stringContaining("coins"));
+    expect(warning).toEqual(expect.stringContaining("binder"));
+    expect(warning).toEqual(expect.stringContaining("openings"));
+    expect(warning).toEqual(expect.stringContaining("immediate and irreversible"));
   });
 });

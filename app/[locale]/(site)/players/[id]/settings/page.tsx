@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { DeleteAccountSection } from "@/components/profile/delete-account-section";
 import { ProfileSettingsForm } from "@/components/profile/profile-settings-form";
 import { getProfileBannerPublicUrl } from "@/lib/profiles/banner-url";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
@@ -59,6 +60,8 @@ export default async function PlayerSettingsPage({ params }: Props) {
         showcaseSlots={showcaseSlotsFromRows(showcaseRows)}
         ownedCards={ownedCards}
       />
+
+      <DeleteAccountSection locale={locale} />
     </div>
   );
 }

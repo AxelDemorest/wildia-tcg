@@ -576,6 +576,42 @@ export async function withOnlyShopBooster<T>(slug: string, run: () => Promise<T>
   }
 }
 
+/**
+ * Runs `run` with the accounts `ids` as the only super administrateurs: every other one is
+ * demoted to `viewer`, straight in the table. Their role is put back afterwards, even when
+ * `run` throws (team roles are global: the dev database holds real ones). The `ids` must
+ * already be super administrateurs.
+ */
+export async function withOnlySuperAdmins<T>(ids: string[], run: () => Promise<T>): Promise<T> {
+  const { data, error } = await admin
+    .from("team_members")
+    .select("user_id")
+    .eq("role", "super_admin");
+  if (error) throw error;
+  const others = (data ?? []).map((row) => row.user_id as string).filter((id) => !ids.includes(id));
+  try {
+    for (const id of others) {
+      const { error: demoteError } = await admin
+        .from("team_members")
+        .update({ role: "viewer" })
+        .eq("user_id", id);
+      if (demoteError) throw demoteError;
+    }
+    return await run();
+  } finally {
+    // Every restore is tried; a failed one is thrown so no role stays lost silently.
+    let restoreError: Error | null = null;
+    for (const id of others) {
+      const { error: restoreFailure } = await admin
+        .from("team_members")
+        .update({ role: "super_admin" })
+        .eq("user_id", id);
+      if (restoreFailure) restoreError ??= restoreFailure;
+    }
+    if (restoreError) throw restoreError;
+  }
+}
+
 export type ShopSlotRow = { window_index: number; slot_index: number; booster_id: string };
 
 /** The stored offre boutique rows of a player, oldest window first, in emplacement order. */
