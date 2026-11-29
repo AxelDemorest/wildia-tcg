@@ -298,6 +298,20 @@
     "title": "Card chrome",
     "subtitle": "One card per rarity, front and back. Local development only."
   },
+  "AccountDeletion": {
+    "title": "Delete my player account",
+    "warning": "Deleting your player account is immediate and irreversible: you lose your coins, your binder, the list of your openings and your profile, with no compensation.",
+    "label": "To confirm, type DELETE",
+    "submit": "Permanently delete my player account",
+    "pending": "Deleting…",
+    "deletedNotice": "Your account has been deleted.",
+    "error": {
+      "unauthenticated": "Your session has expired. Log in again to delete your account.",
+      "confirmation_mismatch": "The word you typed does not match. Type DELETE to confirm.",
+      "last_super_admin": "You are the last super administrator: appoint another one before deleting your account.",
+      "failed": "Your account could not be deleted. Nothing was erased, try again in a moment."
+    }
+  },
   "Profile": {
     "settingsTitle": "Public profile",
     "settingsSubtitle": "Bio, visibility, and showcase card on your player page.",

@@ -298,6 +298,20 @@
     "title": "Chrome des cartes",
     "subtitle": "Une carte par rareté, face et dos. Réservé au développement local."
   },
+  "AccountDeletion": {
+    "title": "Supprimer mon compte",
+    "warning": "La suppression de votre compte est immédiate et irréversible : vous perdez vos pièces, votre classeur, la liste de vos ouvertures et votre profil, sans aucune compensation.",
+    "label": "Pour confirmer, tapez SUPPRIMER",
+    "submit": "Supprimer définitivement mon compte",
+    "pending": "Suppression…",
+    "deletedNotice": "Votre compte a été supprimé.",
+    "error": {
+      "unauthenticated": "Votre session a expiré. Reconnectez-vous pour supprimer votre compte.",
+      "confirmation_mismatch": "Le mot saisi ne correspond pas. Tapez SUPPRIMER pour confirmer.",
+      "last_super_admin": "Vous êtes le dernier super administrateur : nommez-en un autre avant de supprimer votre compte.",
+      "failed": "Votre compte n’a pas pu être supprimé. Rien n’a été effacé, réessayez dans un instant."
+    }
+  },
   "Profile": {
     "settingsTitle": "Profil public",
     "settingsSubtitle": "Bio, visibilité et carte vitrine affichées sur votre page joueur.",
