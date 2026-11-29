@@ -164,13 +164,13 @@ const footerLocales = [
     heading: "Légal",
     effective: "En vigueur au 1 décembre 2026",
     links: [
-      { slug: "legal-notice", name: "Mentions légales" },
-      { slug: "privacy", name: "Politique de confidentialité" },
-      { slug: "terms", name: "Conditions générales d’utilisation" },
-      { slug: "cookies", name: "Politique cookies" },
-      { slug: "credits", name: "Crédits et attributions" },
-      { slug: "contest-privacy", name: "Politique de confidentialité concours" },
-      { slug: "draw-transparency", name: "Transparence des tirages" },
+      { slug: "legal-notice", name: "Mentions légales", title: "Mentions légales" },
+      { slug: "privacy", name: "Confidentialité", title: "Politique de confidentialité" },
+      { slug: "terms", name: "CGU", title: "Conditions générales d’utilisation" },
+      { slug: "cookies", name: "Cookies", title: "Politique cookies" },
+      { slug: "credits", name: "Crédits", title: "Crédits et attributions" },
+      { slug: "contest-privacy", name: "Concours", title: "Politique de confidentialité concours" },
+      { slug: "draw-transparency", name: "Transparence", title: "Transparence des tirages" },
     ],
   },
   {
@@ -180,13 +180,13 @@ const footerLocales = [
     heading: "Legal",
     effective: "Effective December 1, 2026",
     links: [
-      { slug: "legal-notice", name: "Legal notice" },
-      { slug: "privacy", name: "Privacy policy" },
-      { slug: "terms", name: "Terms of use" },
-      { slug: "cookies", name: "Cookie policy" },
-      { slug: "credits", name: "Credits and attributions" },
-      { slug: "contest-privacy", name: "Contest privacy policy" },
-      { slug: "draw-transparency", name: "Draw transparency" },
+      { slug: "legal-notice", name: "Legal notice", title: "Legal notice" },
+      { slug: "privacy", name: "Privacy", title: "Privacy policy" },
+      { slug: "terms", name: "Terms", title: "Terms of use" },
+      { slug: "cookies", name: "Cookies", title: "Cookie policy" },
+      { slug: "credits", name: "Credits", title: "Credits and attributions" },
+      { slug: "contest-privacy", name: "Contest", title: "Contest privacy policy" },
+      { slug: "draw-transparency", name: "Transparency", title: "Draw transparency" },
     ],
   },
 ];
@@ -212,20 +212,20 @@ for (const footer of footerLocales) {
       const link = footer.links.find((entry) => entry.slug === slug)!;
       const response = await page.goto(`${footer.prefix}/legal/${slug}`);
       expect(response?.status()).toBe(200);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(link.name);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(link.title);
       await expect(page.getByRole("main").getByText(footer.effective)).toBeVisible();
     }
   });
 }
 
-test("clicking the privacy policy in the French footer opens the privacy page", async ({
+test("clicking « Confidentialité » in the French footer opens the privacy policy", async ({
   page,
 }) => {
   await page.goto("/fr/legal/cookies");
 
   await page
     .getByRole("navigation", { name: "Pied de page" })
-    .getByRole("link", { name: "Politique de confidentialité", exact: true })
+    .getByRole("link", { name: "Confidentialité", exact: true })
     .click();
 
   await expect(page).toHaveURL(/\/fr\/legal\/privacy$/);
