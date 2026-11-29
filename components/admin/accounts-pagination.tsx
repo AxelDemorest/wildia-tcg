@@ -15,6 +15,8 @@ export type AccountsPaginationLabels = {
 };
 
 type Props = {
+  /** Without the locale prefix. The registry by default; the contest list passes its own. */
+  pathname?: "/admin/accounts" | "/admin/contest";
   /** The query of each link, search kept; null when there is no such page. */
   previous: AccountsPageQuery | null;
   next: AccountsPageQuery | null;
@@ -27,15 +29,17 @@ const control =
 
 /** A link to the page, or the same control greyed out when there is none (first or last page). */
 function PageControl({
+  pathname,
   query,
   children,
 }: {
+  pathname: "/admin/accounts" | "/admin/contest";
   query: AccountsPageQuery | null;
   children: ReactNode;
 }) {
   return query ? (
     <Link
-      href={{ pathname: "/admin/accounts", query }}
+      href={{ pathname, query }}
       className={`${control} border-admin-line-strong text-admin-ink`}
     >
       {children}
@@ -48,18 +52,23 @@ function PageControl({
 }
 
 /** The registry's footer: the rows shown, and links to the previous and next pages. */
-export function AccountsPagination({ previous, next, labels }: Props) {
+export function AccountsPagination({
+  pathname = "/admin/accounts",
+  previous,
+  next,
+  labels,
+}: Props) {
   return (
     <div className="flex flex-col gap-3 border-t border-admin-line px-4 py-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
       <p className="text-admin-muted tabular-nums max-lg:hidden">{labels.range}</p>
       <p className="text-admin-muted tabular-nums lg:hidden">{labels.rangeAndPage}</p>
       <div className="flex items-center gap-2">
-        <PageControl query={previous}>
+        <PageControl pathname={pathname} query={previous}>
           <AdminChevronLeftIcon className="size-4" />
           {labels.previous}
         </PageControl>
         <span className="px-1 text-admin-text tabular-nums max-lg:hidden">{labels.page}</span>
-        <PageControl query={next}>
+        <PageControl pathname={pathname} query={next}>
           {labels.next}
           <AdminChevronRightIcon className="size-4" />
         </PageControl>

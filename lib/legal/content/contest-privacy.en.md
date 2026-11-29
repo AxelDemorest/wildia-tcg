@@ -4,9 +4,11 @@ The publisher of the site, {{publisher.name}}, whose registered office is at {{p
 
 ## What we collect
 
-Only the email address you enter in the contest form.
+The email address you enter in the contest form.
 
-To limit abuse, your IP address is kept in memory for about 60 seconds, long enough to count attempts. It is never stored.
+To refuse a second entry from the same connection, we store a fingerprint of your IP address with your entry. It is not the address itself: it is used only for this check and it is not displayed.
+
+To limit repeated attempts, your IP address is also kept in memory for about 60 seconds, long enough to count tries. This temporary copy is not stored.
 
 ## Why
 
@@ -14,11 +16,11 @@ We use your email address to record your entry in the contest, to tell you if yo
 
 ## How long
 
-Your email address is deleted at most 3 months after the winner is announced. For now, this deletion is done by hand. We do not reuse it after the contest and we do not send you any newsletter.
+Your email address and the fingerprint of your IP address are deleted at most 3 months after the winner is announced. For now, this deletion is done by hand. We do not reuse your email address after the contest and we do not send you any newsletter.
 
 ## Who has access
 
-The {{publisher.name}} team has access to it. We use two processors: Supabase, which hosts the database where the email address is kept, and Vercel, which hosts the site.
+The {{publisher.name}} team has access to your email address. The IP address fingerprint is in the same database, for the check described above; it does not appear in the list of entries. We use two processors: Supabase, which hosts the database, and Vercel, which hosts the site.
 
 ## Contest and player account
 

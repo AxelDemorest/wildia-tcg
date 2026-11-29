@@ -402,21 +402,22 @@
     "taglineLine1": "Open boosters.",
     "taglineLine2": "Complete your collection.",
     "contestKicker": "Contest",
-    "contestTitle": "Win a unique card",
-    "contestLead": "This card is unique and will never be available in a booster. It can be neither traded nor sold.",
+    "contestTitle": "Launch contest",
+    "contestLead": "Unique, never in a booster, and it can’t be traded or sold.",
     "contestCardFallback": "mystery",
     "contestEmailLabel": "Your email address",
     "contestEmailPlaceholder": "you@email.com",
     "contestSubmit": "Enter",
     "contestSubmitting": "Sending…",
     "contestSuccess": "You’re in, good luck!",
-    "contestNote": "Your email address is only used for this contest: no player account is created. If you win, you’ll be told by email with a code to claim the card when you sign up. <link>Contest privacy policy</link>",
+    "contestNote": "Email used only for this contest, no account created. If you win, an email code lets you claim the card when you sign up. <link>Contest privacy policy</link>",
     "legalNoticeLink": "Legal notice",
     "contestPrivacyLink": "Contest privacy policy",
     "cookiesLink": "Cookie policy",
     "legalLinksLabel": "Legal information",
     "contestErrorInvalid": "Please enter a valid email address.",
     "contestErrorRateLimited": "Too many attempts. Please wait a minute.",
+    "contestErrorAlreadyEntered": "An entry from this connection is already registered.",
     "contestErrorFailed": "Couldn’t register your entry right now. Please try again later.",
     "notice": "Every card reveals a species to discover, collect them and dive into the secrets of wildlife."
   },
@@ -432,6 +433,7 @@
     "nav": {
       "home": "Home",
       "accounts": "Account registry",
+      "contest": "Launch contest",
       "settings": "Settings",
       "backToSite": "Back to site",
       "signOut": "Log out"
@@ -509,6 +511,24 @@
         "cancel": "Cancel",
         "confirm": "Add",
         "granted": "{amount} coins added to {name}."
+      }
+    },
+    "contest": {
+      "title": "Launch contest",
+      "subtitle": "{count, plural, one {{total} entry} other {{total} entries}}",
+      "loadFailed": "The list of entries could not be loaded. Try again in a moment.",
+      "table": {
+        "caption": "Launch contest entries, newest first",
+        "email": "Email",
+        "enteredAt": "Entered",
+        "empty": "No one has entered yet."
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} of {total} entry} other {{from}–{to} of {total} entries}}",
+        "page": "Page {page} of {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} of {total} entry} other {{from}–{to} of {total} entries}} · page {page} of {pageCount}",
+        "previous": "Previous",
+        "next": "Next"
       }
     },
     "settings": {

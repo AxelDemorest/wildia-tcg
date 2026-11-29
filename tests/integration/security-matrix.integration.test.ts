@@ -292,20 +292,29 @@ describe("profile_showcase_slots", () => {
   });
 
   it("shows a public player's slots to everyone", async () => {
-    expect(await visibleCount(publicPlayer.client, "profile_showcase_slots", "profile_id", publicPlayer.id)).toBe(
-      1,
-    );
-    expect(await visibleCount(other.client, "profile_showcase_slots", "profile_id", publicPlayer.id)).toBe(
-      1,
-    );
-    expect(await visibleCount(visitor, "profile_showcase_slots", "profile_id", publicPlayer.id)).toBe(
-      1,
-    );
+    expect(
+      await visibleCount(
+        publicPlayer.client,
+        "profile_showcase_slots",
+        "profile_id",
+        publicPlayer.id,
+      ),
+    ).toBe(1);
+    expect(
+      await visibleCount(other.client, "profile_showcase_slots", "profile_id", publicPlayer.id),
+    ).toBe(1);
+    expect(
+      await visibleCount(visitor, "profile_showcase_slots", "profile_id", publicPlayer.id),
+    ).toBe(1);
   });
 
   it("shows a private player's slots to their owner only", async () => {
-    expect(await visibleCount(owner.client, "profile_showcase_slots", "profile_id", owner.id)).toBe(1);
-    expect(await visibleCount(other.client, "profile_showcase_slots", "profile_id", owner.id)).toBe(0);
+    expect(await visibleCount(owner.client, "profile_showcase_slots", "profile_id", owner.id)).toBe(
+      1,
+    );
+    expect(await visibleCount(other.client, "profile_showcase_slots", "profile_id", owner.id)).toBe(
+      0,
+    );
     expect(await visibleCount(visitor, "profile_showcase_slots", "profile_id", owner.id)).toBe(0);
   });
 
@@ -353,6 +362,49 @@ describe("contest_entries (e-mails of the launch contest)", () => {
         .from("contest_entries")
         .insert({ contest_key: "test", email: `hack-${randomUUID()}@example.test` });
       expect(write.error?.code).toBe("42501");
+    }
+  });
+
+  it("refuses a second entry of the same contest with the same ip hash", async () => {
+    const hash = "ab".repeat(32);
+    const first = `ip-a-${randomUUID()}@example.test`;
+    const second = `ip-b-${randomUUID()}@example.test`;
+    try {
+      const inserted = await admin.from("contest_entries").insert({
+        contest_key: "test-ip",
+        email: first,
+        ip_hash: hash,
+      });
+      expect(inserted.error).toBeNull();
+
+      const duplicate = await admin.from("contest_entries").insert({
+        contest_key: "test-ip",
+        email: second,
+        ip_hash: hash,
+      });
+      expect(duplicate.error?.code).toBe("23505");
+
+      const again = await admin.from("contest_entries").insert({
+        contest_key: "test-ip",
+        email: `ip-c-${randomUUID()}@example.test`,
+        ip_hash: null,
+      });
+      const twice = await admin.from("contest_entries").insert({
+        contest_key: "test-ip",
+        email: `ip-d-${randomUUID()}@example.test`,
+        ip_hash: null,
+      });
+      expect(again.error).toBeNull();
+      expect(twice.error).toBeNull();
+
+      const malformed = await admin.from("contest_entries").insert({
+        contest_key: "test-ip",
+        email: `ip-e-${randomUUID()}@example.test`,
+        ip_hash: "not-a-hash",
+      });
+      expect(malformed.error).not.toBeNull();
+    } finally {
+      await admin.from("contest_entries").delete().eq("contest_key", "test-ip");
     }
   });
 });
