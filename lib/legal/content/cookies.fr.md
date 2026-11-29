@@ -6,8 +6,9 @@ Un cookie est un petit fichier que votre navigateur garde quand vous visitez un 
 
 Tous sont strictement nécessaires : ils ne demandent donc pas votre consentement.
 
-- **Connexion** : les cookies de session de Supabase, notre service d’authentification, vous gardent connecté à votre compte joueur. Un cookie de vérification (PKCE) est aussi posé quand vous lancez une inscription par e-mail ou une connexion avec Google ou Discord ; il sert à finir cette connexion en toute sécurité.
-- **Langue** : le cookie `NEXT_LOCALE` retient la langue choisie, français ou anglais.
+- **Connexion** : les cookies de session de Supabase, notre service d’authentification, vous gardent connecté à votre compte joueur. Ils s’appellent `sb-…-auth-token` (parfois découpé en `sb-…-auth-token.0`, `sb-…-auth-token.1`) et durent au plus 400 jours.
+- **Vérification de connexion** : des cookies de vérification (PKCE), dont le nom se termine par `-code-verifier` (par exemple `sb-…-auth-token-code-verifier`), sont posés quand vous lancez une inscription par e-mail ou une connexion avec Google ou Discord ; ils servent à finir cette connexion en toute sécurité. Ils sont normalement supprimés une fois la connexion terminée ; à défaut, ils disparaissent au bout de 400 jours au plus.
+- **Langue** : le cookie `NEXT_LOCALE` retient la langue choisie, français ou anglais. C’est un cookie de session : il disparaît quand vous fermez votre navigateur.
 
 ## Ce que nous n’utilisons pas
 

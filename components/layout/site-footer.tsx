@@ -1,8 +1,10 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { BrandWordmark } from "@/components/layout/brand-wordmark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Link } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
+import { listLegalDocuments } from "@/lib/legal/documents";
 import { getUser } from "@/server/auth/require-user";
 
 type FooterLink = { href: string; label: string };
@@ -11,6 +13,7 @@ type FooterColumn = { title: string; links: FooterLink[] };
 export async function SiteFooter() {
   const t = await getTranslations("Layout");
   const home = await getTranslations("Home");
+  const locale = (await getLocale()) as AppLocale;
   const user = await getUser();
 
   const gameLinks: FooterLink[] = [
@@ -44,6 +47,13 @@ export async function SiteFooter() {
           : []),
       ],
     },
+    {
+      title: t("footerLegalTitle"),
+      links: listLegalDocuments(locale).map(({ slug, title }) => ({
+        href: `/legal/${slug}`,
+        label: title,
+      })),
+    },
   ];
 
   const year = new Date().getFullYear();
@@ -64,7 +74,7 @@ export async function SiteFooter() {
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted">{t("footerTagline")}</p>
           </div>
 
-          <nav aria-label={t("footerNavLabel")} className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <nav aria-label={t("footerNavLabel")} className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {columns.map((column) => (
               <div key={column.title}>
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">{column.title}</h2>

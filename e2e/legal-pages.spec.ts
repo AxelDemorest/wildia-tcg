@@ -154,3 +154,92 @@ test("an unknown legal slug, even an Object prototype key, answers 404 with the 
   expect(response?.status()).toBe(404);
   await expect(page.getByText("This page could not be found.")).toBeVisible();
 });
+
+// Footer "Légal" column, in the registry order.
+const footerLocales = [
+  {
+    locale: "French",
+    prefix: "/fr",
+    nav: "Pied de page",
+    heading: "Légal",
+    effective: "En vigueur au 1 décembre 2026",
+    links: [
+      { slug: "legal-notice", name: "Mentions légales" },
+      { slug: "privacy", name: "Politique de confidentialité" },
+      { slug: "terms", name: "Conditions générales d’utilisation" },
+      { slug: "cookies", name: "Politique cookies" },
+      { slug: "credits", name: "Crédits et attributions" },
+      { slug: "contest-privacy", name: "Politique de confidentialité concours" },
+    ],
+  },
+  {
+    locale: "English",
+    prefix: "/en",
+    nav: "Footer",
+    heading: "Legal",
+    effective: "Effective December 1, 2026",
+    links: [
+      { slug: "legal-notice", name: "Legal notice" },
+      { slug: "privacy", name: "Privacy policy" },
+      { slug: "terms", name: "Terms of use" },
+      { slug: "cookies", name: "Cookie policy" },
+      { slug: "credits", name: "Credits and attributions" },
+      { slug: "contest-privacy", name: "Contest privacy policy" },
+    ],
+  },
+];
+
+for (const footer of footerLocales) {
+  test(`the ${footer.locale} footer lists the legal pages in registry order and the new pages open with their title and date`, async ({
+    page,
+  }) => {
+    await page.goto(`${footer.prefix}/legal/cookies`);
+
+    const nav = page.getByRole("navigation", { name: footer.nav });
+    const column = nav
+      .locator("div")
+      .filter({ has: page.getByRole("heading", { name: footer.heading, exact: true }) })
+      .last();
+    const links = column.getByRole("link");
+    await expect(links).toHaveText(footer.links.map((link) => link.name));
+    for (const [index, link] of footer.links.entries()) {
+      await expect(links.nth(index)).toHaveAttribute("href", `${footer.prefix}/legal/${link.slug}`);
+    }
+
+    for (const slug of ["privacy", "terms", "credits"]) {
+      const link = footer.links.find((entry) => entry.slug === slug)!;
+      const response = await page.goto(`${footer.prefix}/legal/${slug}`);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(link.name);
+      await expect(page.getByRole("main").getByText(footer.effective)).toBeVisible();
+    }
+  });
+}
+
+test("clicking the privacy policy in the French footer opens the privacy page", async ({
+  page,
+}) => {
+  await page.goto("/fr/legal/cookies");
+
+  await page
+    .getByRole("navigation", { name: "Pied de page" })
+    .getByRole("link", { name: "Politique de confidentialité", exact: true })
+    .click();
+
+  await expect(page).toHaveURL(/\/fr\/legal\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Politique de confidentialité");
+});
+
+test("the four footer column headings share the same top at 1280x800", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/fr/legal/cookies");
+
+  const nav = page.getByRole("navigation", { name: "Pied de page" });
+  const tops: number[] = [];
+  for (const name of ["Jeu", "Découvrir", "Compte", "Légal"]) {
+    const heading = nav.getByRole("heading", { name, exact: true });
+    await expect(heading).toBeVisible();
+    tops.push((await heading.boundingBox())!.y);
+  }
+  expect(new Set(tops.map((top) => Math.round(top))).size).toBe(1);
+});
