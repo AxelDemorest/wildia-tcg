@@ -369,6 +369,10 @@
       "failed": "Upload failed."
     }
   },
+  "Legal": {
+    "effectiveDate": "Effective {date}",
+    "bindingNotice": "This translation is provided for information only. The French version is legally binding."
+  },
   "ComingSoon": {
     "title": "WILDIA TCG — Coming soon",
     "description": "Open boosters and complete your animal collection. The site is launching very soon.",

@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // `import text from "./file.md?raw"` gives the file content as a string.
+      "*.md": { condition: { query: "?raw" }, type: "raw" },
     },
   },
 };
