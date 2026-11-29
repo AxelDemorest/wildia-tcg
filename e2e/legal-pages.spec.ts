@@ -170,6 +170,7 @@ const footerLocales = [
       { slug: "cookies", name: "Politique cookies" },
       { slug: "credits", name: "Crédits et attributions" },
       { slug: "contest-privacy", name: "Politique de confidentialité concours" },
+      { slug: "draw-transparency", name: "Transparence des tirages" },
     ],
   },
   {
@@ -185,6 +186,7 @@ const footerLocales = [
       { slug: "cookies", name: "Cookie policy" },
       { slug: "credits", name: "Credits and attributions" },
       { slug: "contest-privacy", name: "Contest privacy policy" },
+      { slug: "draw-transparency", name: "Draw transparency" },
     ],
   },
 ];
@@ -206,7 +208,7 @@ for (const footer of footerLocales) {
       await expect(links.nth(index)).toHaveAttribute("href", `${footer.prefix}/legal/${link.slug}`);
     }
 
-    for (const slug of ["privacy", "terms", "credits"]) {
+    for (const slug of ["privacy", "terms", "credits", "draw-transparency"]) {
       const link = footer.links.find((entry) => entry.slug === slug)!;
       const response = await page.goto(`${footer.prefix}/legal/${slug}`);
       expect(response?.status()).toBe(200);

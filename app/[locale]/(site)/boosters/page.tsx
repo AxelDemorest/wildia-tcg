@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BoosterShop } from "@/components/boosters/booster-shop";
 import { ShopExplainer } from "@/components/boosters/shop-explainer";
+import { ShopReminder } from "@/components/boosters/shop-reminder";
 import { PageHeader } from "@/components/ui/page-header";
 import { getUser } from "@/server/auth/require-user";
 import { getBoosterShopOffer } from "@/server/boosters/shop";
@@ -25,6 +26,7 @@ export default async function BoostersPage({ params }: Props) {
     <div className="flex w-full flex-col gap-5">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <ShopExplainer />
+      <ShopReminder />
       <BoosterShop
         locale={locale}
         offer={offer}

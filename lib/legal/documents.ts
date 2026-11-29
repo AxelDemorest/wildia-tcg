@@ -4,6 +4,8 @@ import cookiesEn from "@/lib/legal/content/cookies.en.md?raw";
 import cookiesFr from "@/lib/legal/content/cookies.fr.md?raw";
 import creditsEn from "@/lib/legal/content/credits.en.md?raw";
 import creditsFr from "@/lib/legal/content/credits.fr.md?raw";
+import drawTransparencyEn from "@/lib/legal/content/draw-transparency.en.md?raw";
+import drawTransparencyFr from "@/lib/legal/content/draw-transparency.fr.md?raw";
 import legalNoticeEn from "@/lib/legal/content/legal-notice.en.md?raw";
 import legalNoticeFr from "@/lib/legal/content/legal-notice.fr.md?raw";
 import privacyEn from "@/lib/legal/content/privacy.en.md?raw";
@@ -55,6 +57,11 @@ const DOCUMENTS = {
     effectiveDate: "2026-12-01",
     title: { fr: "Politique de confidentialité concours", en: "Contest privacy policy" },
     body: { fr: contestPrivacyFr, en: contestPrivacyEn },
+  },
+  "draw-transparency": {
+    effectiveDate: "2026-12-01",
+    title: { fr: "Transparence des tirages", en: "Draw transparency" },
+    body: { fr: drawTransparencyFr, en: drawTransparencyEn },
   },
 } satisfies Record<string, LegalSource>;
 

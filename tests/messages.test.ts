@@ -275,3 +275,21 @@ describe("AccountDeletion messages", () => {
     expect(warning).toEqual(expect.stringContaining("immediate and irreversible"));
   });
 });
+
+describe("Legal messages", () => {
+  it("has the same keys in fr and en, none empty (the failure message included)", () => {
+    const section = (messages: unknown) => (messages as Record<string, unknown>).Legal;
+    expect(section(fr)).toBeDefined();
+    expect(section(en)).toBeDefined();
+    const keys = (messages: unknown) => flatKeys(section(messages)).sort();
+    expect(keys(en)).toEqual(keys(fr));
+    expect(keys(fr).length).toBeGreaterThan(0);
+    for (const messages of [fr, en]) {
+      const empty = keys(messages).filter((key) => {
+        const value = messageAt(section(messages), key);
+        return typeof value !== "string" || value.trim().length === 0;
+      });
+      expect(empty).toEqual([]);
+    }
+  });
+});
