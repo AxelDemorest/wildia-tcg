@@ -73,6 +73,79 @@ test("the English cookie policy has a note above the body saying the French vers
   expect(h2Box!.y).toBeGreaterThanOrEqual(noteBox!.y + noteBox!.height);
 });
 
+const contestPrivacyPages = [
+  {
+    locale: "French",
+    path: "/fr/legal/contest-privacy",
+    title: "Politique de confidentialité concours",
+    headings: [
+      "Qui traite votre adresse e-mail",
+      "Ce que nous collectons",
+      "Pourquoi",
+      "Combien de temps",
+      "Qui y a accès",
+      "Concours et compte joueur",
+      "Vos droits",
+    ],
+  },
+  {
+    locale: "English",
+    path: "/en/legal/contest-privacy",
+    title: "Contest privacy policy",
+    headings: [
+      "Who processes your email address",
+      "What we collect",
+      "Why",
+      "How long",
+      "Who has access",
+      "Contest and player account",
+      "Your rights",
+    ],
+  },
+];
+
+for (const legal of contestPrivacyPages) {
+  test(`the ${legal.locale} contest privacy policy lists its sections and the publisher e-mail`, async ({
+    page,
+  }) => {
+    const response = await page.goto(legal.path);
+    expect(response?.status()).toBe(200);
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(legal.title);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText(legal.headings);
+    await expect(main.getByText(PUBLISHER.rgpdEmail).first()).toBeVisible();
+  });
+}
+
+const legalNoticePages = [
+  { locale: "French", path: "/fr/legal/legal-notice", title: "Mentions légales" },
+  { locale: "English", path: "/en/legal/legal-notice", title: "Legal notice" },
+];
+
+for (const legal of legalNoticePages) {
+  test(`the ${legal.locale} legal notice shows every publisher detail`, async ({ page }) => {
+    const response = await page.goto(legal.path);
+    expect(response?.status()).toBe(200);
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(legal.title);
+    const main = page.getByRole("main");
+    const values = [
+      PUBLISHER.name,
+      PUBLISHER.legalForm,
+      PUBLISHER.address,
+      PUBLISHER.siret,
+      PUBLISHER.publicationDirector,
+      PUBLISHER.contactEmail,
+      PUBLISHER.phone,
+      PUBLISHER.host,
+    ];
+    for (const value of values) {
+      await expect(main.getByText(value).first()).toBeVisible();
+    }
+  });
+}
+
 test("an unknown legal slug, even an Object prototype key, answers 404 with the not-found page", async ({
   page,
 }) => {

@@ -388,7 +388,11 @@
     "contestSubmit": "Je participe",
     "contestSubmitting": "Envoi…",
     "contestSuccess": "C’est noté, bonne chance !",
-    "contestNote": "Aucun compte n’est créé avec cette adresse e-mail. Si tu gagnes, tu seras prévenu par e-mail et un code te sera envoyé pour récupérer la carte lors de ton inscription.",
+    "contestNote": "Ton adresse e-mail ne sert qu’à ce concours : aucun compte joueur n’est créé. Si tu gagnes, tu seras prévenu par e-mail avec un code pour récupérer la carte à ton inscription. <link>Politique de confidentialité concours</link>",
+    "legalNoticeLink": "Mentions légales",
+    "contestPrivacyLink": "Politique de confidentialité concours",
+    "cookiesLink": "Politique cookies",
+    "legalLinksLabel": "Informations légales",
     "contestErrorInvalid": "Saisis une adresse e-mail valide.",
     "contestErrorRateLimited": "Trop de tentatives. Patiente une minute.",
     "contestErrorFailed": "Inscription impossible pour le moment. Réessaie plus tard."

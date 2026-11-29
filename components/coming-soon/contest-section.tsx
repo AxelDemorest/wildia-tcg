@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { ContestForm } from "@/components/coming-soon/contest-form";
 import { TiltCard } from "@/components/coming-soon/tilt-card";
 import { TradingCard } from "@/components/cards/trading-card";
@@ -49,7 +50,18 @@ export async function ContestSection({ locale }: Props) {
             <ContestForm />
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-white/45">{t("contestNote")}</p>
+          <p className="mt-3 text-xs leading-relaxed text-white/65">
+            {t.rich("contestNote", {
+              link: (label) => (
+                <Link
+                  href="/legal/contest-privacy"
+                  className="font-medium underline underline-offset-2 hover:text-white"
+                >
+                  {label}
+                </Link>
+              ),
+            })}
+          </p>
         </div>
 
         {card ? (
