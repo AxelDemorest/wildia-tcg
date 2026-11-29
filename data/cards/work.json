@@ -46,8 +46,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:52.635Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "meles-meles": {
       "slug": "meles-meles",
@@ -94,8 +94,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:53.318Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "cervus-elaphus": {
       "slug": "cervus-elaphus",
@@ -142,8 +142,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:53.770Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "sciurus-vulgaris": {
       "slug": "sciurus-vulgaris",
@@ -190,8 +190,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:54.237Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "lutra-lutra": {
       "slug": "lutra-lutra",
@@ -240,8 +240,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:54.860Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "ursus-maritimus": {
       "slug": "ursus-maritimus",
@@ -288,8 +288,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:55.286Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "ailuropoda-melanoleuca": {
       "slug": "ailuropoda-melanoleuca",
@@ -336,8 +336,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:55.889Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "panthera-tigris": {
       "slug": "panthera-tigris",
@@ -384,8 +384,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:56.482Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "diceros-bicornis": {
       "slug": "diceros-bicornis",
@@ -432,8 +432,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:57.175Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "elaphurus-davidianus": {
       "slug": "elaphurus-davidianus",
@@ -480,8 +480,8 @@
       },
       "approved": false,
       "flags": [],
-      "status": "published",
-      "publishedAt": "2026-11-12T16:33:57.902Z"
+      "status": "ready",
+      "publishedAt": null
     },
     "canis-lupus": {
       "slug": "canis-lupus",
@@ -531,7 +531,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.155Z"
+      "publishedAt": "2026-11-29T23:31:05.026Z"
     },
     "felis-catus": {
       "slug": "felis-catus",
@@ -610,7 +610,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.181Z"
+      "publishedAt": "2026-11-29T23:31:05.053Z"
     },
     "panthera-pardus": {
       "slug": "panthera-pardus",
@@ -658,7 +658,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.209Z"
+      "publishedAt": "2026-11-29T23:31:05.074Z"
     },
     "acinonyx-jubatus": {
       "slug": "acinonyx-jubatus",
@@ -706,7 +706,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.226Z"
+      "publishedAt": "2026-11-29T23:31:05.092Z"
     },
     "ursus-arctos": {
       "slug": "ursus-arctos",
@@ -754,7 +754,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.249Z"
+      "publishedAt": "2026-11-29T23:31:05.109Z"
     },
     "loxodonta-africana": {
       "slug": "loxodonta-africana",
@@ -802,7 +802,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.306Z"
+      "publishedAt": "2026-11-29T23:31:05.164Z"
     },
     "elephas-maximus": {
       "slug": "elephas-maximus",
@@ -850,7 +850,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.320Z"
+      "publishedAt": "2026-11-29T23:31:05.180Z"
     },
     "giraffa-camelopardalis": {
       "slug": "giraffa-camelopardalis",
@@ -898,7 +898,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.335Z"
+      "publishedAt": "2026-11-29T23:31:05.199Z"
     },
     "hippopotamus-amphibius": {
       "slug": "hippopotamus-amphibius",
@@ -948,7 +948,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.350Z"
+      "publishedAt": "2026-11-29T23:31:05.246Z"
     },
     "ceratotherium-simum": {
       "slug": "ceratotherium-simum",
@@ -996,7 +996,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.369Z"
+      "publishedAt": "2026-11-29T23:31:05.299Z"
     },
     "equus-caballus": {
       "slug": "equus-caballus",
@@ -1074,7 +1074,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.382Z"
+      "publishedAt": "2026-11-29T23:31:05.314Z"
     },
     "tapirus-terrestris": {
       "slug": "tapirus-terrestris",
@@ -1122,7 +1122,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.402Z"
+      "publishedAt": "2026-11-29T23:31:05.327Z"
     },
     "sus-scrofa": {
       "slug": "sus-scrofa",
@@ -1170,7 +1170,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.419Z"
+      "publishedAt": "2026-11-29T23:31:05.341Z"
     },
     "alces-alces": {
       "slug": "alces-alces",
@@ -1220,7 +1220,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.437Z"
+      "publishedAt": "2026-11-29T23:31:05.355Z"
     },
     "rangifer-tarandus": {
       "slug": "rangifer-tarandus",
@@ -1270,7 +1270,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.451Z"
+      "publishedAt": "2026-11-29T23:31:05.370Z"
     },
     "bison-bison": {
       "slug": "bison-bison",
@@ -1318,7 +1318,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.462Z"
+      "publishedAt": "2026-11-29T23:31:05.382Z"
     },
     "gorilla-gorilla": {
       "slug": "gorilla-gorilla",
@@ -1366,7 +1366,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.524Z"
+      "publishedAt": "2026-11-29T23:31:05.393Z"
     },
     "pan-troglodytes": {
       "slug": "pan-troglodytes",
@@ -1416,7 +1416,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.543Z"
+      "publishedAt": "2026-11-29T23:31:05.405Z"
     },
     "pongo-pygmaeus": {
       "slug": "pongo-pygmaeus",
@@ -1464,7 +1464,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.556Z"
+      "publishedAt": "2026-11-29T23:31:05.417Z"
     },
     "hylobates-lar": {
       "slug": "hylobates-lar",
@@ -1512,7 +1512,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.568Z"
+      "publishedAt": "2026-11-29T23:31:05.429Z"
     },
     "macaca-mulatta": {
       "slug": "macaca-mulatta",
@@ -1560,7 +1560,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.580Z"
+      "publishedAt": "2026-11-29T23:31:05.442Z"
     },
     "lemur-catta": {
       "slug": "lemur-catta",
@@ -1608,7 +1608,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.595Z"
+      "publishedAt": "2026-11-29T23:31:05.453Z"
     },
     "enhydra-lutris": {
       "slug": "enhydra-lutris",
@@ -1658,7 +1658,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.609Z"
+      "publishedAt": "2026-11-29T23:31:05.466Z"
     },
     "martes-foina": {
       "slug": "martes-foina",
@@ -1706,7 +1706,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.624Z"
+      "publishedAt": "2026-11-29T23:31:05.479Z"
     },
     "mustela-erminea": {
       "slug": "mustela-erminea",
@@ -1756,7 +1756,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.634Z"
+      "publishedAt": "2026-11-29T23:31:05.490Z"
     },
     "castor-fiber": {
       "slug": "castor-fiber",
@@ -1806,7 +1806,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.646Z"
+      "publishedAt": "2026-11-29T23:31:05.503Z"
     },
     "oryctolagus-cuniculus": {
       "slug": "oryctolagus-cuniculus",
@@ -1856,7 +1856,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.663Z"
+      "publishedAt": "2026-11-29T23:31:05.513Z"
     },
     "hystrix-cristata": {
       "slug": "hystrix-cristata",
@@ -1906,7 +1906,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.678Z"
+      "publishedAt": "2026-11-29T23:31:05.526Z"
     },
     "erinaceus-europaeus": {
       "slug": "erinaceus-europaeus",
@@ -1956,7 +1956,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.692Z"
+      "publishedAt": "2026-11-29T23:31:05.538Z"
     },
     "dasypus-novemcinctus": {
       "slug": "dasypus-novemcinctus",
@@ -2006,7 +2006,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.717Z"
+      "publishedAt": "2026-11-29T23:31:05.550Z"
     },
     "bradypus-variegatus": {
       "slug": "bradypus-variegatus",
@@ -2054,7 +2054,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.731Z"
+      "publishedAt": "2026-11-29T23:31:05.561Z"
     },
     "myrmecophaga-tridactyla": {
       "slug": "myrmecophaga-tridactyla",
@@ -2102,7 +2102,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.744Z"
+      "publishedAt": "2026-11-29T23:31:05.575Z"
     },
     "tamandua-tetradactyla": {
       "slug": "tamandua-tetradactyla",
@@ -2152,7 +2152,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.756Z"
+      "publishedAt": "2026-11-29T23:31:05.587Z"
     },
     "suricata-suricatta": {
       "slug": "suricata-suricatta",
@@ -2200,7 +2200,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.768Z"
+      "publishedAt": "2026-11-29T23:31:05.597Z"
     },
     "camelus-dromedarius": {
       "slug": "camelus-dromedarius",
@@ -2292,7 +2292,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.780Z"
+      "publishedAt": "2026-11-29T23:31:05.609Z"
     },
     "delphinus-delphis": {
       "slug": "delphinus-delphis",
@@ -2342,7 +2342,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.790Z"
+      "publishedAt": "2026-11-29T23:31:05.622Z"
     },
     "tursiops-truncatus": {
       "slug": "tursiops-truncatus",
@@ -2392,7 +2392,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.805Z"
+      "publishedAt": "2026-11-29T23:31:05.650Z"
     },
     "orcinus-orca": {
       "slug": "orcinus-orca",
@@ -2482,7 +2482,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.816Z"
+      "publishedAt": "2026-11-29T23:31:05.668Z"
     },
     "pteropus-vampyrus": {
       "slug": "pteropus-vampyrus",
@@ -2530,7 +2530,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.829Z"
+      "publishedAt": "2026-11-29T23:31:05.683Z"
     },
     "struthio-camelus": {
       "slug": "struthio-camelus",
@@ -2578,7 +2578,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.839Z"
+      "publishedAt": "2026-11-29T23:31:05.695Z"
     },
     "aptenodytes-forsteri": {
       "slug": "aptenodytes-forsteri",
@@ -2626,7 +2626,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.855Z"
+      "publishedAt": "2026-11-29T23:31:05.707Z"
     },
     "spheniscus-demersus": {
       "slug": "spheniscus-demersus",
@@ -2674,7 +2674,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.874Z"
+      "publishedAt": "2026-11-29T23:31:05.717Z"
     },
     "phoenicopterus-roseus": {
       "slug": "phoenicopterus-roseus",
@@ -2722,7 +2722,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.884Z"
+      "publishedAt": "2026-11-29T23:31:05.727Z"
     },
     "cygnus-olor": {
       "slug": "cygnus-olor",
@@ -2770,7 +2770,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.897Z"
+      "publishedAt": "2026-11-29T23:31:05.737Z"
     },
     "anser-anser": {
       "slug": "anser-anser",
@@ -2818,7 +2818,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.912Z"
+      "publishedAt": "2026-11-29T23:31:05.749Z"
     },
     "aquila-chrysaetos": {
       "slug": "aquila-chrysaetos",
@@ -2866,7 +2866,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.923Z"
+      "publishedAt": "2026-11-29T23:31:05.760Z"
     },
     "haliaeetus-leucocephalus": {
       "slug": "haliaeetus-leucocephalus",
@@ -2914,7 +2914,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.934Z"
+      "publishedAt": "2026-11-29T23:31:05.773Z"
     },
     "falco-peregrinus": {
       "slug": "falco-peregrinus",
@@ -2962,7 +2962,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.949Z"
+      "publishedAt": "2026-11-29T23:31:05.784Z"
     },
     "tyto-alba": {
       "slug": "tyto-alba",
@@ -3010,7 +3010,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.962Z"
+      "publishedAt": "2026-11-29T23:31:05.795Z"
     },
     "bubo-bubo": {
       "slug": "bubo-bubo",
@@ -3058,7 +3058,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.976Z"
+      "publishedAt": "2026-11-29T23:31:05.809Z"
     },
     "corvus-corax": {
       "slug": "corvus-corax",
@@ -3106,7 +3106,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:54.988Z"
+      "publishedAt": "2026-11-29T23:31:05.822Z"
     },
     "pica-pica": {
       "slug": "pica-pica",
@@ -3154,7 +3154,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.002Z"
+      "publishedAt": "2026-11-29T23:31:05.840Z"
     },
     "parus-major": {
       "slug": "parus-major",
@@ -3202,7 +3202,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.014Z"
+      "publishedAt": "2026-11-29T23:31:05.858Z"
     },
     "passer-domesticus": {
       "slug": "passer-domesticus",
@@ -3250,7 +3250,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.023Z"
+      "publishedAt": "2026-11-29T23:31:05.872Z"
     },
     "turdus-merula": {
       "slug": "turdus-merula",
@@ -3298,7 +3298,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.034Z"
+      "publishedAt": "2026-11-29T23:31:05.887Z"
     },
     "columba-livia": {
       "slug": "columba-livia",
@@ -3346,7 +3346,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.049Z"
+      "publishedAt": "2026-11-29T23:31:05.902Z"
     },
     "pavo-cristatus": {
       "slug": "pavo-cristatus",
@@ -3394,7 +3394,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.061Z"
+      "publishedAt": "2026-11-29T23:31:05.915Z"
     },
     "gallus-gallus": {
       "slug": "gallus-gallus",
@@ -3442,7 +3442,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.073Z"
+      "publishedAt": "2026-11-29T23:31:05.928Z"
     },
     "meleagris-gallopavo": {
       "slug": "meleagris-gallopavo",
@@ -3490,7 +3490,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.084Z"
+      "publishedAt": "2026-11-29T23:31:05.942Z"
     },
     "alcedo-atthis": {
       "slug": "alcedo-atthis",
@@ -3538,7 +3538,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.097Z"
+      "publishedAt": "2026-11-29T23:31:05.955Z"
     },
     "cuculus-canorus": {
       "slug": "cuculus-canorus",
@@ -3586,7 +3586,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.112Z"
+      "publishedAt": "2026-11-29T23:31:05.968Z"
     },
     "picus-viridis": {
       "slug": "picus-viridis",
@@ -3634,7 +3634,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.124Z"
+      "publishedAt": "2026-11-29T23:31:05.981Z"
     },
     "crocodylus-niloticus": {
       "slug": "crocodylus-niloticus",
@@ -3682,7 +3682,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.145Z"
+      "publishedAt": "2026-11-29T23:31:05.995Z"
     },
     "alligator-mississippiensis": {
       "slug": "alligator-mississippiensis",
@@ -3730,7 +3730,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.157Z"
+      "publishedAt": "2026-11-29T23:31:06.007Z"
     },
     "varanus-komodoensis": {
       "slug": "varanus-komodoensis",
@@ -3778,7 +3778,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.167Z"
+      "publishedAt": "2026-11-29T23:31:06.019Z"
     },
     "python-regius": {
       "slug": "python-regius",
@@ -3826,7 +3826,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.180Z"
+      "publishedAt": "2026-11-29T23:31:06.033Z"
     },
     "naja-naja": {
       "slug": "naja-naja",
@@ -3874,7 +3874,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.194Z"
+      "publishedAt": "2026-11-29T23:31:06.051Z"
     },
     "vipera-berus": {
       "slug": "vipera-berus",
@@ -3922,7 +3922,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.207Z"
+      "publishedAt": "2026-11-29T23:31:06.064Z"
     },
     "chelonia-mydas": {
       "slug": "chelonia-mydas",
@@ -3970,7 +3970,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.217Z"
+      "publishedAt": "2026-11-29T23:31:06.075Z"
     },
     "caretta-caretta": {
       "slug": "caretta-caretta",
@@ -4020,7 +4020,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.228Z"
+      "publishedAt": "2026-11-29T23:31:06.088Z"
     },
     "testudo-graeca": {
       "slug": "testudo-graeca",
@@ -4070,7 +4070,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.239Z"
+      "publishedAt": "2026-11-29T23:31:06.100Z"
     },
     "iguana-iguana": {
       "slug": "iguana-iguana",
@@ -4136,7 +4136,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.250Z"
+      "publishedAt": "2026-11-29T23:31:06.114Z"
     },
     "eunectes-murinus": {
       "slug": "eunectes-murinus",
@@ -4186,7 +4186,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.261Z"
+      "publishedAt": "2026-11-29T23:31:06.126Z"
     },
     "salamandra-salamandra": {
       "slug": "salamandra-salamandra",
@@ -4236,7 +4236,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.272Z"
+      "publishedAt": "2026-11-29T23:31:06.139Z"
     },
     "ambystoma-mexicanum": {
       "slug": "ambystoma-mexicanum",
@@ -4284,7 +4284,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.285Z"
+      "publishedAt": "2026-11-29T23:31:06.153Z"
     },
     "bufo-bufo": {
       "slug": "bufo-bufo",
@@ -4332,7 +4332,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.297Z"
+      "publishedAt": "2026-11-29T23:31:06.165Z"
     },
     "rana-temporaria": {
       "slug": "rana-temporaria",
@@ -4380,7 +4380,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.306Z"
+      "publishedAt": "2026-11-29T23:31:06.178Z"
     },
     "hyla-arborea": {
       "slug": "hyla-arborea",
@@ -4428,7 +4428,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.318Z"
+      "publishedAt": "2026-11-29T23:31:06.189Z"
     },
     "carcharodon-carcharias": {
       "slug": "carcharodon-carcharias",
@@ -4476,7 +4476,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.329Z"
+      "publishedAt": "2026-11-29T23:31:06.202Z"
     },
     "rhincodon-typus": {
       "slug": "rhincodon-typus",
@@ -4524,7 +4524,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.339Z"
+      "publishedAt": "2026-11-29T23:31:06.212Z"
     },
     "hippocampus-hippocampus": {
       "slug": "hippocampus-hippocampus",
@@ -4574,7 +4574,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.349Z"
+      "publishedAt": "2026-11-29T23:31:06.223Z"
     },
     "thunnus-thynnus": {
       "slug": "thunnus-thynnus",
@@ -4624,7 +4624,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.360Z"
+      "publishedAt": "2026-11-29T23:31:06.236Z"
     },
     "octopus-vulgaris": {
       "slug": "octopus-vulgaris",
@@ -4672,7 +4672,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.371Z"
+      "publishedAt": "2026-11-29T23:31:06.248Z"
     },
     "apis-mellifera": {
       "slug": "apis-mellifera",
@@ -4748,7 +4748,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.383Z"
+      "publishedAt": "2026-11-29T23:31:06.261Z"
     },
     "panthera-onca": {
       "slug": "panthera-onca",
@@ -4796,7 +4796,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.396Z"
+      "publishedAt": "2026-11-29T23:31:06.276Z"
     },
     "ailurus-fulgens": {
       "slug": "ailurus-fulgens",
@@ -4846,7 +4846,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.406Z"
+      "publishedAt": "2026-11-29T23:31:06.290Z"
     },
     "okapia-johnstoni": {
       "slug": "okapia-johnstoni",
@@ -4894,7 +4894,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.421Z"
+      "publishedAt": "2026-11-29T23:31:06.301Z"
     },
     "procyon-lotor": {
       "slug": "procyon-lotor",
@@ -4942,7 +4942,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.431Z"
+      "publishedAt": "2026-11-29T23:31:06.313Z"
     },
     "mellivora-capensis": {
       "slug": "mellivora-capensis",
@@ -4990,7 +4990,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.445Z"
+      "publishedAt": "2026-11-29T23:31:06.328Z"
     },
     "neofelis-nebulosa": {
       "slug": "neofelis-nebulosa",
@@ -5038,7 +5038,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.455Z"
+      "publishedAt": "2026-11-29T23:31:06.340Z"
     },
     "megaptera-novaeangliae": {
       "slug": "megaptera-novaeangliae",
@@ -5086,7 +5086,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.464Z"
+      "publishedAt": "2026-11-29T23:31:06.351Z"
     },
     "manis-javanica": {
       "slug": "manis-javanica",
@@ -5134,7 +5134,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.475Z"
+      "publishedAt": "2026-11-29T23:31:06.364Z"
     },
     "trichechus-manatus": {
       "slug": "trichechus-manatus",
@@ -5184,7 +5184,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.487Z"
+      "publishedAt": "2026-11-29T23:31:06.377Z"
     },
     "panthera-uncia": {
       "slug": "panthera-uncia",
@@ -5232,7 +5232,7 @@
       "approved": false,
       "flags": [],
       "status": "published",
-      "publishedAt": "2026-11-19T15:33:55.498Z"
+      "publishedAt": "2026-11-29T23:31:06.391Z"
     }
   }
 }

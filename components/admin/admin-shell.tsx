@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import {
   AdminArrowLeftIcon,
   AdminHomeIcon,
+  AdminImageIcon,
   AdminSettingsIcon,
   AdminUsersIcon,
 } from "@/components/admin/admin-icons";
@@ -11,6 +12,7 @@ import { AdminNotifications } from "@/components/admin/admin-notifications";
 import { AdminSignOut } from "@/components/admin/admin-sign-out";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Link } from "@/i18n/navigation";
+import { CARD_FOCUS_ROLE } from "@/lib/admin/set-card-image-focus";
 import { SETTINGS_ROLE } from "@/lib/admin/setting-values";
 import type { StaffSession } from "@/lib/auth/staff-session";
 import { displayLabel } from "@/lib/profiles/display-label";
@@ -40,6 +42,9 @@ export async function AdminShell({ locale, session, children }: Props) {
     // Hidden from the other rôles d’équipe, which the page sends to the admin home.
     ...(session.role === SETTINGS_ROLE
       ? [{ href: "/admin/settings", label: t("nav.settings"), icon: <AdminSettingsIcon /> }]
+      : []),
+    ...(session.role === CARD_FOCUS_ROLE
+      ? [{ href: "/admin/cards", label: t("nav.cards"), icon: <AdminImageIcon /> }]
       : []),
   ];
 

@@ -1,34 +1,27 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { routing } from "@/i18n/routing";
+import {
+  CARD_FOCUS_ROLE,
+  runSetCardImageFocus,
+  type SetCardImageFocusResult,
+} from "@/lib/admin/set-card-image-focus";
 import { setCardImageFocus } from "@/server/cards/set-image-focus";
+import { getStaffSession } from "@/server/auth/require-staff";
 
-const schema = z.object({
-  cardId: z.string().uuid(),
-  x: z.number().min(0).max(100),
-  y: z.number().min(0).max(100),
-});
-
-export type SetImageFocusResult = { ok: boolean; message?: "disabled" | "invalid" | "failed" };
-
-/** Local development tool: card art focus is edited from `/dev/cards/focus` only. */
+/**
+ * Saves the focal point of one illustration from the admin page. The session is read again here:
+ * a server action is reachable by a plain POST, and the page's guard does not cover it.
+ */
 export async function setCardImageFocusAction(input: {
   cardId: string;
   x: number;
   y: number;
-}): Promise<SetImageFocusResult> {
-  if (process.env.NODE_ENV === "production") return { ok: false, message: "disabled" };
-
-  const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "invalid" };
-
-  try {
-    await setCardImageFocus(parsed.data.cardId, parsed.data.x, parsed.data.y);
-  } catch {
-    return { ok: false, message: "failed" };
-  }
-
-  revalidatePath("/", "layout");
-  return { ok: true };
+}): Promise<SetCardImageFocusResult> {
+  return runSetCardImageFocus(input, {
+    getSession: () => getStaffSession(routing.defaultLocale, CARD_FOCUS_ROLE),
+    writeFocus: setCardImageFocus,
+    refresh: () => revalidatePath("/", "layout"),
+  });
 }

@@ -299,14 +299,6 @@
     "title": "Chrome des cartes",
     "subtitle": "Une carte par rareté, face et dos. Réservé au développement local."
   },
-  "DevCardFocus": {
-    "title": "Recentrer les images",
-    "subtitle": "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit. Réservé au développement local.",
-    "save": "Enregistrer",
-    "reset": "Centrer",
-    "saved": "Enregistré",
-    "error": "Échec de l’enregistrement"
-  },
   "AccountDeletion": {
     "title": "Supprimer mon compte",
     "warning": "La suppression de votre compte est immédiate et irréversible : vous perdez vos pièces, votre classeur, la liste de vos ouvertures et votre profil, sans aucune compensation.",
@@ -441,6 +433,7 @@
       "home": "Accueil",
       "accounts": "Registre des comptes",
       "settings": "Paramètres",
+      "cards": "Illustrations",
       "backToSite": "Retour au site",
       "signOut": "Se déconnecter"
     },
@@ -518,6 +511,17 @@
         "confirm": "Ajouter",
         "granted": "{amount} pièces ajoutées à {name}."
       }
+    },
+    "cards": {
+      "title": "Recentrer les illustrations",
+      "subtitle": "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit.",
+      "empty": "Aucune illustration dans le catalogue.",
+      "loadFailed": "Les illustrations n’ont pas pu être chargées.",
+      "pick": "Choisir le point de focus de {name}",
+      "save": "Enregistrer",
+      "reset": "Centrer",
+      "saved": "Enregistré",
+      "error": "L’enregistrement a échoué."
     },
     "settings": {
       "title": "Paramètres",

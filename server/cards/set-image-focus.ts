@@ -14,5 +14,8 @@ export async function setCardImageFocus(cardId: string, x: number, y: number): P
     })
     .eq("id", cardId);
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error(`Card image focus: update failed for ${cardId}.`, error);
+    throw new Error(error.message);
+  }
 }

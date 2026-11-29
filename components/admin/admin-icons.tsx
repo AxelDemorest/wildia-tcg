@@ -133,6 +133,19 @@ export function AdminChevronRightIcon({ className = "size-[18px]" }: IconProps) 
   );
 }
 
+export function AdminImageIcon({ className = "size-[18px]" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="12" cy="11" r="3" />
+      <path d="M12 2v2" />
+      <path d="M12 20v2" />
+      <path d="M2 12h2" />
+      <path d="M20 12h2" />
+    </svg>
+  );
+}
+
 export function AdminSettingsIcon({ className = "size-[18px]" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>

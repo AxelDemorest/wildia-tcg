@@ -2,14 +2,18 @@ import "server-only";
 
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { CARD_FOCUS_ROLE } from "@/lib/admin/set-card-image-focus";
 import { SETTINGS_ROLE } from "@/lib/admin/setting-values";
 import type { TeamRole } from "@/lib/auth/staff-session";
 import { getStaffSession } from "@/server/auth/require-staff";
 
-type StaffPage = "home" | "accounts" | "settings";
+type StaffPage = "home" | "accounts" | "settings" | "cards";
 
 /** The rôle d’équipe a page is reserved to; the others are open to every membre équipe. */
-const PAGE_ROLES: Partial<Record<StaffPage, TeamRole>> = { settings: SETTINGS_ROLE };
+const PAGE_ROLES: Partial<Record<StaffPage, TeamRole>> = {
+  settings: SETTINGS_ROLE,
+  cards: CARD_FOCUS_ROLE,
+};
 
 /**
  * The generateMetadata of every admin page. The body of requireStaff's redirect carries this

@@ -1,18 +1,29 @@
 "use client";
 
 import { useState, useTransition, type PointerEvent } from "react";
-import { useTranslations } from "next-intl";
 import { TradingCard } from "@/components/cards/trading-card";
 import { getCardArtPublicUrl } from "@/lib/cards/card-art-url";
 import { clampFocus } from "@/lib/cards/image-focus";
 import type { CatalogCard } from "@/lib/cards/types";
 import { setCardImageFocusAction } from "@/server/actions/set-card-image-focus";
 
-type Props = { card: CatalogCard };
+type Labels = {
+  save: string;
+  reset: string;
+  saved: string;
+  error: string;
+};
 
-/** Click on the photo where the animal's head is; the card preview follows live. */
-export function ImageFocusEditor({ card }: Props) {
-  const t = useTranslations("DevCardFocus");
+type Props = {
+  card: CatalogCard;
+  /** Server-rendered Admin labels: the client message catalog does not include them. */
+  labels: Labels;
+  /** Accessible name of the photo, where a click places the focal point. */
+  pickLabel: string;
+};
+
+/** Click the photo where the animal's head is; the card preview follows live. */
+export function CardFocusEditor({ card, labels, pickLabel }: Props) {
   const [saved, setSaved] = useState({ x: card.image_focus_x, y: card.image_focus_y });
   const [focus, setFocus] = useState(saved);
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
@@ -21,7 +32,7 @@ export function ImageFocusEditor({ card }: Props) {
   const url = getCardArtPublicUrl(card.image_path);
   const dirty = focus.x !== saved.x || focus.y !== saved.y;
 
-  function pick(event: PointerEvent<HTMLDivElement>) {
+  function pick(event: PointerEvent<HTMLButtonElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     setFocus({
       x: clampFocus(((event.clientX - rect.left) / rect.width) * 100),
@@ -45,34 +56,37 @@ export function ImageFocusEditor({ card }: Props) {
   if (!url) return null;
 
   return (
-    <li className="grid grid-cols-[1fr_9rem] gap-4 rounded-xl border border-border p-3 sm:grid-cols-[1fr_11rem]">
+    <li className="grid gap-4 rounded-xl border border-admin-line bg-white p-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
       <div className="min-w-0 space-y-2">
-        <p className="text-sm font-semibold">
-          {card.name} <span className="font-normal italic text-muted">{card.scientific_name}</span>
+        <p className="text-sm font-semibold text-admin-ink">
+          {card.name}{" "}
+          <span className="font-normal italic text-admin-muted">{card.scientific_name}</span>
         </p>
-        <div
-          className="relative cursor-crosshair touch-none select-none overflow-hidden rounded-lg"
+        <button
+          type="button"
+          aria-label={pickLabel}
+          className="relative block w-full cursor-crosshair touch-none overflow-hidden rounded-lg"
           onPointerDown={pick}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- full photo, no crop, dev tool */}
-          <img src={url} alt={card.name} loading="lazy" draggable={false} className="block w-full" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- full photo, no crop, so the click maps to the file */}
+          <img src={url} alt="" draggable={false} className="block w-full" />
           <span
             aria-hidden
-            className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand/60 shadow-[0_0_0_2px_rgb(0_0_0_/_0.6)]"
+            className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand/70 shadow-[0_0_0_2px_rgb(0_0_0_/_0.55)]"
             style={{ left: `${focus.x}%`, top: `${focus.y}%` }}
           />
-        </div>
-        <div className="flex items-center gap-3 text-xs text-muted">
+        </button>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-admin-muted">
           <span className="tabular-nums">
             {focus.x}% / {focus.y}%
           </span>
           <button
             type="button"
-            className="rounded-md bg-brand px-3 py-1 font-semibold text-white disabled:opacity-40"
+            className="h-8 cursor-pointer rounded-[8px] bg-brand px-3 font-semibold text-white disabled:cursor-default disabled:opacity-40"
             disabled={!dirty || pending}
             onClick={save}
           >
-            {t("save")}
+            {labels.save}
           </button>
           <button
             type="button"
@@ -83,10 +97,16 @@ export function ImageFocusEditor({ card }: Props) {
               setStatus("idle");
             }}
           >
-            {t("reset")}
+            {labels.reset}
           </button>
-          {status === "saved" && <span className="text-brand-strong">{t("saved")}</span>}
-          {status === "error" && <span className="text-red-500">{t("error")}</span>}
+          <p role="status" className="font-medium text-brand-strong">
+            {status === "saved" && labels.saved}
+          </p>
+          {status === "error" && (
+            <p role="alert" className="font-medium text-admin-danger">
+              {labels.error}
+            </p>
+          )}
         </div>
       </div>
       <div>

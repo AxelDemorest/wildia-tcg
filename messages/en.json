@@ -299,14 +299,6 @@
     "title": "Card chrome",
     "subtitle": "One card per rarity, front and back. Local development only."
   },
-  "DevCardFocus": {
-    "title": "Re-centre card art",
-    "subtitle": "Click the photo where the animal's head is: the card preview follows. Local development only.",
-    "save": "Save",
-    "reset": "Centre",
-    "saved": "Saved",
-    "error": "Could not save"
-  },
   "AccountDeletion": {
     "title": "Delete my player account",
     "warning": "Deleting your player account is immediate and irreversible: you lose your coins, your binder, the list of your openings and your profile, with no compensation.",
@@ -441,6 +433,7 @@
       "home": "Home",
       "accounts": "Account registry",
       "settings": "Settings",
+      "cards": "Card art",
       "backToSite": "Back to site",
       "signOut": "Log out"
     },
@@ -518,6 +511,17 @@
         "confirm": "Add",
         "granted": "{amount} coins added to {name}."
       }
+    },
+    "cards": {
+      "title": "Re-centre card art",
+      "subtitle": "Click the photo where the animal's head is: the card preview follows.",
+      "empty": "No illustration in the catalogue.",
+      "loadFailed": "The illustrations could not be loaded.",
+      "pick": "Choose the focal point of {name}",
+      "save": "Save",
+      "reset": "Centre",
+      "saved": "Saved",
+      "error": "Could not save."
     },
     "settings": {
       "title": "Settings",
