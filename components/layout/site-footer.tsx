@@ -49,9 +49,9 @@ export async function SiteFooter() {
     },
     {
       title: t("footerLegalTitle"),
-      links: listLegalDocuments(locale).map(({ slug, title }) => ({
+      links: listLegalDocuments(locale).map(({ slug, footerLabel }) => ({
         href: `/legal/${slug}`,
-        label: title,
+        label: footerLabel,
       })),
     },
   ];

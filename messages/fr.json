@@ -277,7 +277,8 @@
       "slot_exhausted": "Cet emplacement est déjà ouvert.",
       "window_closed": "Cette offre est terminée. Une nouvelle offre est disponible.",
       "booster_unavailable": "Ce booster n’est plus disponible."
-    }
+    },
+    "reminder": "Les pièces n’ont aucune valeur monétaire et ne donnent lieu à aucun retrait. L’ouverture d’un booster est un tirage aléatoire dont le résultat est définitif. Voir <link>Transparence des tirages</link>."
   },
   "DevGrants": {
     "title": "Attribution dev",
@@ -386,7 +387,14 @@
   },
   "Legal": {
     "effectiveDate": "En vigueur au {date}",
-    "bindingNotice": "Cette traduction est fournie à titre informatif. La version française fait foi."
+    "bindingNotice": "Cette traduction est fournie à titre informatif. La version française fait foi.",
+    "drawTransparency": {
+      "heading": "Les valeurs en vigueur",
+      "intro": "Ces valeurs ne sont pas versionnées : elles reflètent à chaque visite les définitions de booster actives, et peuvent changer sans que la date d’entrée en vigueur de cette page change.",
+      "slotsPerOffer": "Une offre boutique compte {count, plural, one {# emplacement boutique} other {# emplacements boutique}}.",
+      "slotShare": "{share} des emplacements",
+      "failed": "Les valeurs en vigueur n’ont pas pu être chargées. Réessayez dans un instant."
+    }
   },
   "ComingSoon": {
     "title": "WILDIA TCG — Bientôt disponible",

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/ui/page-header";
@@ -7,6 +8,8 @@ import { BINDING_LOCALE, type LegalDocument as LegalDocumentData } from "@/lib/l
 type Props = {
   document: LegalDocumentData;
   locale: string;
+  /** Rendered after the body, inside the same panel: a document's dynamic part. */
+  children?: ReactNode;
 };
 
 // The title is the page's only h1: a Markdown `#` heading is rendered as an h2.
@@ -37,8 +40,8 @@ const components: Components = {
   ),
 };
 
-/** A static legal document: title, effective date, a translation notice when not binding, then the body. */
-export async function LegalDocument({ document, locale }: Props) {
+/** A static legal document: title, effective date, a translation notice when not binding, then the body and the children. */
+export async function LegalDocument({ document, locale, children }: Props) {
   const t = await getTranslations("Legal");
 
   return (
@@ -57,6 +60,7 @@ export async function LegalDocument({ document, locale }: Props) {
       )}
       <Surface className="p-5 sm:p-8">
         <Markdown components={components}>{document.body}</Markdown>
+        {children}
       </Surface>
     </div>
   );

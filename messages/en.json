@@ -277,7 +277,8 @@
       "slot_exhausted": "This slot has already been opened.",
       "window_closed": "This offer has ended. A new offer is available.",
       "booster_unavailable": "This booster is no longer available."
-    }
+    },
+    "reminder": "Coins have no monetary value and cannot be withdrawn. Opening a booster is a random draw and its result is final. See <link>Draw transparency</link>."
   },
   "DevGrants": {
     "title": "Dev grant",
@@ -386,7 +387,14 @@
   },
   "Legal": {
     "effectiveDate": "Effective {date}",
-    "bindingNotice": "This translation is provided for information only. The French version is legally binding."
+    "bindingNotice": "This translation is provided for information only. The French version is legally binding.",
+    "drawTransparency": {
+      "heading": "Current values",
+      "intro": "These values are not versioned: at each visit they reflect the active booster definitions, and they can change without the effective date of this page changing.",
+      "slotsPerOffer": "A shop offer has {count, plural, one {# slot} other {# slots}}.",
+      "slotShare": "{share} of the slots",
+      "failed": "The current values could not be loaded. Try again in a moment."
+    }
   },
   "ComingSoon": {
     "title": "WILDIA TCG — Coming soon",

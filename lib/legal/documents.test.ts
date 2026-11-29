@@ -5,7 +5,15 @@ import { PUBLISHER } from "@/lib/legal/publisher";
 
 const LOCALES: AppLocale[] = ["fr", "en"];
 // The registry, in footer order.
-const SLUGS = ["legal-notice", "privacy", "terms", "cookies", "credits", "contest-privacy"];
+const SLUGS = [
+  "legal-notice",
+  "privacy",
+  "terms",
+  "cookies",
+  "credits",
+  "contest-privacy",
+  "draw-transparency",
+];
 
 function bodyOf(slug: string, locale: AppLocale): string {
   const doc = getLegalDocument(slug, locale);
@@ -21,6 +29,12 @@ describe("the content of the new legal documents", () => {
     ["terms", "en", ["booster shop", "coins", "16", PUBLISHER.contentReportEmail]],
     ["credits", "fr", ["Wikipédia", "CC BY-SA", "Wikidata", "Pixabay"]],
     ["credits", "en", ["Wikipedia", "CC BY-SA", "Wikidata", "Pixabay"]],
+    [
+      "draw-transparency",
+      "fr",
+      ["fenêtre boutique", "offre boutique", "emplacement", "pièces", "180"],
+    ],
+    ["draw-transparency", "en", ["coins", "180"]],
   ] as [string, AppLocale, string[]][])(
     "the %s body in %s mentions %j",
     (slug, locale, expected) => {
@@ -28,6 +42,17 @@ describe("the content of the new legal documents", () => {
       for (const text of expected) expect(body).toContain(text);
     },
   );
+});
+
+// The fixed prose states no figure that Paramètres du jeu can change: the only number it writes
+// is the 180 s of the shop window, and it has no percentage (the chances are in the dynamic part).
+describe("the draw transparency prose", () => {
+  it.each(LOCALES)("writes no number but 180 and no percentage in %s", (locale) => {
+    const body = bodyOf("draw-transparency", locale);
+    const numbers = [...body.matchAll(/\d+/g)].map((match) => match[0]);
+    expect(numbers.filter((number) => number !== "180")).toEqual([]);
+    expect(body).not.toContain("%");
+  });
 });
 
 function headingCounts(markdown: string): number[] {
