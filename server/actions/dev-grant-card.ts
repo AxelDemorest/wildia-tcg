@@ -33,7 +33,7 @@ export async function devGrantCard(
   }
 
   const { locale, cardId, quantity = 1 } = parsed.data;
-  const user = await requireUser(locale);
+  const user = await requireUser(locale, `/${locale}/dev/grants`);
 
   try {
     await grantCardToUser({
@@ -46,6 +46,6 @@ export async function devGrantCard(
     return { ok: false, message: "failed" };
   }
 
-  revalidatePath(`/${locale}/collection`);
+  revalidatePath(`/${locale}/players/${user.id}/collection`);
   return { ok: true };
 }

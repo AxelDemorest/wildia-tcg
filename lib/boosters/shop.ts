@@ -1,5 +1,6 @@
 export type BoosterShopSlot = {
   slotIndex: number;
+  exhausted: boolean;
   booster: {
     id: string;
     slug: string;
@@ -26,6 +27,7 @@ export function parseBoosterShopOffer(data: unknown): BoosterShopOffer {
     const booster = item.booster as Record<string, unknown>;
     return {
       slotIndex: Number(item.slot_index),
+      exhausted: Boolean(item.exhausted),
       booster: {
         id: String(booster.id),
         slug: String(booster.slug),
@@ -40,6 +42,14 @@ export function parseBoosterShopOffer(data: unknown): BoosterShopOffer {
     endsAt: String(row.ends_at),
     slots,
   };
+}
+
+/**
+ * Length of a fenêtre boutique in seconds. Windows are counted from the Unix epoch, so the end of
+ * window N is (N + 1) × length: the client derives it instead of hard-coding the SQL value.
+ */
+export function shopWindowSeconds(offer: Pick<BoosterShopOffer, "windowIndex" | "endsAt">): number {
+  return Math.round(Date.parse(offer.endsAt) / 1000 / (offer.windowIndex + 1));
 }
 
 /**

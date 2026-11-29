@@ -20,6 +20,36 @@ _Avoid_: Login (comme nom métier), sign-in
 Visiteur qui a une session active sur un compte joueur.
 _Avoid_: Utilisateur authentifié, logged-in user
 
+**Écran d’acceptation** :
+Étape unique après la première connexion d’un compte joueur créé par Google ou Discord, ou quand les CGU ou la politique de confidentialité du jeu changent de version : le joueur y accepte les deux textes avant de jouer. S’il refuse, il peut se déconnecter ou supprimer son compte tout de suite.
+_Avoid_: Consentement, opt-in, onboarding
+
+**Version acceptée** :
+Version des CGU et de la politique de confidentialité du jeu que le titulaire d’un compte joueur a acceptée, conservée avec son compte ; elle n’est visible que de lui et du serveur. Quand une nouvelle version entre en vigueur, l’écran d’acceptation revient une fois.
+_Avoid_: Consentement, opt-in, onboarding
+
+## Administration (équipe Wildia)
+
+**Équipe Wildia** :
+Personnes chargées d’exploiter et de modérer le jeu côté éditeur ; elles peuvent être dotées d’un accès dédié, distinct du parcours joueur ordinaire.
+_Avoid_: Staff (libellé UI), admins (générique)
+
+**Espace administration** :
+Interface réservée aux membres équipe : tableau de bord et outils d’exploitation, visuellement et structurellement séparés du site joueur.
+_Avoid_: Back-office (sans précision), panel, dashboard (comme nom métier)
+
+**Membre équipe** :
+Compte joueur auquel un **rôle d’équipe** a été attribué ; il utilise la même connexion que n’importe quel joueur, mais peut ouvrir l’espace administration.
+_Avoid_: Utilisateur admin, compte staff, employé Auth
+
+**Rôle d’équipe** :
+Niveau de droit d’un membre dans l’espace administration : **super administrateur** (gestion des rôles et accès complets), **modérateur** (consultation étendue, sans gestion des rôles), **lecteur** (consultation seule). L’accès n’est jamais automatique selon le domaine d’e-mail ; il est toujours accordé explicitement.
+_Avoid_: Role, permission (sans qualification), RBAC (jargon)
+
+**Registre des comptes inscrits** :
+Vue équipe qui recense tous les comptes joueur créés par **inscription**, en consultation seule dans le premier lot (identité affichée, dates, visibilité publique du profil).
+_Avoid_: Liste utilisateurs, user list, annuaire joueurs
+
 ## Cartes et collection
 
 **Catalogue (cartes)** :
@@ -39,25 +69,25 @@ Côté visible d’une carte retournée : nom de l’espèce, illustration en ap
 _Avoid_: Recto, card front, vignette (quand on parle de la carte elle-même)
 
 **Classeur** :
-Inventaire des cartes qu’un joueur possède : une ligne par espèce avec sa quantité ; l’onglet classeur du **profil joueur**, la **vitrine (profil)** et le **monde classeur** s’appuient sur le même inventaire (une représentation par espèce en 3D).
+Inventaire des cartes qu’un joueur possède : une ligne par espèce avec sa quantité ; l’écran de tri du classeur et la vitrine en monde classeur s’appuient sur le même inventaire (une représentation par espèce en 3D).
 _Avoid_: Collection (comme nom d’écran), binder
 
 ## Profil joueur
 
 **Profil joueur** :
-Hub d’identité et de collection d’un **compte joueur** : identité (avatar, pseudo, bio, bannière, date d’inscription), statistiques du classeur, **vitrine (profil)**, classeur complet et accès aux paramètres ; routes sous `players/{id}` (`collection`, `stats`, `showcase`, `settings`). La racine `players/{id}` n’agrège pas les autres onglets : elle affiche uniquement l’identité (bio et métadonnées), sans récapitulatif de collection ni vitrine. Peut être rendu visible aux autres ou gardé privé par le titulaire.
+Identité affichée d’un compte (nom, bio, bannière, carte vitrine) ; peut être rendu visible aux autres ou gardé privé par le titulaire.
 _Avoid_: Page user, profil compte
 
 **Visibilité du classeur (autres joueurs)** :
-Un visiteur ne peut parcourir le **classeur** ni la **vitrine (profil)** d’un autre joueur, ni entrer dans son **monde classeur**, que si le profil de ce titulaire est **public** ; le titulaire accède toujours à l’ensemble de son profil, même profil privé.
+Un visiteur ne peut parcourir le classeur d’un autre joueur (y compris en vitrine 3D) que si le profil de ce titulaire est **public** ; le titulaire accède toujours à son propre classeur, même profil privé.
 _Avoid_: Partage collection, toggle classeur
 
-**Vitrine (profil)** :
-Jusqu’à **six** espèces que le titulaire met en avant sur son profil, dans l’ordre qu’il choisit ; chaque emplacement ne peut référencer qu’une carte qu’il possède encore. Affichée sur l’onglet vitrine du profil ; les emplacements remplis sont aussi garantis dans le **monde classeur** (s’ils ne sont pas déjà parmi les espèces sélectionnées par rareté), avec mise en avant visuelle.
-_Avoid_: Featured card, carte du profil, showcase
+**Carte vitrine** :
+Espèce choisie par le titulaire pour représenter son profil ; dans le monde classeur, elle est toujours incluse dans les espèces affichées si le titulaire la possède encore, même au-delà du plafond d’affichage, et y est mise en avant visuellement.
+_Avoid_: Featured card, carte du profil
 
 **Monde classeur** :
-Expérience 3D partagée (même décor pour tous) où flottent les espèces du classeur, disposées en anneaux selon la rareté ; au plus **80** espèces y sont montrées, les plus rares en priorité, avec les emplacements remplis de la **vitrine (profil)** réservés si le titulaire les possède encore. Indication du total et renvoi vers `players/{id}/collection`. Classeur vide : décor sans cartes et message invitant le titulaire à ouvrir des boosters. Accessible depuis le profil (bouton dédié), y compris pour un visiteur non connecté si le profil est public.
+Vitrine 3D partagée (même décor pour tous) où flottent les espèces du classeur, disposées en anneaux selon la rareté ; au plus **80** espèces y sont montrées, les plus rares en priorité (carte vitrine réservée), avec indication du total et renvoi vers le classeur 2D. Classeur vide : décor sans cartes et message invitant le titulaire à ouvrir des boosters. Accessible depuis le profil (`Voir le monde classeur`), y compris pour un visiteur non connecté si le profil est public.
 _Avoid_: Binder world, galerie 3D, scène WebGL
 
 ## Signalement et qualité des cartes
@@ -83,6 +113,14 @@ _Avoid_: Résolution, feedback joueur
 **Pièces** :
 Monnaie gagnée en jeu (farming, bonus) et dépensée pour ouvrir des boosters.
 _Avoid_: Crédits, gems, gold
+
+**Journal des pièces** :
+Liste, en ajout seul, de tous les mouvements de pièces d’un compte (farm, achat de booster, ajout de pièces) ; le solde d’un joueur est la somme de son journal. Le joueur lit ses propres lignes.
+_Avoid_: Ledger (libellé métier), historique (réservé aux paramètres), transactions
+
+**Multiplicateur global du farm** :
+Facteur appliqué aux pièces que rapportent toutes les cartes de tous les joueurs, réglé par le super administrateur entre 0 et 5. Il vaut au prochain calcul des pièces de chaque joueur, pour tout le temps écoulé depuis son calcul précédent.
+_Avoid_: Bonus de farm, boost, taux global
 
 ## Boosters
 
@@ -128,24 +166,54 @@ _Avoid_: Slot (dans l’UI seulement si besoin)
 Achats en monnaie réelle, séparés de la boutique boosters et du catalogue cartes.
 _Avoid_: IAP shop, store
 
-## Salon joueur
+## Administration (équipe Wildia)
 
-**Salon (site)** :
-Fil de discussion global affiché sur le site, séparé par langue d’interface (`fr`, `en`) : chaque salon ne montre que les entrées de sa langue.
-_Avoid_: Chat global, channel Discord
+**Équipe Wildia** :
+Personnes chargées d’exploiter et de modérer le jeu côté éditeur ; elles peuvent être dotées d’un accès dédié, distinct du parcours joueur ordinaire.
+_Avoid_: Staff (libellé UI), admins (générique)
 
-**Fil du salon** :
-Chronologie unique des entrées du salon, du plus ancien au plus récent affiché, mêlant messages texte et annonces de tirage mythique selon l’horodatage.
-_Avoid_: Timeline, feed
+**Espace administration** :
+Interface réservée aux membres équipe : tableau de bord et outils d’exploitation, visuellement et structurellement séparés du site joueur.
+_Avoid_: Back-office (sans précision), panel, dashboard (comme nom métier)
 
-**Message du salon** :
-Texte envoyé par un joueur connecté dans un salon donné ; identité affichée via pseudo et avatar figés à l’envoi.
-_Avoid_: Chat message, post
+**Membre équipe** :
+Compte joueur auquel un **rôle d’équipe** a été attribué ; il utilise la même connexion que n’importe quel joueur, mais peut ouvrir l’espace administration.
+_Avoid_: Utilisateur admin, compte staff, employé Auth
 
-**Annonce de tirage mythique (salon)** :
-Entrée automatique du fil lorsqu’une ouverture de booster ajoute une carte de rareté mythique à la collection du joueur ; mise en avant visuelle dédiée dans le fil.
-_Avoid_: System message, notification pull
+**Rôle d’équipe** :
+Niveau de droit d’un membre dans l’espace administration : **super administrateur** (gestion des rôles et accès complets), **modérateur** (consultation étendue, sans gestion des rôles), **lecteur** (consultation seule). L’accès n’est jamais automatique selon le domaine d’e-mail ; il est toujours accordé explicitement.
+_Avoid_: Role, permission (sans qualification), RBAC (jargon)
 
-**Rétention du salon** :
-Les entrées du fil sont conservées vingt-quatre heures après leur création puis retirées ; rien n’est archivé au-delà.
-_Avoid_: TTL technique, purge cron
+**Registre des comptes inscrits** :
+Vue équipe qui recense tous les comptes joueur créés par **inscription** (identité affichée, dates, visibilité publique du profil). En consultation seule, sauf pour le **super administrateur**, qui peut y faire un **ajout de pièces** à chaque compte.
+_Avoid_: Liste utilisateurs, user list, annuaire joueurs
+
+**Ajout de pièces** :
+Crédit d’un nombre entier de pièces à un compte joueur par le **super administrateur**, depuis le registre des comptes inscrits, avec un motif facultatif. Il entre au **journal des pièces** du compte ; l’auteur et le motif sont gardés à part, jamais montrés au joueur. Pas de retrait.
+_Avoid_: Ajustement (sans précision), don, cadeau
+
+**Paramètres du jeu** :
+Réglages qui valent pour tous les joueurs (multiplicateur global du farm, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
+_Avoid_: Config, settings (libellé métier), réglages admin
+
+**Historique des paramètres** :
+Trace de chaque changement d’un paramètre du jeu (qui, quand, valeur avant et après), du plus récent au plus ancien ; une ligne peut être **restaurée** après confirmation, ce qui remet sa valeur « Avant » et ajoute elle-même une ligne.
+_Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces)
+
+## Pages légales et concours
+
+**Page légale** :
+Liste des documents juridiques du site (mentions légales, politique de confidentialité, CGU, cookies, crédits et attributions, confidentialité du concours, transparence des tirages), lisibles par tout visiteur en français et en anglais, le texte français faisant foi. Chaque document affiche sa date d’effet ; tout changement est une nouvelle version.
+_Avoid_: Footer légal, CGU (pour l’ensemble), disclaimer
+
+**Transparence des tirages** :
+Texte fixe sur la boutique boosters (fenêtre boutique, emplacements, épuisement, pièces) complété, pour chaque définition de booster active, de son prix en pièces, du nombre de cartes par ouverture, des chances par rareté et de sa part des emplacements boutique ; ces valeurs sont toujours égales aux paramètres du jeu en vigueur.
+_Avoid_: Taux de drop, loot table
+
+**Politique de confidentialité concours** :
+Ce qui est fait de l’adresse e-mail d’un participant au concours, qui n’a pas de compte joueur ; distincte de la politique de confidentialité du jeu.
+_Avoid_: Privacy du concours, RGPD concours
+
+**Concours** :
+Jeu promotionnel où un visiteur participe avec sa seule adresse e-mail, sans compte joueur ; chaque concours a sa propre liste de participants.
+_Avoid_: Giveaway, tirage au sort (le mode de désignation n’est pas défini ici)

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { ContestForm } from "@/components/coming-soon/contest-form";
 import { TiltCard } from "@/components/coming-soon/tilt-card";
 import { TradingCard } from "@/components/cards/trading-card";
@@ -23,7 +24,7 @@ export async function ContestSection({ locale }: Props) {
   return (
     <section aria-labelledby="contest-title" className="mt-auto pt-10">
       <div
-        className={`relative grid gap-7 overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[linear-gradient(115deg,#04211a_0%,#0b4a33_38%,#17684a_72%,#0a2a1f_100%)] p-6 sm:p-8 ${card ? "xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start xl:gap-10" : ""}`}
+        className={`relative grid gap-7 overflow-hidden rounded-[2rem] bg-[linear-gradient(115deg,#04211a_0%,#0b4a33_38%,#17684a_72%,#0a2a1f_100%)] p-6 sm:p-8 ${card ? "xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start xl:gap-10" : ""}`}
       >
         <div
           aria-hidden
@@ -49,7 +50,18 @@ export async function ContestSection({ locale }: Props) {
             <ContestForm />
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-white/45">{t("contestNote")}</p>
+          <p className="mt-3 text-xs leading-relaxed text-white/65">
+            {t.rich("contestNote", {
+              link: (label) => (
+                <Link
+                  href="/legal/contest-privacy"
+                  className="font-medium underline underline-offset-2 hover:text-white"
+                >
+                  {label}
+                </Link>
+              ),
+            })}
+          </p>
         </div>
 
         {card ? (

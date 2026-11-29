@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { parseBoosterShopOffer } from "@/lib/boosters/shop";
 import {
   admin,
   cleanup,
@@ -16,6 +17,8 @@ import {
   giveCoins,
   grantCard,
   visitor,
+  waitForShopWindowMargin,
+  setShopSlot,
   type Player,
 } from "./supabase";
 
@@ -46,16 +49,21 @@ beforeAll(async () => {
   // The owner gets a row in every table that belongs to a player.
   await grantCard(owner.id, cardId);
   await giveCoins(owner.id, 1000);
-  const { error } = await owner.client.rpc("open_booster_pack", {
-    p_booster_id: activeBoosterId,
-    p_user_id: owner.id,
-  });
-  if (error) throw error;
 
-  // ... and an offre boutique, stored by its first read.
+  // ... and an offre boutique, stored by its first read (not split by a window change).
+  await waitForShopWindowMargin(30);
   const offer = await owner.client.rpc("get_booster_shop_offer");
   if (offer.error) throw offer.error;
-});
+
+  // ... one emplacement of it opened, so it carries opened_at and draw_id.
+  const windowIndex = parseBoosterShopOffer(offer.data).windowIndex;
+  await setShopSlot(owner.id, windowIndex, 0, activeBoosterId);
+  const slot = await owner.client.rpc("open_booster_shop_slot", {
+    p_window_index: windowIndex,
+    p_slot_index: 0,
+  });
+  if (slot.error) throw slot.error;
+}, 45_000);
 
 afterAll(cleanup);
 
@@ -114,7 +122,8 @@ describe.each<OwnedTableCase>([
       slot_index: 0,
       booster_id: activeBoosterId,
     }),
-    update: () => ({ booster_id: inactiveBoosterId }),
+    // Also "un-exhausts" the opened emplacement: a player must not get it back that way.
+    update: () => ({ booster_id: inactiveBoosterId, opened_at: null, draw_id: null }),
   },
 ])("$table: a player's own rows", ({ table, insert, update }) => {
   it("are visible to their owner only", async () => {
@@ -229,6 +238,98 @@ describe("profiles", () => {
     await visitor.from("profiles").delete().eq("id", owner.id);
 
     expect(await snapshot("profiles", "id", owner.id)).toBe(before);
+  });
+});
+
+describe("user_cards of a public profile", () => {
+  beforeAll(async () => {
+    await grantCard(publicPlayer.id, cardId);
+  });
+
+  it("are readable by visitors and other players", async () => {
+    const total = await visibleCount(admin, "user_cards", "user_id", publicPlayer.id);
+    expect(total).toBeGreaterThan(0);
+
+    expect(await visibleCount(visitor, "user_cards", "user_id", publicPlayer.id)).toBe(total);
+    expect(await visibleCount(other.client, "user_cards", "user_id", publicPlayer.id)).toBe(total);
+    expect(await visibleCount(publicPlayer.client, "user_cards", "user_id", publicPlayer.id)).toBe(
+      total,
+    );
+  });
+
+  it("still cannot be written through the API", async () => {
+    const before = await snapshot("user_cards", "user_id", publicPlayer.id);
+
+    for (const client of [publicPlayer.client, other.client, visitor]) {
+      const inserted = await client
+        .from("user_cards")
+        .insert({ user_id: publicPlayer.id, card_id: cardId, quantity: 99 });
+      expect(inserted.error?.code).toBe("42501");
+      await client.from("user_cards").update({ quantity: 99 }).eq("user_id", publicPlayer.id);
+      await client.from("user_cards").delete().eq("user_id", publicPlayer.id);
+    }
+
+    expect(await snapshot("user_cards", "user_id", publicPlayer.id)).toBe(before);
+  });
+});
+
+describe("profile_showcase_slots", () => {
+  beforeAll(async () => {
+    await grantCard(publicPlayer.id, cardId);
+    const { error } = await admin.from("profile_showcase_slots").upsert({
+      profile_id: publicPlayer.id,
+      slot: 1,
+      card_id: cardId,
+    });
+    if (error) throw error;
+
+    const privateSlot = await admin.from("profile_showcase_slots").upsert({
+      profile_id: owner.id,
+      slot: 1,
+      card_id: cardId,
+    });
+    if (privateSlot.error) throw privateSlot.error;
+  });
+
+  it("shows a public player's slots to everyone", async () => {
+    expect(await visibleCount(publicPlayer.client, "profile_showcase_slots", "profile_id", publicPlayer.id)).toBe(
+      1,
+    );
+    expect(await visibleCount(other.client, "profile_showcase_slots", "profile_id", publicPlayer.id)).toBe(
+      1,
+    );
+    expect(await visibleCount(visitor, "profile_showcase_slots", "profile_id", publicPlayer.id)).toBe(
+      1,
+    );
+  });
+
+  it("shows a private player's slots to their owner only", async () => {
+    expect(await visibleCount(owner.client, "profile_showcase_slots", "profile_id", owner.id)).toBe(1);
+    expect(await visibleCount(other.client, "profile_showcase_slots", "profile_id", owner.id)).toBe(0);
+    expect(await visibleCount(visitor, "profile_showcase_slots", "profile_id", owner.id)).toBe(0);
+  });
+
+  it("lets the owner write their own slots, not anyone else's", async () => {
+    const own = await owner.client.from("profile_showcase_slots").upsert({
+      profile_id: owner.id,
+      slot: 2,
+      card_id: null,
+    });
+    expect(own.error).toBeNull();
+
+    const intoOther = await owner.client.from("profile_showcase_slots").upsert({
+      profile_id: publicPlayer.id,
+      slot: 2,
+      card_id: null,
+    });
+    expect(intoOther.error).not.toBeNull();
+
+    const fromVisitor = await visitor.from("profile_showcase_slots").upsert({
+      profile_id: owner.id,
+      slot: 3,
+      card_id: null,
+    });
+    expect(fromVisitor.error).not.toBeNull();
   });
 });
 

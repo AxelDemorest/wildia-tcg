@@ -6,9 +6,13 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { parseBoosterShopOffer, type BoosterShopOffer } from "@/lib/boosters/shop";
 import {
   admin,
+  boosterBySlug,
   cleanup,
   createBooster,
   createPlayer,
+  economyConfigValue,
+  moveShopOffer,
+  setShopSlotCount,
   shopSlotsOf,
   shopWindowNow,
   sql,
@@ -19,20 +23,12 @@ import {
 afterAll(cleanup);
 
 // A window change between two reads of a test would make them differ.
-beforeEach(() => waitForShopWindowMargin(10), 30_000);
+beforeEach(() => waitForShopWindowMargin(30), 45_000);
 
 async function readOffer(player: Player): Promise<BoosterShopOffer> {
   const { data, error } = await player.client.rpc("get_booster_shop_offer");
   if (error) throw error;
   return parseBoosterShopOffer(data);
-}
-
-async function setShopSlotCount(value: number): Promise<void> {
-  const { error } = await admin
-    .from("economy_config")
-    .update({ value })
-    .eq("key", "booster_shop_slot_count");
-  if (error) throw error;
 }
 
 async function setShopWeight(boosterId: string, shopWeight: number): Promise<void> {
@@ -43,29 +39,12 @@ async function setShopWeight(boosterId: string, shopWeight: number): Promise<voi
   if (error) throw error;
 }
 
-/** Moves a player's stored offre boutique to another window, optionally onto one définition. */
-async function moveOffer(userId: string, windowIndex: number, boosterId?: string): Promise<void> {
-  const { error } = await admin
-    .from("booster_shop_slots")
-    .update({ window_index: windowIndex, ...(boosterId ? { booster_id: boosterId } : {}) })
-    .eq("user_id", userId);
-  if (error) throw error;
-}
-
 /** An active définition de booster that the draw never picks (shop_weight 0). */
 function createWitness(): Promise<string> {
   return createBooster({ common: 1 }, 100, true, 5, 0);
 }
 
-async function slotCount(): Promise<number> {
-  const { data, error } = await admin
-    .from("economy_config")
-    .select("value")
-    .eq("key", "booster_shop_slot_count")
-    .single();
-  if (error) throw error;
-  return Number(data.value);
-}
+const slotCount = () => economyConfigValue("booster_shop_slot_count");
 
 describe("offre boutique", () => {
   it("gives a signed-in player one emplacement per configured count, each on an eligible définition de booster", async () => {
@@ -76,7 +55,6 @@ describe("offre boutique", () => {
     expect(error).toBeNull();
     const offer = parseBoosterShopOffer(data);
     const expectedCount = await slotCount();
-    expect(expectedCount).toBe(6);
     expect(offer.slots.map((slot) => slot.slotIndex)).toEqual(
       Array.from({ length: expectedCount }, (_, i) => i),
     );
@@ -95,6 +73,30 @@ describe("offre boutique", () => {
       expect(slot.booster.costCoins).toBe(Number(definition!.cost_coins));
       expect(slot.booster.slots).toBe(definition!.slots);
     }
+  });
+});
+
+describe("offre boutique, nombre d'emplacements", () => {
+  it("gives a fresh player one emplacement per configured slot, numbered from 0, with 8 configured", async () => {
+    // The super administrator can change the count: set 8 (two rows of 4 on desktop) and put it back.
+    const original = await slotCount();
+    try {
+      await setShopSlotCount(8);
+      const player = await createPlayer();
+
+      const offer = await readOffer(player);
+
+      expect(offer.slots.map((slot) => slot.slotIndex)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    } finally {
+      await setShopSlotCount(original);
+    }
+  });
+});
+
+describe("offre boutique, poids par défaut", () => {
+  it("weights the standard définition de booster 70 and the premium one 30", async () => {
+    expect((await boosterBySlug("standard")).shopWeight).toBe(70);
+    expect((await boosterBySlug("premium")).shopWeight).toBe(30);
   });
 });
 
@@ -122,7 +124,7 @@ describe("offre boutique, persistance", () => {
     const player = await createPlayer();
     const first = await readOffer(player);
     const witness = await createWitness();
-    await moveOffer(player.id, first.windowIndex, witness);
+    await moveShopOffer(player.id, first.windowIndex, witness);
 
     const second = await readOffer(player);
 
@@ -183,7 +185,7 @@ describe("fenêtre boutique", () => {
     const player = await createPlayer();
     const first = await readOffer(player);
     const witness = await createWitness();
-    await moveOffer(player.id, first.windowIndex - 1, witness);
+    await moveShopOffer(player.id, first.windowIndex - 1, witness);
 
     const next = await readOffer(player);
 
@@ -199,8 +201,8 @@ describe("fenêtre boutique", () => {
     const bystander = await createPlayer();
     const readerOffer = await readOffer(reader);
     await readOffer(bystander);
-    await moveOffer(reader.id, readerOffer.windowIndex - 1);
-    await moveOffer(bystander.id, readerOffer.windowIndex - 1);
+    await moveShopOffer(reader.id, readerOffer.windowIndex - 1);
+    await moveShopOffer(bystander.id, readerOffer.windowIndex - 1);
     const bystanderBefore = await shopSlotsOf(bystander.id);
 
     await readOffer(reader);
@@ -224,11 +226,12 @@ describe("tirage des types de booster", () => {
   });
 
   it("follows shop_weight and draws each emplacement independently", async () => {
+    // 1e9 each: the real définitions (70 and 30) together have about a 2e-6 chance to be picked in 40 draws.
     const first = await createBooster({ common: 1 }, 100, true, 5, 0);
     const second = await createBooster({ common: 1 }, 100, true, 5, 0);
     try {
-      await setShopWeight(first, 1_000_000);
-      await setShopWeight(second, 1_000_000);
+      await setShopWeight(first, 1_000_000_000);
+      await setShopWeight(second, 1_000_000_000);
       const offers = [];
       for (let i = 0; i < 5; i++) offers.push(await readOffer(await createPlayer()));
 
@@ -273,7 +276,7 @@ describe("tirage des types de booster", () => {
       const smaller = await readOffer(player);
       await setShopSlotCount(original);
       const sameWindow = await readOffer(player);
-      await moveOffer(player.id, smaller.windowIndex - 1);
+      await moveShopOffer(player.id, smaller.windowIndex - 1);
       const nextWindow = await readOffer(player);
 
       expect(smaller.slots).toHaveLength(3);

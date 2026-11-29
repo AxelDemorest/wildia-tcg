@@ -1,6 +1,6 @@
 import { getPublicEnv } from "@/lib/env";
 
-const BUCKET = "profile-banners";
+export const PROFILE_BANNERS_BUCKET = "profile-banners";
 
 /** Public URL for an object in the profile-banners bucket. */
 export function getProfileBannerPublicUrl(path: string | null | undefined): string | null {
@@ -8,5 +8,5 @@ export function getProfileBannerPublicUrl(path: string | null | undefined): stri
   const { NEXT_PUBLIC_SUPABASE_URL } = getPublicEnv();
   const base = NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "");
   const objectPath = path.replace(/^\//, "");
-  return `${base}/storage/v1/object/public/${BUCKET}/${objectPath}`;
+  return `${base}/storage/v1/object/public/${PROFILE_BANNERS_BUCKET}/${objectPath}`;
 }

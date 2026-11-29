@@ -1,6 +1,7 @@
 /**
- * The coin economy and booster opening, as players use them (signed-in client, own account).
- * Rules in docs/economy.md. Runs against the local Supabase: npm run test:integration.
+ * The coin economy as players use it (signed-in client, own account), and the booster opening
+ * internals (open_booster_pack), called as the server does: players only open a booster through
+ * their offre boutique. Rules in docs/economy.md. Runs against the local Supabase: npm run test:integration.
  */
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -10,8 +11,10 @@ import {
   createBooster,
   createCard,
   createPlayer,
+  drawsOf,
   giveCoins,
   grantCard,
+  inventoryOf,
   ledgerOf,
   setAwayFor,
   sql,
@@ -35,7 +38,8 @@ async function sync(player: Player): Promise<SyncResult> {
 }
 
 function open(player: Player, boosterId: string) {
-  return player.client.rpc("open_booster_pack", {
+  // Server only: players open boosters through the boutique (open_booster_shop_slot).
+  return admin.rpc("open_booster_pack", {
     p_booster_id: boosterId,
     p_user_id: player.id,
   }) as unknown as Promise<{ data: OpenResult | null; error: { message: string } | null }>;
@@ -65,24 +69,6 @@ async function playerFarmingOneCoinPerSecond(): Promise<Player> {
   await grantCard(player.id, await createCard("common", 0.5), 1);
   await grantCard(player.id, await createCard("common", 0.25), 2);
   return player;
-}
-
-async function inventoryOf(userId: string): Promise<Map<string, number>> {
-  const { data, error } = await admin
-    .from("user_cards")
-    .select("card_id, quantity")
-    .eq("user_id", userId);
-  if (error) throw error;
-  return new Map(data.map((row) => [row.card_id, row.quantity]));
-}
-
-async function drawsOf(userId: string) {
-  const { data, error } = await admin
-    .from("draw_logs")
-    .select("id, booster_id, results, roll_seed")
-    .eq("user_id", userId);
-  if (error) throw error;
-  return data;
 }
 
 describe("farm (sync_user_economy)", () => {
@@ -148,7 +134,7 @@ describe("farm (sync_user_economy)", () => {
   });
 });
 
-describe("booster opening (open_booster_pack)", () => {
+describe("booster opening (open_booster_pack, server only)", () => {
   it("charges the price once, draws one card per slot and records the draw", async () => {
     const player = await createPlayer();
     await giveCoins(player.id, 1000);
