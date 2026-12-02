@@ -219,5 +219,5 @@ Ce qui est fait de l’adresse e-mail d’un participant au concours, qui n’a 
 _Avoid_: Privacy du concours, RGPD concours
 
 **Concours** :
-Jeu promotionnel où un visiteur participe avec sa seule adresse e-mail, sans compte joueur ; chaque concours a sa propre liste de participants.
+Jeu promotionnel où un visiteur participe avec sa seule adresse e-mail, sans compte joueur ; chaque concours a sa propre liste de participants. Une même connexion ne participe qu’une fois : l’adresse IP n’est pas gardée, seulement une empreinte, le temps de la participation.
 _Avoid_: Giveaway, tirage au sort (le mode de désignation n’est pas défini ici)

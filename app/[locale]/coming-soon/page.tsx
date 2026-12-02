@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import comingSoonImage from "@/assets/coming-soon.png";
-import { BrandLogo } from "@/components/layout/brand-logo";
+import { CardCarouselWallSection } from "@/components/coming-soon/card-carousel-wall-section";
 import { LegalLinks } from "@/components/coming-soon/legal-links";
 import { ContestSection } from "@/components/coming-soon/contest-section";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { BrandWordmark } from "@/components/layout/brand-wordmark";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -21,9 +20,9 @@ export default async function ComingSoonPage({ params }: Props) {
   const t = await getTranslations("ComingSoon");
 
   return (
-    <main className="flex h-dvh w-full flex-col gap-3 overflow-hidden p-3 sm:gap-4 sm:p-4 md:flex-row md:gap-5 md:p-5">
-      <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[2rem] bg-background md:rounded-[2.75rem]">
-        <div className="@container flex min-h-0 flex-1 flex-col justify-start overflow-y-auto overflow-x-hidden px-7 pb-7 pt-10 sm:px-12 sm:pb-10 md:px-14 md:pt-14 [scrollbar-width:thin]">
+    <main className="flex h-dvh w-full flex-col gap-3 overflow-hidden bg-background p-3 sm:gap-4 sm:p-4 md:flex-row md:gap-6 md:p-5">
+      <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="@container flex min-h-0 flex-1 flex-col justify-start overflow-y-auto overflow-x-hidden px-7 pb-5 pt-8 sm:px-12 md:px-14 md:pt-10 [scrollbar-width:thin]">
           {/* The claws asset has ~16% transparent padding on its left: pull it back so it lines up with the text below. */}
           <div className="flex items-center gap-1 [--logo-h:clamp(3.5rem,9dvh,5.5rem)]">
             <BrandLogo
@@ -49,19 +48,7 @@ export default async function ComingSoonPage({ params }: Props) {
         </div>
       </section>
 
-      <section
-        aria-hidden
-        className="relative min-h-0 min-w-0 flex-1 max-md:h-[14dvh] max-md:flex-none overflow-hidden rounded-[2rem] md:rounded-[2.75rem]"
-      >
-        <Image
-          src={comingSoonImage}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 768px) 50vw, 100vw"
-          className="object-cover"
-        />
-      </section>
+      <CardCarouselWallSection locale={locale} />
     </main>
   );
 }

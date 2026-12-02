@@ -22,9 +22,9 @@ export async function ContestSection({ locale }: Props) {
   const t = await getTranslations("ComingSoon");
   const card = await loadContestCard(locale);
   return (
-    <section aria-labelledby="contest-title" className="mt-auto pt-10">
+    <section aria-labelledby="contest-title" className="mt-8">
       <div
-        className={`relative grid gap-7 overflow-hidden rounded-[2rem] bg-[linear-gradient(115deg,#04211a_0%,#0b4a33_38%,#17684a_72%,#0a2a1f_100%)] p-6 sm:p-8 ${card ? "xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start xl:gap-10" : ""}`}
+        className={`relative grid gap-4 overflow-hidden rounded-xl bg-[linear-gradient(115deg,#04211a_0%,#0b4a33_38%,#17684a_72%,#0a2a1f_100%)] p-4 sm:p-5 ${card ? "lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6" : ""}`}
       >
         <div
           aria-hidden
@@ -38,19 +38,19 @@ export async function ContestSection({ locale }: Props) {
         <div className="relative min-w-0 max-w-lg self-start">
           <h2
             id="contest-title"
-            className="mt-2 text-balance text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-2xl"
+            className="text-balance text-2xl font-bold leading-tight tracking-tight text-white"
           >
             {t("contestTitle")}
           </h2>
-          <p className="mt-2 text-pretty text-sm leading-relaxed text-white/65 sm:text-sm">
+          <p className="mt-1 text-pretty text-sm leading-snug text-white/65">
             {t("contestLead")}
           </p>
 
-          <div className="mt-4">
+          <div className="mt-3">
             <ContestForm />
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-white/65">
+          <p className="mt-2 text-xs leading-snug text-white/65">
             {t.rich("contestNote", {
               link: (label) => (
                 <Link
@@ -65,8 +65,8 @@ export async function ContestSection({ locale }: Props) {
         </div>
 
         {card ? (
-          <div className="relative flex justify-center self-start xl:justify-end">
-            <TiltCard className="w-[clamp(9rem,26dvh,13.5rem)] p-1">
+          <div className="relative flex justify-center self-center lg:justify-end">
+            <TiltCard className="w-[clamp(8.25rem,18dvh,10.5rem)]">
               <TradingCard card={card} priorityImage />
             </TiltCard>
           </div>

@@ -403,21 +403,22 @@
     "taglineLine2": "Complète ta collection.",
     "notice": "Chaque carte révèle une espèce à découvrir, collectionne-les et plonge dans les secrets du vivant.",
     "contestKicker": "Concours",
-    "contestTitle": "Gagne une carte unique",
-    "contestLead": "Cette carte est unique et ne sera jamais disponible dans un booster. Elle sera ni échangeable, ni vendable.",
+    "contestTitle": "Concours d'ouverture",
+    "contestLead": "Tente de remporter une carte unique, absente des boosters, ni échangeable ni vendable.",
     "contestCardFallback": "mystère",
     "contestEmailLabel": "Ton adresse e-mail",
     "contestEmailPlaceholder": "ton@email.fr",
     "contestSubmit": "Je participe",
     "contestSubmitting": "Envoi…",
     "contestSuccess": "C’est noté, bonne chance !",
-    "contestNote": "Ton adresse e-mail ne sert qu’à ce concours : aucun compte joueur n’est créé. Si tu gagnes, tu seras prévenu par e-mail avec un code pour récupérer la carte à ton inscription. <link>Politique de confidentialité concours</link>",
+    "contestNote": "E-mail réservé à ce concours, aucun compte créé. Si tu gagnes, un code par e-mail pour récupérer la carte à l’inscription. <link>Politique de confidentialité concours</link>",
     "legalNoticeLink": "Mentions légales",
     "contestPrivacyLink": "Politique de confidentialité concours",
     "cookiesLink": "Politique cookies",
     "legalLinksLabel": "Informations légales",
     "contestErrorInvalid": "Saisis une adresse e-mail valide.",
     "contestErrorRateLimited": "Trop de tentatives. Patiente une minute.",
+    "contestErrorAlreadyEntered": "Une participation a déjà été enregistrée depuis cette connexion.",
     "contestErrorFailed": "Inscription impossible pour le moment. Réessaie plus tard."
   },
   "Admin": {
@@ -432,6 +433,7 @@
     "nav": {
       "home": "Accueil",
       "accounts": "Registre des comptes",
+      "contest": "Concours d'ouverture",
       "settings": "Paramètres",
       "cards": "Illustrations",
       "backToSite": "Retour au site",
@@ -522,6 +524,24 @@
       "reset": "Centrer",
       "saved": "Enregistré",
       "error": "L’enregistrement a échoué."
+    },
+    "contest": {
+      "title": "Concours d'ouverture",
+      "subtitle": "{count, plural, one {{total} inscrit} other {{total} inscrits}}",
+      "loadFailed": "La liste des inscrits n’a pas pu être chargée. Réessayez dans un instant.",
+      "table": {
+        "caption": "Inscrits au concours d’ouverture, du plus récent au plus ancien",
+        "email": "E-mail",
+        "enteredAt": "Inscription",
+        "empty": "Personne n’est inscrit pour l’instant."
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} sur {total} inscrit} other {{from}–{to} sur {total} inscrits}}",
+        "page": "Page {page} sur {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} sur {total} inscrit} other {{from}–{to} sur {total} inscrits}} · page {page} sur {pageCount}",
+        "previous": "Précédent",
+        "next": "Suivant"
+      }
     },
     "settings": {
       "title": "Paramètres",

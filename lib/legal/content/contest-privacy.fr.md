@@ -4,9 +4,11 @@ L’éditeur du site, {{publisher.name}}, dont le siège est situé {{publisher.
 
 ## Ce que nous collectons
 
-Uniquement l’adresse e-mail que vous saisissez dans le formulaire du concours.
+L’adresse e-mail que vous saisissez dans le formulaire du concours.
 
-Pour limiter les abus, votre adresse IP est gardée environ 60 secondes en mémoire, le temps de compter les tentatives. Elle n’est jamais enregistrée.
+Pour refuser une deuxième participation depuis la même connexion, nous enregistrons une empreinte de votre adresse IP avec votre participation. Ce n’est pas l’adresse elle-même : elle ne sert qu’à ce contrôle et n’est pas affichée.
+
+Pour limiter les tentatives répétées, votre adresse IP est aussi gardée environ 60 secondes en mémoire, le temps de compter les essais. Cette copie temporaire n’est pas enregistrée.
 
 ## Pourquoi
 
@@ -14,11 +16,11 @@ Nous utilisons votre adresse e-mail pour enregistrer votre participation au conc
 
 ## Combien de temps
 
-Votre adresse e-mail est supprimée au plus tard 3 mois après l’annonce du gagnant. Pour l’instant, cette suppression est faite à la main. Nous ne la réutilisons pas après le concours et nous ne vous envoyons aucune lettre d’information.
+Votre adresse e-mail et l’empreinte de votre adresse IP sont supprimées au plus tard 3 mois après l’annonce du gagnant. Pour l’instant, cette suppression est faite à la main. Nous ne réutilisons pas votre adresse e-mail après le concours et nous ne vous envoyons aucune lettre d’information.
 
 ## Qui y a accès
 
-L’équipe de {{publisher.name}} y a accès. Nous faisons appel à deux sous-traitants : Supabase, qui héberge la base de données où est gardée l’adresse e-mail, et Vercel, qui héberge le site.
+L’équipe de {{publisher.name}} a accès à votre adresse e-mail. L’empreinte de l’adresse IP est dans la même base, pour le contrôle décrit plus haut ; elle n’apparaît pas dans la liste des inscrits. Nous faisons appel à deux sous-traitants : Supabase, qui héberge la base de données, et Vercel, qui héberge le site.
 
 ## Concours et compte joueur
 
