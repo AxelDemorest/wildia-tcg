@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { BrandLogo } from "@/components/layout/brand-logo";
-import { BrandWordmark } from "@/components/layout/brand-wordmark";
+import headerLogo from "@/assets/brand/header-logo.png";
 import { HeaderCurrencyOrb } from "@/components/layout/header-currency-orb";
 import { HeaderCurrencyOrbSkeleton } from "@/components/layout/header-currency-orb-skeleton";
 import { HeaderGuestActions } from "@/components/layout/header-guest-actions";
@@ -35,10 +35,14 @@ export async function SiteHeader({ locale }: Props) {
           aria-label="WILDIA TCG"
           className="flex shrink-0 items-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <BrandLogo alt="" aria-hidden className="h-8 w-auto" />
-          <span className="hidden min-[420px]:inline">
-            <BrandWordmark className="origin-left scale-[0.82]" />
-          </span>
+          <Image
+            src={headerLogo}
+            alt=""
+            width={headerLogo.width}
+            height={headerLogo.height}
+            priority
+            className="h-8 w-auto"
+          />
         </Link>
 
         <div className="ml-2 hidden min-w-0 lg:block">
