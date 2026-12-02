@@ -1941,6 +1941,48 @@ h6 {
   }
 }
 
+/*
+ * Coming-soon card wall. Each column track is two identical copies; the
+ * keyframes move it by exactly half its own height. The copy's padding-bottom
+ * equals its gap (set together in the component), so the seam matches the
+ * space between cards. Mythic holo loops stay off: the column scroll is the
+ * only motion in this decoration.
+ */
+@keyframes coming-soon-column-scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.coming-soon-column-track {
+  animation-name: coming-soon-column-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.coming-soon-card-column {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+
+.coming-soon-card-wall .tcg-card[data-rarity="mythic"],
+.coming-soon-card-wall .tcg-card[data-rarity="mythic"]::before,
+.coming-soon-card-wall .tcg-card[data-rarity="mythic"] .tcg-card-footer > span {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coming-soon-column-track {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}
+
 @utility bg-ink {
   background-color: var(--ink);
 }

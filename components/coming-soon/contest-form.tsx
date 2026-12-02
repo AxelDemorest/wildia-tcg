@@ -24,10 +24,7 @@ export function ContestForm() {
 
   if (state.status === "success") {
     return (
-      <p
-        role="status"
-        className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-medium text-white"
-      >
+      <p role="status" className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-medium text-white">
         {t("contestSuccess")}
       </p>
     );
@@ -44,9 +41,11 @@ export function ContestForm() {
       ? t("contestErrorInvalid")
       : errorKey === "rate_limited"
         ? t("contestErrorRateLimited")
-        : errorKey === "failed"
-          ? t("contestErrorFailed")
-          : null;
+        : errorKey === "already_entered"
+          ? t("contestErrorAlreadyEntered")
+          : errorKey === "failed"
+            ? t("contestErrorFailed")
+            : null;
 
   return (
     <form action={formAction} onSubmit={onSubmit} noValidate className="w-full">
@@ -80,7 +79,7 @@ export function ContestForm() {
         <button
           type="submit"
           disabled={pending}
-          className="shrink-0 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-strong disabled:opacity-60"
+          className="shrink-0 cursor-pointer rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-strong disabled:opacity-60"
         >
           {pending ? t("contestSubmitting") : t("contestSubmit")}
         </button>
