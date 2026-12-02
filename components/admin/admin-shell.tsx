@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import {
   AdminArrowLeftIcon,
+  AdminGiftIcon,
   AdminHomeIcon,
   AdminSettingsIcon,
   AdminUsersIcon,
@@ -11,6 +12,7 @@ import { AdminNotifications } from "@/components/admin/admin-notifications";
 import { AdminSignOut } from "@/components/admin/admin-sign-out";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Link } from "@/i18n/navigation";
+import { CONTEST_ENTRIES_ROLE } from "@/lib/admin/contest-entries";
 import { SETTINGS_ROLE } from "@/lib/admin/setting-values";
 import type { StaffSession } from "@/lib/auth/staff-session";
 import { displayLabel } from "@/lib/profiles/display-label";
@@ -38,6 +40,9 @@ export async function AdminShell({ locale, session, children }: Props) {
     { href: "/admin", label: t("nav.home"), icon: <AdminHomeIcon /> },
     { href: "/admin/accounts", label: t("nav.accounts"), icon: <AdminUsersIcon /> },
     // Hidden from the other rôles d’équipe, which the page sends to the admin home.
+    ...(session.role === CONTEST_ENTRIES_ROLE
+      ? [{ href: "/admin/contest", label: t("nav.contest"), icon: <AdminGiftIcon /> }]
+      : []),
     ...(session.role === SETTINGS_ROLE
       ? [{ href: "/admin/settings", label: t("nav.settings"), icon: <AdminSettingsIcon /> }]
       : []),

@@ -11,7 +11,7 @@ const LINKS = [
 export async function LegalLinks() {
   const t = await getTranslations("ComingSoon");
   return (
-    <nav aria-label={t("legalLinksLabel")} className="mt-6">
+    <nav aria-label={t("legalLinksLabel")} className="mt-4">
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
         {LINKS.map(({ href, label }) => (
           <li key={href}>
