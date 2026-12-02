@@ -11,6 +11,8 @@ function catalogCard(slug: string, name: string): CatalogCard {
     iucn_status: "EN",
     rarity: "rare",
     image_path: `cards/${slug}.webp`,
+    image_focus_x: 50,
+    image_focus_y: 50,
     farm_rate_base: 0.5,
     stats: { power: 7, defense: 5, speed: 3 },
     name,
@@ -28,6 +30,8 @@ const placeholder = (drawn: DrawnCard) => ({
   iucn_status: null,
   description: "",
   image_path: null,
+  image_focus_x: 50,
+  image_focus_y: 50,
   stats: { power: 0, defense: 0, speed: 0 },
 });
 
@@ -38,6 +42,8 @@ const enriched = (drawn: DrawnCard, catalog: CatalogCard) => ({
   iucn_status: catalog.iucn_status,
   description: catalog.description,
   image_path: catalog.image_path,
+  image_focus_x: catalog.image_focus_x,
+  image_focus_y: catalog.image_focus_y,
   stats: catalog.stats,
 });
 

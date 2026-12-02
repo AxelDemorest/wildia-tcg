@@ -3,6 +3,7 @@ import {
   AdminArrowLeftIcon,
   AdminGiftIcon,
   AdminHomeIcon,
+  AdminImageIcon,
   AdminSettingsIcon,
   AdminUsersIcon,
 } from "@/components/admin/admin-icons";
@@ -12,6 +13,7 @@ import { AdminNotifications } from "@/components/admin/admin-notifications";
 import { AdminSignOut } from "@/components/admin/admin-sign-out";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Link } from "@/i18n/navigation";
+import { CARD_FOCUS_ROLE } from "@/lib/admin/set-card-image-focus";
 import { CONTEST_ENTRIES_ROLE } from "@/lib/admin/contest-entries";
 import { SETTINGS_ROLE } from "@/lib/admin/setting-values";
 import type { StaffSession } from "@/lib/auth/staff-session";
@@ -45,6 +47,9 @@ export async function AdminShell({ locale, session, children }: Props) {
       : []),
     ...(session.role === SETTINGS_ROLE
       ? [{ href: "/admin/settings", label: t("nav.settings"), icon: <AdminSettingsIcon /> }]
+      : []),
+    ...(session.role === CARD_FOCUS_ROLE
+      ? [{ href: "/admin/cards", label: t("nav.cards"), icon: <AdminImageIcon /> }]
       : []),
   ];
 

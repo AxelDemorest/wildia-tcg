@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAutoPickable, rankImageHits, scoreImageHit } from "@/lib/cards/import/image-score";
+import { rankImageHits, scoreImageHit } from "@/lib/cards/import/image-score";
 
 const names = {
   scientificName: "Lutra lutra",
@@ -8,19 +8,14 @@ const names = {
 };
 
 describe("scoreImageHit", () => {
-  it("auto-picks hits tagged with the scientific or vernacular name", () => {
-    expect(isAutoPickable(scoreImageHit({ id: 1, tags: "lutra lutra, otter", likes: 3 }, names))).toBe(
-      true,
-    );
-    expect(isAutoPickable(scoreImageHit({ id: 2, tags: "eurasian otter, river", likes: 0 }, names))).toBe(
-      true,
-    );
+  it("scores hits tagged with the scientific or vernacular name", () => {
+    expect(scoreImageHit({ id: 1, tags: "lutra lutra, otter", likes: 3 }, names).matchedName).toBe(true);
+    expect(scoreImageHit({ id: 2, tags: "eurasian otter, river", likes: 0 }, names).matchedName).toBe(true);
   });
 
-  it("does not auto-pick a hit matching only the head noun", () => {
+  it("does not match a hit with only the head noun", () => {
     const score = scoreImageHit({ id: 3, tags: "otter, sea, animal", likes: 100 }, names);
     expect(score.matchedName).toBe(false);
-    expect(isAutoPickable(score)).toBe(false);
   });
 
   it("penalises drawings and objects, not lookalike words", () => {

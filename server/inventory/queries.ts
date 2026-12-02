@@ -16,6 +16,8 @@ type CardEmbed = {
   iucn_status: IucnStatus | null;
   rarity: CardRarity;
   image_path: string | null;
+  image_focus_x: number;
+  image_focus_y: number;
   farm_rate_base: number;
   stats: CardStats;
   card_translations: { locale: string; name: string; description: string }[];
@@ -59,6 +61,8 @@ export async function listUserCollection(
         iucn_status,
         rarity,
         image_path,
+        image_focus_x,
+        image_focus_y,
         farm_rate_base,
         stats,
         card_translations ( locale, name, description )
@@ -85,6 +89,8 @@ export async function listUserCollection(
         iucn_status: card.iucn_status,
         rarity: card.rarity,
         image_path: card.image_path,
+        image_focus_x: Number(card.image_focus_x),
+        image_focus_y: Number(card.image_focus_y),
         farm_rate_base: Number(card.farm_rate_base),
         stats: card.stats,
         name: translation.name,

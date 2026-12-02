@@ -1,11 +1,19 @@
 import type { DrawnCard } from "@/lib/boosters/open-result";
+import { DEFAULT_IMAGE_FOCUS } from "@/lib/cards/image-focus";
 import type { CatalogCard } from "@/lib/cards/types";
 
 /** A drawn card with the catalogue fields its face de carte shows during the révélation. */
 export type RevealedCard = DrawnCard &
   Pick<
     CatalogCard,
-    "name" | "scientific_name" | "iucn_status" | "description" | "image_path" | "stats"
+    | "name"
+    | "scientific_name"
+    | "iucn_status"
+    | "description"
+    | "image_path"
+    | "image_focus_x"
+    | "image_focus_y"
+    | "stats"
   >;
 
 export type GetCatalogCard = (locale: string, slug: string) => Promise<CatalogCard | null>;
@@ -30,6 +38,8 @@ export function enrichDrawnCards(
           iucn_status: null,
           description: "",
           image_path: null,
+          image_focus_x: DEFAULT_IMAGE_FOCUS,
+          image_focus_y: DEFAULT_IMAGE_FOCUS,
           stats: { power: 0, defense: 0, speed: 0 },
         };
       }
@@ -40,6 +50,8 @@ export function enrichDrawnCards(
         iucn_status: catalog.iucn_status,
         description: catalog.description,
         image_path: catalog.image_path,
+        image_focus_x: catalog.image_focus_x,
+        image_focus_y: catalog.image_focus_y,
         stats: catalog.stats,
       };
     }),

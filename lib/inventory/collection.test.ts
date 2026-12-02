@@ -15,6 +15,8 @@ function card(name: string, rarity: CardRarity, quantity: number): CollectionCar
     iucn_status: null,
     rarity,
     image_path: null,
+    image_focus_x: 50,
+    image_focus_y: 50,
     farm_rate_base: 0,
     stats: { power: 0, defense: 0, speed: 0 },
     name,

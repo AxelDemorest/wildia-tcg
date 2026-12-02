@@ -30,7 +30,7 @@ Une carte = une espèce. Le workflow part d’une liste de noms scientifiques et
 
 ## Fichiers
 
-- `data/cards/species.txt` — graine, versionnée. Un binôme par ligne, QID optionnel en fin de ligne pour lever une ambiguïté.
+- `data/cards/species.txt` — graine, versionnée. Un binôme par ligne, QID optionnel en fin de ligne pour lever une ambiguïté. L’en-tête commenté liste les espèces déjà publiées (`published` dans `work.json`) : ne pas les y remettre pour éviter de refetch inutile (la publication fait un upsert par `slug`, pas de doublon en base).
 - `data/cards/work.json` — fiche de travail par espèce (données brutes, drapeaux, statut). Versionnable : c’est la trace de la revue.
 - `data/cards/images/` et `data/cards/.cache/` — photos téléchargées et cache Pixabay (24 h, exigé par Pixabay). Ignorés par git.
 
@@ -38,7 +38,7 @@ Une carte = une espèce. Le workflow part d’une liste de noms scientifiques et
 
 - `pending` — pas encore interrogée, ou image pas encore cherchée.
 - `rejected` — donnée bloquante (taxon introuvable ou ambigu, pas de statut UICN exploitable, article Wikipédia manquant). Se corrige dans `species.txt`, pas en revue.
-- `needs_review` — photo incertaine, nom = nom scientifique, ou JPEG/PNG pas encore converti en WebP.
+- `needs_review` — nom vernaculaire encore introuvable, photo manquante, ou autre drapeau non bloquant.
 - `ready` — publiable (WebP local présent).
 - `published` — en base. Toute modification (refetch, nouvelle image, renommage) la repasse en `ready`.
 
@@ -49,6 +49,18 @@ Dans `.env.local` : `PIXABAY_API_KEY`, `CARD_IMPORT_CONTACT` (contact envoyé da
 ## Commandes
 
 Ordre habituel : `cards:fetch` → `cards:images` → `cards:review` → **`cards:webp`** → `cards:publish`.
+
+`cards:images` télécharge systématiquement la **meilleure** photo Pixabay (pas de liste de candidates ni de revue image).
+
+Revue en masse (noms vernaculaires Wikipédia) :
+
+```bash
+npm run cards:review -- --auto
+npm run cards:webp
+npm run cards:publish
+```
+
+Les fiches `rejected` ne sont pas touchées : corriger `species.txt` puis `cards:fetch`.
 
 - **`cards:webp`** — compresse chaque photo locale en WebP (max 1280 px, qualité 82) et supprime le JPEG/PNG source. Obligatoire avant publication.
 

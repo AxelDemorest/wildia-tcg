@@ -435,6 +435,7 @@
       "accounts": "Registre des comptes",
       "contest": "Concours d'ouverture",
       "settings": "Paramètres",
+      "cards": "Illustrations",
       "backToSite": "Retour au site",
       "signOut": "Se déconnecter"
     },
@@ -512,6 +513,17 @@
         "confirm": "Ajouter",
         "granted": "{amount} pièces ajoutées à {name}."
       }
+    },
+    "cards": {
+      "title": "Recentrer les illustrations",
+      "subtitle": "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit.",
+      "empty": "Aucune illustration dans le catalogue.",
+      "loadFailed": "Les illustrations n’ont pas pu être chargées.",
+      "pick": "Choisir le point de focus de {name}",
+      "save": "Enregistrer",
+      "reset": "Centrer",
+      "saved": "Enregistré",
+      "error": "L’enregistrement a échoué."
     },
     "contest": {
       "title": "Concours d'ouverture",

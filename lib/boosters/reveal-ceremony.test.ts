@@ -26,6 +26,8 @@ function card(cardId: string, name: string, rarity: CardRarity): RevealedCard {
     iucn_status: null,
     description: "",
     image_path: null,
+    image_focus_x: 50,
+    image_focus_y: 50,
     stats: { power: 1, defense: 1, speed: 1 },
   };
 }

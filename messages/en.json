@@ -435,6 +435,7 @@
       "accounts": "Account registry",
       "contest": "Launch contest",
       "settings": "Settings",
+      "cards": "Card art",
       "backToSite": "Back to site",
       "signOut": "Log out"
     },
@@ -512,6 +513,17 @@
         "confirm": "Add",
         "granted": "{amount} coins added to {name}."
       }
+    },
+    "cards": {
+      "title": "Re-centre card art",
+      "subtitle": "Click the photo where the animal's head is: the card preview follows.",
+      "empty": "No illustration in the catalogue.",
+      "loadFailed": "The illustrations could not be loaded.",
+      "pick": "Choose the focal point of {name}",
+      "save": "Save",
+      "reset": "Centre",
+      "saved": "Saved",
+      "error": "Could not save."
     },
     "contest": {
       "title": "Launch contest",
