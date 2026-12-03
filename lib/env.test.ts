@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getPublicEnv, getServerEnv } from "@/lib/env";
+import { getPublicEnv, getServerEnv, isMaintenanceMode } from "@/lib/env";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -37,5 +37,16 @@ describe("getServerEnv", () => {
   ])("reads ENABLE_DEV_GRANTS=%s as %s", (value, expected) => {
     vi.stubEnv("ENABLE_DEV_GRANTS", value);
     expect(getServerEnv().ENABLE_DEV_GRANTS).toBe(expected);
+  });
+
+  it.each([
+    ["true", true],
+    ["1", true],
+    ["false", false],
+    [undefined, false],
+  ])("reads MAINTENANCE_MODE=%s as %s", (value, expected) => {
+    vi.stubEnv("MAINTENANCE_MODE", value);
+    expect(getServerEnv().MAINTENANCE_MODE).toBe(expected);
+    expect(isMaintenanceMode()).toBe(expected);
   });
 });

@@ -421,6 +421,13 @@
     "contestErrorAlreadyEntered": "Une participation a déjà été enregistrée depuis cette connexion.",
     "contestErrorFailed": "Inscription impossible pour le moment. Réessaie plus tard."
   },
+  "Maintenance": {
+    "title": "WILDIA TCG — Maintenance",
+    "description": "Le site est momentanément indisponible. Il revient très vite.",
+    "kicker": "Maintenance",
+    "heading": "On débranche un instant.",
+    "body": "Wildia est en maintenance. Reviens dans quelques minutes, la collection t’attend."
+  },
   "Admin": {
     "area": "Espace administration",
     "documentTitle": "{page} · Espace administration",
