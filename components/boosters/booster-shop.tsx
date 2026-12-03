@@ -1,201 +1,118 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { TradingCard } from "@/components/cards/trading-card";
-import { Button } from "@/components/ui/button";
+import { BoosterShopSlot } from "@/components/boosters/booster-shop-slot";
+import { ShopCountdown } from "@/components/boosters/shop-countdown";
 import { Surface } from "@/components/ui/surface";
-import { Link } from "@/i18n/navigation";
-import type { CardRarity, IucnStatus } from "@/lib/cards/types";
-import { openBooster, type OpenBoosterActionResult } from "@/server/actions/open-booster";
-
-export type BoosterShopItem = {
-  id: string;
-  slug: string;
-  costCoins: number;
-  slots: number;
-};
-
-export type RevealedCard = {
-  cardId: string;
-  slug: string;
-  rarity: CardRarity;
-  name: string;
-  scientific_name: string | null;
-  iucn_status: IucnStatus | null;
-  description: string;
-  image_path: string | null;
-  stats: { power: number; defense: number; speed: number };
-};
+import { Link, useRouter } from "@/i18n/navigation";
+import { refusalReloadsOffer } from "@/lib/boosters/open-shop-slot";
+import { markPendingReveal } from "@/lib/boosters/pending-reveal";
+import { shopWindowSeconds, type BoosterShopOffer } from "@/lib/boosters/shop";
+import { parseShopNotice } from "@/lib/boosters/shop-notice";
+import { openShopSlot } from "@/server/actions/open-booster";
 
 type Props = {
   locale: string;
-  boosters: BoosterShopItem[];
+  offer: BoosterShopOffer | null;
+  /** Seconds left in the offer's window, computed on the server at render. */
+  secondsLeft: number;
   isLoggedIn: boolean;
+  userId: string | null;
 };
 
-export function BoosterShop({ locale, boosters, isLoggedIn }: Props) {
+export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
   const t = useTranslations("Boosters");
-  const [selectedId, setSelectedId] = useState(boosters[0]?.id ?? "");
+  const router = useRouter();
+  // Why the shop shows in place of a révélation, if it does: the URL alone says so, Back included.
+  const notice = parseShopNotice(useSearchParams().get("notice"));
   const [error, setError] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState<RevealedCard[] | null>(null);
-  const [revealIndex, setRevealIndex] = useState(0);
+  const [openingSlot, setOpeningSlot] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const selected = boosters.find((b) => b.id === selectedId) ?? boosters[0];
-
-  const displayCards = useMemo(() => {
-    if (!revealed) return [];
-    const map = new Map<string, RevealedCard & { quantity: number }>();
-    for (const card of revealed) {
-      const existing = map.get(card.cardId);
-      if (existing) {
-        existing.quantity += 1;
-      } else {
-        map.set(card.cardId, { ...card, quantity: 1 });
-      }
-    }
-    return Array.from(map.values());
-  }, [revealed]);
-
-  function handleOpen() {
-    if (!selected || !isLoggedIn) return;
+  function handleOpen(slotIndex: number) {
+    if (!offer) return;
     setError(null);
-    setRevealed(null);
-    setRevealIndex(0);
+    // The notice was about an earlier ouverture. The shop entry stays in history: drop it from the
+    // URL, so Back returns to a clean shop.
+    const shopUrl = new URL(window.location.href);
+    if (shopUrl.searchParams.has("notice")) {
+      shopUrl.searchParams.delete("notice");
+      window.history.replaceState(null, "", shopUrl);
+    }
 
     const formData = new FormData();
     formData.set("locale", locale);
-    formData.set("boosterId", selected.id);
+    formData.set("windowIndex", String(offer.windowIndex));
+    formData.set("slotIndex", String(slotIndex));
 
+    setOpeningSlot(slotIndex);
     startTransition(async () => {
-      const res: OpenBoosterActionResult = await openBooster(formData);
+      const res = await openShopSlot(formData);
       if (!res.ok) {
+        setOpeningSlot(null);
         setError(t(`error.${res.error}`));
+        if (refusalReloadsOffer(res.error)) router.refresh();
         return;
       }
-      setRevealed(res.cards);
-      setRevealIndex(0);
+      // openingSlot stays set: the emplacement shows its opening until the révélation replaces the shop.
+      markPendingReveal(res.result.drawId);
+      // An update after an await leaves the transition unless wrapped again: inside it, `pending`
+      // keeps the emplacements disabled until the révélation shows.
+      startTransition(() => router.push(`/boosters/opening/${res.result.drawId}`));
     });
   }
 
-  function showNextCard() {
-    if (!revealed) return;
-    if (revealIndex < revealed.length - 1) {
-      setRevealIndex((i) => i + 1);
-    }
-  }
-
-  if (boosters.length === 0) {
+  if (!isLoggedIn) {
     return (
-      <Surface className="p-8 text-center text-sm text-muted">{t("emptyBoosters")}</Surface>
+      <Surface className="p-6 text-center">
+        <p className="text-muted">{t("loginRequired")}</p>
+        <Link
+          href={{ pathname: "/login", query: { returnTo: `/${locale}/boosters` } }}
+          className="mt-4 inline-flex rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-strong"
+        >
+          {t("loginCta")}
+        </Link>
+      </Surface>
     );
   }
 
+  if (!offer || offer.slots.length === 0) {
+    return <Surface className="p-8 text-center text-sm text-muted">{t("emptyBoosters")}</Surface>;
+  }
+
   return (
-    <div className="space-y-8">
-      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-        {boosters.map((booster) => (
-          <button
-            key={booster.id}
-            type="button"
-            onClick={() => setSelectedId(booster.id)}
-            className={`min-w-[min(100%,280px)] shrink-0 snap-center rounded-xl border p-4 text-left transition ${
-              selected?.id === booster.id
-                ? "border-brand bg-emerald-50 ring-2 ring-brand/30"
-                : "border-border bg-surface hover:border-zinc-300"
-            }`}
-          >
-            <p className="text-lg font-semibold text-brand-strong">
-              {t(`pack.${booster.slug}.name`)}
-            </p>
-            <p className="mt-1 text-sm text-muted">{t(`pack.${booster.slug}.description`)}</p>
-            <p className="mt-3 text-sm font-medium">
-              {t("cost", { amount: booster.costCoins })} · {t("slots", { count: booster.slots })}
-            </p>
-          </button>
+    <div className="space-y-5">
+      <ShopCountdown
+        secondsAtRender={secondsLeft}
+        windowIndex={offer.windowIndex}
+        windowSeconds={shopWindowSeconds(offer)}
+      />
+      {notice && !pending && (
+        <p
+          className="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-foreground"
+          role="status"
+        >
+          {t(`notice.${notice}`)}
+        </p>
+      )}
+      {error && (
+        <p className="text-sm text-red-300" role="alert">
+          {error}
+        </p>
+      )}
+      <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
+        {offer.slots.map((slot) => (
+          <BoosterShopSlot
+            key={slot.slotIndex}
+            slot={slot}
+            isOpening={openingSlot === slot.slotIndex}
+            disabled={pending}
+            onOpen={handleOpen}
+          />
         ))}
-      </div>
-
-      {!isLoggedIn ? (
-        <Surface className="p-6 text-center">
-          <p className="text-muted">{t("loginRequired")}</p>
-          <Link
-            href="/login"
-            className="mt-4 inline-flex rounded-md bg-brand px-4 py-2 text-sm font-medium text-white"
-          >
-            {t("loginCta")}
-          </Link>
-        </Surface>
-      ) : (
-        <div className="flex flex-wrap items-center gap-4">
-          <Button type="button" onClick={handleOpen} disabled={pending || !selected}>
-            {pending ? t("opening") : t("open", { name: t(`pack.${selected.slug}.name`) })}
-          </Button>
-          {error && (
-            <p className="text-sm text-red-600" role="alert">{error}</p>
-          )}
-        </div>
-      )}
-
-      {revealed && revealed.length > 0 && (
-        <section className="space-y-4" aria-live="polite">
-          <h2 className="text-lg font-semibold">{t("revealTitle")}</h2>
-          <div className="mx-auto max-w-xs">
-            <TradingCard
-              card={{
-                id: revealed[revealIndex].cardId,
-                slug: revealed[revealIndex].slug,
-                scientific_name: revealed[revealIndex].scientific_name,
-                iucn_status: revealed[revealIndex].iucn_status,
-                rarity: revealed[revealIndex].rarity,
-                image_path: revealed[revealIndex].image_path,
-                farm_rate_base: 0,
-                stats: revealed[revealIndex].stats,
-                name: revealed[revealIndex].name,
-                description: revealed[revealIndex].description,
-              }}
-              priorityImage
-            />
-          </div>
-          {revealIndex < revealed.length - 1 ? (
-            <Button type="button" variant="secondary" onClick={showNextCard}>
-              {t("revealNext", { current: revealIndex + 1, total: revealed.length })}
-            </Button>
-          ) : (
-            <div className="space-y-4">
-              <p className="text-sm text-muted">{t("revealDone")}</p>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                {displayCards.map((card) => (
-                  <li key={card.cardId}>
-                    <TradingCard
-                      card={{
-                        id: card.cardId,
-                        slug: card.slug,
-                        scientific_name: card.scientific_name,
-                        iucn_status: card.iucn_status,
-                        rarity: card.rarity,
-                        image_path: card.image_path,
-                        farm_rate_base: 0,
-                        stats: card.stats,
-                        name: card.name,
-                        description: card.description,
-                      }}
-                      quantity={card.quantity}
-                    />
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/collection"
-                className="inline-flex rounded-md bg-brand px-4 py-2 text-sm font-medium text-white"
-              >
-                {t("goCollection")}
-              </Link>
-            </div>
-          )}
-        </section>
-      )}
+      </ul>
     </div>
   );
 }

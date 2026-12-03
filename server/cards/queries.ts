@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { pickTranslation } from "@/lib/cards/translation";
 import type { CardRarity, CardStats, CatalogCard, IucnStatus } from "@/lib/cards/types";
 
 type CardQueryRow = {
@@ -10,6 +11,8 @@ type CardQueryRow = {
   iucn_status: IucnStatus | null;
   rarity: CardRarity;
   image_path: string | null;
+  image_focus_x: number;
+  image_focus_y: number;
   farm_rate_base: number;
   stats: CardStats;
   card_translations: {
@@ -26,15 +29,15 @@ const CARD_COLUMNS = `
   iucn_status,
   rarity,
   image_path,
+  image_focus_x,
+  image_focus_y,
   farm_rate_base,
   stats,
   card_translations ( locale, name, description )
 `;
 
 function mapCard(row: CardQueryRow, locale: string): CatalogCard | null {
-  const translation =
-    row.card_translations.find((t) => t.locale === locale) ??
-    row.card_translations.find((t) => t.locale === "fr");
+  const translation = pickTranslation(row.card_translations, locale);
   if (!translation) return null;
 
   return {
@@ -44,6 +47,8 @@ function mapCard(row: CardQueryRow, locale: string): CatalogCard | null {
     iucn_status: row.iucn_status,
     rarity: row.rarity,
     image_path: row.image_path,
+    image_focus_x: Number(row.image_focus_x),
+    image_focus_y: Number(row.image_focus_y),
     farm_rate_base: Number(row.farm_rate_base),
     stats: row.stats,
     name: translation.name,
@@ -93,6 +98,16 @@ export async function getCatalogCardBySlug(
   if (!data) return null;
 
   return mapCard(data as CardQueryRow, locale);
+}
+
+/** Playable species in the catalogue (rows in `cards`). */
+export async function countCatalogSpecies(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("cards")
+    .select("*", { count: "exact", head: true });
+  if (error) throw new Error(error.message);
+  return count ?? 0;
 }
 
 export async function getCatalogCardById(

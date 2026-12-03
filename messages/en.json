@@ -5,13 +5,14 @@
     "navHome": "Home",
     "catalog": "Catalog",
     "boosters": "Boosters",
-    "collection": "My binder",
+    "collection": "My collection",
     "login": "Log in",
     "signup": "Sign up",
     "logout": "Log out",
     "hello": "Hello, {name}",
     "profile": "My profile",
     "ctaCatalog": "Browse catalog",
+    "heroKicker": "Welcome to Wildia",
     "heroTitle": "Collect animal cards online",
     "heroSubtitle": "Discover rare animals, open boosters, and farm coins with the cards you own.",
     "heroCtaJoin": "Create an account",
@@ -75,7 +76,40 @@
     "footerGameTitle": "Game",
     "footerDiscoverTitle": "Discover",
     "footerAccountTitle": "Account",
-    "footerCopyright": "© {year} WILDIA TCG. All rights reserved."
+    "footerLegalTitle": "Legal",
+    "footerCopyright": "© {year} WILDIA TCG. All rights reserved.",
+    "statsLabel": "Game statistics",
+    "statsBoostersToday": "Boosters opened today",
+    "statsPlayers": "Registered players",
+    "statsSpecies": "Species in the catalog",
+    "mainNavLabel": "Main navigation",
+    "faq": "FAQ",
+    "rules": "How to play",
+    "language": "Language",
+    "notifications": "Notifications"
+  },
+  "Chat": {
+    "title": "English chat",
+    "label": "Player chat",
+    "rarePull": "{rarity} pull",
+    "perHour": "/ h",
+    "placeholder": "Type a message…",
+    "send": "Send",
+    "m1_user": "Lynx_Nomad",
+    "m1_text": "three boosters in a row and no rare… the savanna hates me",
+    "m2_user": "mara.wild",
+    "m2_text": "the red panda looks so good in person 😍",
+    "m3_user": "Okapi42",
+    "m3_text": "anyone seen a mythic this week?",
+    "m4_user": "SelvaJo",
+    "m4_text": "gg on that pull!!",
+    "m5_user": "fennec_fan",
+    "m5_text": "tip: keep your duplicates, they farm too",
+    "m6_user": "RedIbis",
+    "m6_text": "4 species left to finish the Arctic page",
+    "m7_user": "Taiga",
+    "m7_text": "the new card back is amazing",
+    "pullUser": "Koalaa"
   },
   "Economy": {
     "currencyShort": "coins",
@@ -92,8 +126,28 @@
     "signupTitle": "Sign up",
     "submitLogin": "Log in",
     "submitSignup": "Sign up",
-    "errorGeneric": "Something went wrong. Please try again.",
-    "errorRateLimited": "Too many attempts. Wait a minute and try again."
+    "continueWithGoogle": "Continue with Google",
+    "continueWithDiscord": "Continue with Discord",
+    "separator": "or",
+    "noAccount": "No account yet?",
+    "createAccount": "Create an account",
+    "haveAccount": "Already have an account?",
+    "logIn": "Log in",
+    "checkEmail": "Check your inbox: we sent a confirmation link to {email}. Your session starts when you open it.",
+    "nothingReceived": "Nothing after a minute?",
+    "resendLink": "Resend the link",
+    "resentLink": "If the address is still waiting for its confirmation, a new link has just been sent. Only the last link works.",
+    "resendFailed": "Sending the link failed. Try again in a moment.",
+    "errorEmailNotConfirmed": "Your password is right, but the address is not confirmed yet: confirm your address with the link we sent by e-mail.",
+    "errorSignUpFailed": "Signing up failed. Try again in a moment.",
+    "errorRateLimited": "Too many attempts. Wait a minute and try again.",
+    "oauthError": {
+      "access_denied": "You declined access to your account. Try again or use your e-mail.",
+      "email_unusable": "The e-mail of your account is missing, not verified or cannot be used. Use another way to sign in.",
+      "account_refused": "Sign-in refused: your e-mail is not verified with that service, or an account with a password already uses this address. Log in with your e-mail and password.",
+      "link_expired": "Log in with your e-mail and password: if the address is still waiting for its confirmation, you can get a new link.",
+      "failed": "Signing in failed. Try again."
+    }
   },
   "Catalog": {
     "title": "Card catalog",
@@ -105,6 +159,7 @@
     "emptyBody": "Try another filter or run the development seed.",
     "errorLoad": "Could not load the catalog.",
     "backToCatalog": "Back to catalog",
+    "cardBack": "WILDIA card back",
     "stats": "Stats",
     "ownedBadge": "In your collection · ×{count}",
     "notOwnedHint": "You don't own this card yet. Farm coins or open boosters.",
@@ -145,7 +200,15 @@
     "emptyBody": "Open boosters or browse the catalog to start collecting.",
     "ctaCatalog": "Browse catalog",
     "ctaBoosters": "Open boosters",
-    "errorLoad": "Could not load your collection."
+    "errorLoad": "Could not load your collection.",
+    "titleVisitor": "{name}'s binder",
+    "subtitleVisitor": "Species this player owns (read-only).",
+    "emptyTitleVisitor": "Empty binder",
+    "emptyBodyVisitor": "This player does not have any cards in their binder yet.",
+    "paginationLabel": "Binder pagination",
+    "paginationPrev": "Previous page",
+    "paginationNext": "Next page",
+    "paginationStatus": "Page {page} of {pageCount}"
   },
   "Boosters": {
     "title": "Boosters",
@@ -154,21 +217,54 @@
     "slots": "{count} cards",
     "loginRequired": "Log in to open a booster.",
     "loginCta": "Log in",
-    "open": "Open {name}",
+    "open": "Open {name}, slot {position}",
+    "openCta": "Open",
+    "exhausted": "Exhausted",
+    "countdownLabel": "New offer in",
     "opening": "Opening…",
     "emptyBoosters": "No boosters available right now.",
-    "revealTitle": "Your pulls",
-    "revealNext": "Next card ({current}/{total})",
-    "revealDone": "Pack opened!",
-    "goCollection": "View my binder",
+    "openingTitle": "Opening",
+    "openPack": "Open the {name}",
+    "packHoldHint": "Press and hold the pack",
+    "packChargingHint": "Almost there…",
+    "packClickHint": "Click the pack to open it",
+    "packOpening": "Opening the pack…",
+    "skip": "Skip",
+    "turnCard": "Turn over card {position} of {total}",
+    "setAsideCard": "Set aside {name} ({position} of {total})",
+    "cardCounter": "Card {position} of {total}",
+    "turnHint": "Click to turn over",
+    "setAsideHint": "Click to set aside",
+    "setAsideList": "Set-aside cards",
+    "recapTitle": "Opening recap",
+    "continue": "Continue",
+    "notice": {
+      "already-opened": "Opening already done: your cards are in your binder.",
+      "load-failed": "Couldn’t show the opening, your cards are in your binder."
+    },
+    "packKicker": "Booster",
+    "explainer": {
+      "rotation": {
+        "title": "A rotating shop",
+        "body": "When the timer runs out, a new selection of boosters arrives for everyone at the same time."
+      },
+      "price": {
+        "title": "Pay with coins",
+        "body": "Your cards earn coins over time. Spend them to open the boosters in the shop."
+      },
+      "reveal": {
+        "title": "One open per slot",
+        "body": "Each slot opens only once per shop rotation. The cards you pull go straight to your binder."
+      }
+    },
     "pack": {
       "standard": {
         "name": "Standard booster",
-        "description": "5 cards — balanced odds to grow your collection."
+        "short": "Standard"
       },
       "premium": {
         "name": "Premium booster",
-        "description": "5 cards — better odds for high rarities."
+        "short": "Premium"
       }
     },
     "error": {
@@ -176,8 +272,13 @@
       "invalid": "Invalid request.",
       "insufficient_balance": "Insufficient balance. Farm more coins first.",
       "failed": "Could not open the booster.",
-      "rate_limited": "Too many opens in a short time. Try again shortly."
-    }
+      "rate_limited": "Too many opens in a short time. Try again shortly.",
+      "slot_not_found": "This slot does not exist.",
+      "slot_exhausted": "This slot has already been opened.",
+      "window_closed": "This offer has ended. A new offer is available.",
+      "booster_unavailable": "This booster is no longer available."
+    },
+    "reminder": "Coins have no monetary value and cannot be withdrawn. Opening a booster is a random draw and its result is final. See <link>Draw transparency</link>."
   },
   "DevGrants": {
     "title": "Dev grant",
@@ -194,6 +295,24 @@
       "failed": "Grant failed."
     }
   },
+  "DevCards": {
+    "title": "Card chrome",
+    "subtitle": "One card per rarity, front and back. Local development only."
+  },
+  "AccountDeletion": {
+    "title": "Delete my player account",
+    "warning": "Deleting your player account is immediate and irreversible: you lose your coins, your binder, the list of your openings and your profile, with no compensation.",
+    "label": "To confirm, type DELETE",
+    "submit": "Permanently delete my player account",
+    "pending": "Deleting…",
+    "deletedNotice": "Your account has been deleted.",
+    "error": {
+      "unauthenticated": "Your session has expired. Log in again to delete your account.",
+      "confirmation_mismatch": "The word you typed does not match. Type DELETE to confirm.",
+      "last_super_admin": "You are the last super administrator: appoint another one before deleting your account.",
+      "failed": "Your account could not be deleted. Nothing was erased, try again in a moment."
+    }
+  },
   "Profile": {
     "settingsTitle": "Public profile",
     "settingsSubtitle": "Bio, visibility, and showcase card on your player page.",
@@ -201,6 +320,9 @@
     "displayName": "Display name",
     "bio": "Bio",
     "featuredCard": "Showcase card",
+    "showcaseTitle": "Profile showcase",
+    "showcaseHint": "Up to six owned cards, one per slot.",
+    "showcaseSlot": "Slot {slot}",
     "featuredNone": "None",
     "isPublic": "Profile visible to everyone",
     "save": "Save",
@@ -217,9 +339,43 @@
     "editProfile": "Edit my profile",
     "localeHint": "Player's preferred locale: {locale}",
     "featuredTitle": "Showcase card",
+    "showcase": {
+      "title": "Showcase",
+      "subtitle": "Up to six species featured on this profile.",
+      "emptySlot": "Empty slot",
+      "edit": "Edit showcase"
+    },
+    "stats": {
+      "title": "Statistics",
+      "subtitle": "Collection progress (economy hidden from visitors).",
+      "sidebarLabel": "Collection summary",
+      "species": "Species",
+      "copies": "Copies",
+      "catalogPercent": "Catalog %",
+      "opens": "Opens",
+      "rarestOwned": "Rarest card owned",
+      "rarityBreakdown": "By rarity"
+    },
+    "hub": {
+      "navLabel": "Profile navigation",
+      "memberSince": "Member since {date}",
+      "binderWorld": "Binder world",
+      "binderWorldSoon": "Coming soon",
+      "tabSoonTitle": "Coming soon",
+      "tabSoonBody": "This section is coming in a future update.",
+      "privateNotice": "Your profile is private: only you can see this page.",
+      "tabs": {
+        "overview": "Overview",
+        "collection": "Collection",
+        "showcase": "Showcase",
+        "stats": "Stats",
+        "settings": "Settings"
+      }
+    },
     "error": {
       "invalid": "Invalid input.",
       "featured_not_owned": "You must own the selected showcase card.",
+      "showcase_not_owned": "You must own every card selected in the showcase.",
       "failed": "Could not save profile."
     },
     "bannerError": {
@@ -229,24 +385,273 @@
       "failed": "Upload failed."
     }
   },
+  "Legal": {
+    "effectiveDate": "Effective {date}",
+    "bindingNotice": "This translation is provided for information only. The French version is legally binding.",
+    "drawTransparency": {
+      "heading": "Current values",
+      "intro": "These values are not versioned: at each visit they reflect the active booster definitions, and they can change without the effective date of this page changing.",
+      "slotsPerOffer": "A shop offer has {count, plural, one {# slot} other {# slots}}.",
+      "slotShare": "{share} of the slots",
+      "failed": "The current values could not be loaded. Try again in a moment."
+    }
+  },
   "ComingSoon": {
     "title": "WILDIA TCG — Coming soon",
     "description": "Open boosters and complete your animal collection. The site is launching very soon.",
     "taglineLine1": "Open boosters.",
     "taglineLine2": "Complete your collection.",
-    "contestKicker": "Giveaway",
-    "contestTitle": "Win the <highlight>{name}</highlight> card",
-    "contestLead": "Drop your email to enter the draw.",
+    "contestKicker": "Contest",
+    "contestTitle": "Launch contest",
+    "contestLead": "Unique, never in a booster, and it can’t be traded or sold.",
     "contestCardFallback": "mystery",
     "contestEmailLabel": "Your email address",
     "contestEmailPlaceholder": "you@email.com",
     "contestSubmit": "Enter",
     "contestSubmitting": "Sending…",
     "contestSuccess": "You’re in, good luck!",
-    "contestNote": "No account is created. If you win, we’ll let you know by email.",
+    "contestNote": "Email used only for this contest, no account created. If you win, an email code lets you claim the card when you sign up. <link>Contest privacy policy</link>",
+    "legalNoticeLink": "Legal notice",
+    "contestPrivacyLink": "Contest privacy policy",
+    "cookiesLink": "Cookie policy",
+    "legalLinksLabel": "Legal information",
     "contestErrorInvalid": "Please enter a valid email address.",
     "contestErrorRateLimited": "Too many attempts. Please wait a minute.",
+    "contestErrorAlreadyEntered": "An entry from this connection is already registered.",
     "contestErrorFailed": "Couldn’t register your entry right now. Please try again later.",
     "notice": "Every card reveals a species to discover, collect them and dive into the secrets of wildlife."
+  },
+  "Admin": {
+    "area": "Admin area",
+    "documentTitle": "{page} · Admin area",
+    "fallbackMemberName": "Team member",
+    "roles": {
+      "super_admin": "Super administrator",
+      "moderator": "Moderator",
+      "viewer": "Viewer"
+    },
+    "nav": {
+      "home": "Home",
+      "accounts": "Account registry",
+      "contest": "Launch contest",
+      "settings": "Settings",
+      "cards": "Card art",
+      "backToSite": "Back to site",
+      "signOut": "Log out"
+    },
+    "home": {
+      "title": "Home",
+      "subtitle": "Overview of WILDIA TCG player accounts.",
+      "unavailable": "Unavailable",
+      "kpi": {
+        "accounts": { "label": "Registered accounts", "caption": "All player accounts" },
+        "signups": {
+          "label": "Sign-ups over 7 days",
+          "caption": "Over the last 7 rolling days"
+        },
+        "teamMembers": { "label": "Team members", "caption": "All team roles combined" }
+      },
+      "registry": {
+        "text": "Every player account, newest first, 50 per page. Read only.",
+        "open": "Open the registry"
+      },
+      "role": { "title": "Your team role" },
+      "roleHelp": {
+        "super_admin": "You can see account e-mails. Team roles are managed outside the app for now.",
+        "moderator": "You can see account e-mails.",
+        "viewer": "Account e-mails are hidden for your role."
+      }
+    },
+    "accounts": {
+      "title": "Account registry",
+      "subtitle": "{count, plural, one {{total} account} other {{total} accounts}}",
+      "subtitleReadOnly": "{count, plural, one {{total} account} other {{total} accounts}} · read-only",
+      "loadFailed": "The registry could not be loaded. Try again in a moment.",
+      "search": {
+        "nameOrEmail": "Search by name or email",
+        "name": "Search by display name",
+        "submit": "Search",
+        "emailsMasked": "Emails hidden for your role"
+      },
+      "table": {
+        "caption": "Registered accounts, newest first",
+        "name": "Display name",
+        "email": "Email",
+        "signedUp": "Signed up",
+        "lastSignIn": "Last sign-in",
+        "locale": "Locale",
+        "profile": "Profile",
+        "balance": "Balance",
+        "balanceHelp": "Balance at last calculation (player's last visit)",
+        "noDisplayName": "No display name",
+        "never": "Never",
+        "public": "Public",
+        "private": "Private",
+        "empty": "No account matches this search."
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} of {total} account} other {{from}–{to} of {total} accounts}}",
+        "page": "Page {page} of {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} of {total} account} other {{from}–{to} of {total} accounts}} · page {page} of {pageCount}",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "coins": {
+        "column": "Action",
+        "open": "Add coins",
+        "openAccessibleName": "Add coins to {name}",
+        "title": "Add coins",
+        "text": "The coins will be added to <strong>{name}</strong>’s balance right away.",
+        "amount": "Amount",
+        "unit": "coins",
+        "reason": "Reason (optional)",
+        "amountOutOfRange": "The amount must be a whole number of at least 1.",
+        "reasonTooLong": "The reason must not be longer than 200 characters.",
+        "unknownAccount": "This account no longer exists.",
+        "failed": "Adding the coins failed. Try again in a moment.",
+        "cancel": "Cancel",
+        "confirm": "Add",
+        "granted": "{amount} coins added to {name}."
+      }
+    },
+    "cards": {
+      "title": "Re-centre card art",
+      "subtitle": "Click the photo where the animal's head is: the card preview follows.",
+      "empty": "No illustration in the catalogue.",
+      "loadFailed": "The illustrations could not be loaded.",
+      "pick": "Choose the focal point of {name}",
+      "save": "Save",
+      "reset": "Centre",
+      "saved": "Saved",
+      "error": "Could not save."
+    },
+    "contest": {
+      "title": "Launch contest",
+      "subtitle": "{count, plural, one {{total} entry} other {{total} entries}}",
+      "loadFailed": "The list of entries could not be loaded. Try again in a moment.",
+      "table": {
+        "caption": "Launch contest entries, newest first",
+        "email": "Email",
+        "enteredAt": "Entered",
+        "empty": "No one has entered yet."
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} of {total} entry} other {{from}–{to} of {total} entries}}",
+        "page": "Page {page} of {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} of {total} entry} other {{from}–{to} of {total} entries}} · page {page} of {pageCount}",
+        "previous": "Previous",
+        "next": "Next"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Game settings. Every change applies right away to all players.",
+      "save": "Save",
+      "saved": "Saved",
+      "saveFailed": "Saving failed. Try again in a moment.",
+      "restoreFailed": "Restoring failed. Try again in a moment.",
+      "loadFailed": "The settings could not be loaded. Try again in a moment.",
+      "economy": "Economy",
+      "shop": "Shop",
+      "fields": {
+        "farm_global_multiplier": {
+          "label": "Farm multiplier",
+          "help": "Between 0 and 5. Multiplies the coins every card earns; takes effect the next time each player’s coins are calculated.",
+          "outOfRange": "The multiplier must be between 0 and 5.",
+          "tooPrecise": "Use at most two decimals for the multiplier.",
+          "restoreText": "The farm multiplier will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+        },
+        "booster_shop_slot_count": {
+          "label": "Slots per offer",
+          "help": "Between 1 and 12. Applies to offers created after the change; an offer already shown keeps its slots until the next shop window.",
+          "outOfRange": "The number of slots must be a whole number between 1 and 12.",
+          "restoreText": "The number of slots per offer will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+        }
+      },
+      "boosters": {
+        "title": "Boosters",
+        "intro": "Odds are relative: a rarity at 55 out of a total of 100 comes up 55 times in 100.",
+        "slotShare": "{share} of the slots",
+        "chances": "Odds by rarity",
+        "chancesTotal": "Total odds: {total}",
+        "chanceOutOfRange": "Odds must be whole numbers between 0 and 1,000.",
+        "noPositiveChance": "At least one rarity must have odds above 0.",
+        "noAvailableBooster": "At least one booster must stay active, with a shop weight above 0.",
+        "fields": {
+          "cost_coins": {
+            "label": "Price",
+            "unit": "coins",
+            "outOfRange": "The price must be a whole number between 1 and 100,000.",
+            "historyLabel": "{booster} · price",
+            "restoreText": "The price of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong> coins. The change applies right away to all players and will be added to the history."
+          },
+          "slots": {
+            "label": "Cards per booster",
+            "outOfRange": "The number of cards must be a whole number between 1 and 10.",
+            "historyLabel": "{booster} · cards",
+            "restoreText": "The number of cards in the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+          },
+          "shop_weight": {
+            "label": "Shop weight",
+            "outOfRange": "The shop weight must be a whole number between 0 and 1,000.",
+            "historyLabel": "{booster} · shop weight",
+            "restoreText": "The shop weight of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+          },
+          "is_active": {
+            "label": "Active",
+            "historyLabel": "{booster} · active",
+            "restoreText": "The “Active” setting of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+          },
+          "rarity_weights": {
+            "common": {
+              "historyLabel": "{booster} · Common odds",
+              "restoreText": "The Common odds of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "uncommon": {
+              "historyLabel": "{booster} · Uncommon odds",
+              "restoreText": "The Uncommon odds of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "rare": {
+              "historyLabel": "{booster} · Rare odds",
+              "restoreText": "The Rare odds of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "epic": {
+              "historyLabel": "{booster} · Epic odds",
+              "restoreText": "The Epic odds of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "legendary": {
+              "historyLabel": "{booster} · Legendary odds",
+              "restoreText": "The Legendary odds of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "mythic": {
+              "historyLabel": "{booster} · Mythic odds",
+              "restoreText": "The Mythic odds of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            }
+          }
+        }
+      },
+      "history": {
+        "title": "Settings history",
+        "note": "The last {count} changes",
+        "date": "Date",
+        "author": "Author",
+        "setting": "Setting",
+        "before": "Before",
+        "after": "After",
+        "action": "Action",
+        "restored": "Restored",
+        "restoreText": "Restore",
+        "restoreAccessibleName": "Restore {setting} to {value}",
+        "deletedAuthor": "Deleted account",
+        "empty": "No change recorded yet.",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "restoreDialog": {
+        "title": "Restore this value?",
+        "cancel": "Cancel",
+        "confirm": "Restore"
+      }
+    }
   }
 }

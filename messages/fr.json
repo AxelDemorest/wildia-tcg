@@ -5,13 +5,14 @@
     "navHome": "Accueil",
     "catalog": "Catalogue",
     "boosters": "Boosters",
-    "collection": "Mon classeur",
+    "collection": "Ma collection",
     "login": "Connexion",
     "signup": "Créer un compte",
     "logout": "Déconnexion",
     "hello": "Bonjour, {name}",
     "profile": "Mon profil",
     "ctaCatalog": "Voir le catalogue",
+    "heroKicker": "Bienvenue sur Wildia",
     "heroTitle": "Collectionnez des cartes d'animaux en ligne",
     "heroSubtitle": "Découvrez des animaux rares, ouvrez des boosters et farmez des pièces avec les cartes que vous possédez.",
     "heroCtaJoin": "Créer un compte",
@@ -75,7 +76,40 @@
     "footerGameTitle": "Jeu",
     "footerDiscoverTitle": "Découvrir",
     "footerAccountTitle": "Compte",
-    "footerCopyright": "© {year} WILDIA TCG. Tous droits réservés."
+    "footerLegalTitle": "Légal",
+    "footerCopyright": "© {year} WILDIA TCG. Tous droits réservés.",
+    "statsLabel": "Statistiques du jeu",
+    "statsBoostersToday": "Boosters ouverts aujourd’hui",
+    "statsPlayers": "Joueurs inscrits",
+    "statsSpecies": "Espèces au catalogue",
+    "mainNavLabel": "Navigation principale",
+    "faq": "FAQ",
+    "rules": "Règles du jeu",
+    "language": "Langue",
+    "notifications": "Notifications"
+  },
+  "Chat": {
+    "title": "Salon francophone",
+    "label": "Discussion des joueurs",
+    "rarePull": "Tirage {rarity}",
+    "perHour": "/ h",
+    "placeholder": "Écrire un message…",
+    "send": "Envoyer",
+    "m1_user": "Lynx_Nomade",
+    "m1_text": "trois boosters d’affilée sans rare… la savane me boude",
+    "m2_user": "mara.wild",
+    "m2_text": "le panda roux est trop beau en vrai 😍",
+    "m3_user": "Okapi42",
+    "m3_text": "quelqu’un a déjà vu un mythique cette semaine ?",
+    "m4_user": "SelvaJo",
+    "m4_text": "gg pour le tirage !!",
+    "m5_user": "fennec_fan",
+    "m5_text": "astuce : gardez vos doublons, ils farment aussi",
+    "m6_user": "Ibis.Rouge",
+    "m6_text": "il me manque 4 espèces pour finir la page Arctique",
+    "m7_user": "Taiga",
+    "m7_text": "le nouveau dos de carte est incroyable",
+    "pullUser": "Koalaa"
   },
   "Economy": {
     "currencyShort": "pièces",
@@ -92,8 +126,28 @@
     "signupTitle": "Inscription",
     "submitLogin": "Se connecter",
     "submitSignup": "S'inscrire",
-    "errorGeneric": "Une erreur est survenue. Réessayez.",
-    "errorRateLimited": "Trop de tentatives. Patientez une minute."
+    "continueWithGoogle": "Continuer avec Google",
+    "continueWithDiscord": "Continuer avec Discord",
+    "separator": "ou",
+    "noAccount": "Pas encore de compte ?",
+    "createAccount": "Créer un compte",
+    "haveAccount": "Déjà un compte ?",
+    "logIn": "Se connecter",
+    "checkEmail": "Vérifiez votre boîte de réception : nous avons envoyé un lien de confirmation à {email}. Votre session commence quand vous l’ouvrez.",
+    "nothingReceived": "Rien reçu d’ici une minute ?",
+    "resendLink": "Renvoyer le lien",
+    "resentLink": "Si l’adresse attend encore sa confirmation, un nouveau lien vient d’être envoyé. Seul le dernier lien fonctionne.",
+    "resendFailed": "L’envoi du lien a échoué. Réessayez dans un instant.",
+    "errorEmailNotConfirmed": "Votre mot de passe est bon, mais l’adresse n’est pas confirmée : confirmez votre adresse avec le lien reçu par e-mail.",
+    "errorSignUpFailed": "L’inscription a échoué. Réessayez dans un instant.",
+    "errorRateLimited": "Trop de tentatives. Patientez une minute.",
+    "oauthError": {
+      "access_denied": "Vous avez refusé l’accès à votre compte. Réessayez ou utilisez votre e-mail.",
+      "email_unusable": "L’e-mail de votre compte n’est pas fourni, pas vérifié ou pas utilisable. Utilisez un autre moyen de connexion.",
+      "account_refused": "Connexion refusée : votre e-mail n’est pas vérifié chez ce service, ou un compte avec mot de passe utilise déjà cette adresse. Connectez-vous avec votre e-mail et votre mot de passe.",
+      "link_expired": "Connectez-vous avec votre e-mail et votre mot de passe : si l’adresse attend encore sa confirmation, vous pourrez recevoir un nouveau lien.",
+      "failed": "La connexion a échoué. Réessayez."
+    }
   },
   "Catalog": {
     "title": "Catalogue des cartes",
@@ -105,6 +159,7 @@
     "emptyBody": "Essayez un autre filtre ou lancez le seed de développement.",
     "errorLoad": "Impossible de charger le catalogue.",
     "backToCatalog": "Retour au catalogue",
+    "cardBack": "Dos de carte WILDIA",
     "stats": "Statistiques",
     "ownedBadge": "Dans votre collection · ×{count}",
     "notOwnedHint": "Vous ne possédez pas encore cette carte. Farmez des pièces ou ouvrez des boosters.",
@@ -145,7 +200,15 @@
     "emptyBody": "Ouvrez des boosters ou explorez le catalogue pour commencer votre collection.",
     "ctaCatalog": "Voir le catalogue",
     "ctaBoosters": "Ouvrir des boosters",
-    "errorLoad": "Impossible de charger votre collection."
+    "errorLoad": "Impossible de charger votre collection.",
+    "titleVisitor": "Classeur de {name}",
+    "subtitleVisitor": "Espèces possédées par ce joueur (lecture seule).",
+    "emptyTitleVisitor": "Classeur vide",
+    "emptyBodyVisitor": "Ce joueur n’a pas encore de cartes dans son classeur.",
+    "paginationLabel": "Pagination du classeur",
+    "paginationPrev": "Page précédente",
+    "paginationNext": "Page suivante",
+    "paginationStatus": "Page {page} sur {pageCount}"
   },
   "Boosters": {
     "title": "Boosters",
@@ -154,21 +217,54 @@
     "slots": "{count} cartes",
     "loginRequired": "Connectez-vous pour ouvrir un booster.",
     "loginCta": "Se connecter",
-    "open": "Ouvrir {name}",
+    "open": "Ouvrir {name}, emplacement {position}",
+    "openCta": "Ouvrir",
+    "exhausted": "Épuisé",
+    "countdownLabel": "Nouvelle offre dans",
     "opening": "Ouverture…",
     "emptyBoosters": "Aucun booster disponible pour le moment.",
-    "revealTitle": "Vos tirages",
-    "revealNext": "Carte suivante ({current}/{total})",
-    "revealDone": "Booster ouvert !",
-    "goCollection": "Voir mon classeur",
+    "openingTitle": "Ouverture",
+    "openPack": "Ouvrir le {name}",
+    "packHoldHint": "Maintenez le paquet appuyé",
+    "packChargingHint": "Encore un instant…",
+    "packClickHint": "Cliquez sur le paquet pour l’ouvrir",
+    "packOpening": "Ouverture du paquet…",
+    "skip": "Passer",
+    "turnCard": "Retourner la carte {position} sur {total}",
+    "setAsideCard": "Écarter {name} ({position} sur {total})",
+    "cardCounter": "Carte {position} sur {total}",
+    "turnHint": "Cliquez pour retourner",
+    "setAsideHint": "Cliquez pour écarter",
+    "setAsideList": "Cartes écartées",
+    "recapTitle": "Récapitulatif de l’ouverture",
+    "continue": "Continuer",
+    "notice": {
+      "already-opened": "Ouverture déjà effectuée : vos cartes sont dans votre classeur.",
+      "load-failed": "Impossible d’afficher l’ouverture, vos cartes sont dans votre classeur."
+    },
+    "packKicker": "Booster",
+    "explainer": {
+      "rotation": {
+        "title": "Une vitrine qui tourne",
+        "body": "À la fin du chrono, une nouvelle sélection de boosters arrive pour tout le monde en même temps."
+      },
+      "price": {
+        "title": "Payez en pièces",
+        "body": "Vos cartes rapportent des pièces en continu. Dépensez-les pour ouvrir les boosters de la vitrine."
+      },
+      "reveal": {
+        "title": "Une ouverture par emplacement",
+        "body": "Chaque emplacement s’ouvre une seule fois par vitrine. Les cartes tirées rejoignent votre classeur."
+      }
+    },
     "pack": {
       "standard": {
         "name": "Booster standard",
-        "description": "5 cartes — bon équilibre pour compléter la collection."
+        "short": "Standard"
       },
       "premium": {
         "name": "Booster premium",
-        "description": "5 cartes — meilleures chances sur les raretés élevées."
+        "short": "Premium"
       }
     },
     "error": {
@@ -176,8 +272,13 @@
       "invalid": "Requête invalide.",
       "insufficient_balance": "Solde insuffisant. Farmez ou attendez un peu.",
       "failed": "Impossible d’ouvrir le booster.",
-      "rate_limited": "Trop d’ouvertures rapides. Réessayez dans un instant."
-    }
+      "rate_limited": "Trop d’ouvertures rapides. Réessayez dans un instant.",
+      "slot_not_found": "Cet emplacement n’existe pas.",
+      "slot_exhausted": "Cet emplacement est déjà ouvert.",
+      "window_closed": "Cette offre est terminée. Une nouvelle offre est disponible.",
+      "booster_unavailable": "Ce booster n’est plus disponible."
+    },
+    "reminder": "Les pièces n’ont aucune valeur monétaire et ne donnent lieu à aucun retrait. L’ouverture d’un booster est un tirage aléatoire dont le résultat est définitif. Voir <link>Transparence des tirages</link>."
   },
   "DevGrants": {
     "title": "Attribution dev",
@@ -194,6 +295,24 @@
       "failed": "Échec de l’attribution."
     }
   },
+  "DevCards": {
+    "title": "Chrome des cartes",
+    "subtitle": "Une carte par rareté, face et dos. Réservé au développement local."
+  },
+  "AccountDeletion": {
+    "title": "Supprimer mon compte",
+    "warning": "La suppression de votre compte est immédiate et irréversible : vous perdez vos pièces, votre classeur, la liste de vos ouvertures et votre profil, sans aucune compensation.",
+    "label": "Pour confirmer, tapez SUPPRIMER",
+    "submit": "Supprimer définitivement mon compte",
+    "pending": "Suppression…",
+    "deletedNotice": "Votre compte a été supprimé.",
+    "error": {
+      "unauthenticated": "Votre session a expiré. Reconnectez-vous pour supprimer votre compte.",
+      "confirmation_mismatch": "Le mot saisi ne correspond pas. Tapez SUPPRIMER pour confirmer.",
+      "last_super_admin": "Vous êtes le dernier super administrateur : nommez-en un autre avant de supprimer votre compte.",
+      "failed": "Votre compte n’a pas pu être supprimé. Rien n’a été effacé, réessayez dans un instant."
+    }
+  },
   "Profile": {
     "settingsTitle": "Profil public",
     "settingsSubtitle": "Bio, visibilité et carte vitrine affichées sur votre page joueur.",
@@ -201,6 +320,9 @@
     "displayName": "Pseudo affiché",
     "bio": "Bio",
     "featuredCard": "Carte vitrine",
+    "showcaseTitle": "Vitrine (profil)",
+    "showcaseHint": "Jusqu’à six cartes possédées, une par emplacement.",
+    "showcaseSlot": "Emplacement {slot}",
     "featuredNone": "Aucune",
     "isPublic": "Profil visible par tous",
     "save": "Enregistrer",
@@ -217,9 +339,43 @@
     "editProfile": "Modifier mon profil",
     "localeHint": "Langue préférée du joueur : {locale}",
     "featuredTitle": "Carte vitrine",
+    "showcase": {
+      "title": "Vitrine",
+      "subtitle": "Jusqu’à six espèces mises en avant sur ce profil.",
+      "emptySlot": "Emplacement vide",
+      "edit": "Modifier la vitrine"
+    },
+    "stats": {
+      "title": "Statistiques",
+      "subtitle": "Progression de collection (hors économie pour les visiteurs).",
+      "sidebarLabel": "Résumé collection",
+      "species": "Espèces",
+      "copies": "Exemplaires",
+      "catalogPercent": "% catalogue",
+      "opens": "Ouvertures",
+      "rarestOwned": "Carte la plus rare",
+      "rarityBreakdown": "Par rareté"
+    },
+    "hub": {
+      "navLabel": "Navigation du profil",
+      "memberSince": "Membre depuis {date}",
+      "binderWorld": "Monde classeur",
+      "binderWorldSoon": "Bientôt",
+      "tabSoonTitle": "Bientôt disponible",
+      "tabSoonBody": "Cette section arrive dans une prochaine mise à jour.",
+      "privateNotice": "Votre profil est privé : seul vous voyez cette page.",
+      "tabs": {
+        "overview": "Aperçu",
+        "collection": "Collection",
+        "showcase": "Vitrine",
+        "stats": "Statistiques",
+        "settings": "Paramètres"
+      }
+    },
     "error": {
       "invalid": "Données invalides.",
       "featured_not_owned": "Vous devez posséder la carte vitrine choisie.",
+      "showcase_not_owned": "Vous devez posséder chaque carte choisie dans la vitrine.",
       "failed": "Impossible d’enregistrer le profil."
     },
     "bannerError": {
@@ -229,6 +385,17 @@
       "failed": "Échec de l’envoi."
     }
   },
+  "Legal": {
+    "effectiveDate": "En vigueur au {date}",
+    "bindingNotice": "Cette traduction est fournie à titre informatif. La version française fait foi.",
+    "drawTransparency": {
+      "heading": "Les valeurs en vigueur",
+      "intro": "Ces valeurs ne sont pas versionnées : elles reflètent à chaque visite les définitions de booster actives, et peuvent changer sans que la date d’entrée en vigueur de cette page change.",
+      "slotsPerOffer": "Une offre boutique compte {count, plural, one {# emplacement boutique} other {# emplacements boutique}}.",
+      "slotShare": "{share} des emplacements",
+      "failed": "Les valeurs en vigueur n’ont pas pu être chargées. Réessayez dans un instant."
+    }
+  },
   "ComingSoon": {
     "title": "WILDIA TCG — Bientôt disponible",
     "description": "Ouvre des boosters et complète ta collection d'animaux. Le site arrive très bientôt.",
@@ -236,17 +403,255 @@
     "taglineLine2": "Complète ta collection.",
     "notice": "Chaque carte révèle une espèce à découvrir, collectionne-les et plonge dans les secrets du vivant.",
     "contestKicker": "Concours",
-    "contestTitle": "Gagne une carte unique",
-    "contestLead": "Cette carte est unique et ne sera jamais disponible dans un booster. Elle sera ni échangeable, ni vendable.",
+    "contestTitle": "Concours d'ouverture",
+    "contestLead": "Tente de remporter une carte unique, absente des boosters, ni échangeable ni vendable.",
     "contestCardFallback": "mystère",
     "contestEmailLabel": "Ton adresse e-mail",
     "contestEmailPlaceholder": "ton@email.fr",
     "contestSubmit": "Je participe",
     "contestSubmitting": "Envoi…",
     "contestSuccess": "C’est noté, bonne chance !",
-    "contestNote": "Aucun compte n’est créé avec cette adresse e-mail. Si tu gagnes, tu seras prévenu par e-mail et un code te sera envoyé pour récupérer la carte lors de ton inscription.",
+    "contestNote": "E-mail réservé à ce concours, aucun compte créé. Si tu gagnes, un code par e-mail pour récupérer la carte à l’inscription. <link>Politique de confidentialité concours</link>",
+    "legalNoticeLink": "Mentions légales",
+    "contestPrivacyLink": "Politique de confidentialité concours",
+    "cookiesLink": "Politique cookies",
+    "legalLinksLabel": "Informations légales",
     "contestErrorInvalid": "Saisis une adresse e-mail valide.",
     "contestErrorRateLimited": "Trop de tentatives. Patiente une minute.",
+    "contestErrorAlreadyEntered": "Une participation a déjà été enregistrée depuis cette connexion.",
     "contestErrorFailed": "Inscription impossible pour le moment. Réessaie plus tard."
+  },
+  "Admin": {
+    "area": "Espace administration",
+    "documentTitle": "{page} · Espace administration",
+    "fallbackMemberName": "Membre équipe",
+    "roles": {
+      "super_admin": "Super administrateur",
+      "moderator": "Modérateur",
+      "viewer": "Lecteur"
+    },
+    "nav": {
+      "home": "Accueil",
+      "accounts": "Registre des comptes",
+      "contest": "Concours d'ouverture",
+      "settings": "Paramètres",
+      "cards": "Illustrations",
+      "backToSite": "Retour au site",
+      "signOut": "Se déconnecter"
+    },
+    "home": {
+      "title": "Accueil",
+      "subtitle": "Vue d’ensemble des comptes joueur de WILDIA TCG.",
+      "unavailable": "Indisponible",
+      "kpi": {
+        "accounts": { "label": "Comptes inscrits", "caption": "Tous les comptes joueur" },
+        "signups": {
+          "label": "Inscriptions sur 7 jours",
+          "caption": "Sur les 7 derniers jours glissants"
+        },
+        "teamMembers": { "label": "Membres équipe", "caption": "Tous rôles d’équipe confondus" }
+      },
+      "registry": {
+        "text": "Tous les comptes joueur, du plus récent au plus ancien, par pages de 50. Consultation seule.",
+        "open": "Ouvrir le registre"
+      },
+      "role": { "title": "Votre rôle d’équipe" },
+      "roleHelp": {
+        "super_admin": "Vous voyez les e-mails des comptes. Les rôles d’équipe se gèrent hors de l’application pour l’instant.",
+        "moderator": "Vous voyez les e-mails des comptes.",
+        "viewer": "Les e-mails des comptes sont masqués pour votre rôle."
+      }
+    },
+    "accounts": {
+      "title": "Registre des comptes inscrits",
+      "subtitle": "{count, plural, one {{total} compte} other {{total} comptes}}",
+      "subtitleReadOnly": "{count, plural, one {{total} compte} other {{total} comptes}} · consultation seule",
+      "loadFailed": "Le registre n’a pas pu être chargé. Réessayez dans un instant.",
+      "search": {
+        "nameOrEmail": "Rechercher par nom ou e-mail",
+        "name": "Rechercher par nom affiché",
+        "submit": "Rechercher",
+        "emailsMasked": "E-mails masqués pour votre rôle"
+      },
+      "table": {
+        "caption": "Comptes inscrits, du plus récent au plus ancien",
+        "name": "Nom affiché",
+        "email": "E-mail",
+        "signedUp": "Inscription",
+        "lastSignIn": "Dernière connexion",
+        "locale": "Locale",
+        "profile": "Profil",
+        "balance": "Solde",
+        "balanceHelp": "Solde au dernier calcul (dernière visite du joueur)",
+        "noDisplayName": "Sans nom affiché",
+        "never": "Jamais",
+        "public": "Public",
+        "private": "Privé",
+        "empty": "Aucun compte ne correspond à cette recherche."
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} sur {total} compte} other {{from}–{to} sur {total} comptes}}",
+        "page": "Page {page} sur {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} sur {total} compte} other {{from}–{to} sur {total} comptes}} · page {page} sur {pageCount}",
+        "previous": "Précédent",
+        "next": "Suivant"
+      },
+      "coins": {
+        "column": "Action",
+        "open": "Ajouter des pièces",
+        "openAccessibleName": "Ajouter des pièces à {name}",
+        "title": "Ajouter des pièces",
+        "text": "Les pièces seront ajoutées tout de suite au solde de <strong>{name}</strong>.",
+        "amount": "Montant",
+        "unit": "pièces",
+        "reason": "Motif (facultatif)",
+        "amountOutOfRange": "Le montant doit être un nombre entier supérieur ou égal à 1.",
+        "reasonTooLong": "Le motif ne doit pas dépasser 200 caractères.",
+        "unknownAccount": "Ce compte n’existe plus.",
+        "failed": "L’ajout a échoué. Réessayez dans un instant.",
+        "cancel": "Annuler",
+        "confirm": "Ajouter",
+        "granted": "{amount} pièces ajoutées à {name}."
+      }
+    },
+    "cards": {
+      "title": "Recentrer les illustrations",
+      "subtitle": "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit.",
+      "empty": "Aucune illustration dans le catalogue.",
+      "loadFailed": "Les illustrations n’ont pas pu être chargées.",
+      "pick": "Choisir le point de focus de {name}",
+      "save": "Enregistrer",
+      "reset": "Centrer",
+      "saved": "Enregistré",
+      "error": "L’enregistrement a échoué."
+    },
+    "contest": {
+      "title": "Concours d'ouverture",
+      "subtitle": "{count, plural, one {{total} inscrit} other {{total} inscrits}}",
+      "loadFailed": "La liste des inscrits n’a pas pu être chargée. Réessayez dans un instant.",
+      "table": {
+        "caption": "Inscrits au concours d’ouverture, du plus récent au plus ancien",
+        "email": "E-mail",
+        "enteredAt": "Inscription",
+        "empty": "Personne n’est inscrit pour l’instant."
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} sur {total} inscrit} other {{from}–{to} sur {total} inscrits}}",
+        "page": "Page {page} sur {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} sur {total} inscrit} other {{from}–{to} sur {total} inscrits}} · page {page} sur {pageCount}",
+        "previous": "Précédent",
+        "next": "Suivant"
+      }
+    },
+    "settings": {
+      "title": "Paramètres",
+      "subtitle": "Réglages du jeu. Chaque changement s’applique tout de suite à tous les joueurs.",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "saveFailed": "L’enregistrement a échoué. Réessayez dans un instant.",
+      "restoreFailed": "La restauration a échoué. Réessayez dans un instant.",
+      "loadFailed": "Les paramètres n’ont pas pu être chargés. Réessayez dans un instant.",
+      "economy": "Économie",
+      "shop": "Boutique",
+      "fields": {
+        "farm_global_multiplier": {
+          "label": "Multiplicateur du farm",
+          "help": "Entre 0 et 5. Multiplie les pièces que toutes les cartes rapportent ; s’applique au prochain calcul de chaque joueur.",
+          "outOfRange": "Le multiplicateur doit être compris entre 0 et 5.",
+          "tooPrecise": "Le multiplicateur s’écrit avec deux décimales au plus.",
+          "restoreText": "Le multiplicateur du farm passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+        },
+        "booster_shop_slot_count": {
+          "label": "Emplacements par offre",
+          "help": "Entre 1 et 12. S’applique aux offres créées après le changement ; une offre déjà affichée garde ses emplacements jusqu’à la fenêtre boutique suivante.",
+          "outOfRange": "Le nombre d’emplacements doit être un entier compris entre 1 et 12.",
+          "restoreText": "Le nombre d’emplacements par offre passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+        }
+      },
+      "boosters": {
+        "title": "Boosters",
+        "intro": "Les chances sont relatives : une rareté à 55 sur un total de 100 sort 55 fois sur 100.",
+        "slotShare": "{share} des emplacements",
+        "chances": "Chances par rareté",
+        "chancesTotal": "Total des chances : {total}",
+        "chanceOutOfRange": "Chaque chance doit être un entier compris entre 0 et 1 000.",
+        "noPositiveChance": "Au moins une chance doit être supérieure à 0.",
+        "noAvailableBooster": "Au moins un booster doit rester actif, avec un poids boutique supérieur à 0.",
+        "fields": {
+          "cost_coins": {
+            "label": "Prix",
+            "unit": "pièces",
+            "outOfRange": "Le prix doit être un entier compris entre 1 et 100 000.",
+            "historyLabel": "{booster} · prix",
+            "restoreText": "Le prix du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong> pièces. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+          },
+          "slots": {
+            "label": "Cartes par booster",
+            "outOfRange": "Le nombre de cartes doit être un entier compris entre 1 et 10.",
+            "historyLabel": "{booster} · cartes",
+            "restoreText": "Le nombre de cartes du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+          },
+          "shop_weight": {
+            "label": "Poids boutique",
+            "outOfRange": "Le poids boutique doit être un entier compris entre 0 et 1 000.",
+            "historyLabel": "{booster} · poids boutique",
+            "restoreText": "Le poids boutique du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+          },
+          "is_active": {
+            "label": "Actif",
+            "historyLabel": "{booster} · actif",
+            "restoreText": "Le réglage « Actif » du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+          },
+          "rarity_weights": {
+            "common": {
+              "historyLabel": "{booster} · chances Commune",
+              "restoreText": "Les chances Commune du booster {booster} passeront de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "uncommon": {
+              "historyLabel": "{booster} · chances Peu commune",
+              "restoreText": "Les chances Peu commune du booster {booster} passeront de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "rare": {
+              "historyLabel": "{booster} · chances Rare",
+              "restoreText": "Les chances Rare du booster {booster} passeront de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "epic": {
+              "historyLabel": "{booster} · chances Épique",
+              "restoreText": "Les chances Épique du booster {booster} passeront de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "legendary": {
+              "historyLabel": "{booster} · chances Légendaire",
+              "restoreText": "Les chances Légendaire du booster {booster} passeront de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "mythic": {
+              "historyLabel": "{booster} · chances Mythique",
+              "restoreText": "Les chances Mythique du booster {booster} passeront de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            }
+          }
+        }
+      },
+      "history": {
+        "title": "Historique des paramètres",
+        "note": "Les {count} derniers changements",
+        "date": "Date",
+        "author": "Auteur",
+        "setting": "Paramètre",
+        "before": "Avant",
+        "after": "Après",
+        "action": "Action",
+        "restored": "Restauration",
+        "restoreText": "Restaurer",
+        "restoreAccessibleName": "Restaurer {setting} à {value}",
+        "deletedAuthor": "Compte supprimé",
+        "empty": "Aucun changement enregistré pour l’instant.",
+        "yes": "Oui",
+        "no": "Non"
+      },
+      "restoreDialog": {
+        "title": "Restaurer cette valeur ?",
+        "cancel": "Annuler",
+        "confirm": "Restaurer"
+      }
+    }
   }
 }

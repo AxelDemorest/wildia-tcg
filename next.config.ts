@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { AVATAR_REMOTE_PATTERNS } from "./lib/profiles/avatar-hosts";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -9,8 +10,15 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") ?? 
 const isLocalSupabase = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(supabaseUrl);
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
+  // Local Supabase and some bookmarks use 127.0.0.1 while `next dev` binds as localhost.
+  // Without this, Server Actions (login, etc.) silently no-op from 127.0.0.1.
+  allowedDevOrigins: ["127.0.0.1"],
   images: {
     remotePatterns: [
+      ...AVATAR_REMOTE_PATTERNS,
       {
         protocol: "https",
         hostname: "**.supabase.co",
@@ -26,6 +34,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // `import text from "./file.md?raw"` gives the file content as a string.
+      "*.md": { condition: { query: "?raw" }, type: "raw" },
     },
   },
 };

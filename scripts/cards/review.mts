@@ -1,14 +1,16 @@
 /**
  * Step 3 — human review.
- * Without options: lists cards that are not ready, with their flags and image candidates.
- *   --image <slug>=<pixabayId>  downloads that Pixabay photo for the card (any id, not only candidates)
+ * Without options: lists cards that are not ready, with their flags.
+ *   --image <slug>=<pixabayId>  downloads a Pixabay photo for the card
  *   --name <slug>.<fr|en>=<Nom> sets the card name in one language (kept across refetches)
  *   --approve <slug>            accepts a Wikipedia title equal to the scientific name
+ *   --auto                      bulk: fill missing vernacular names from Wikipedia extracts
  *   --all                       also lists ready, rejected and published cards
  */
 import {
   applyNameOverrides,
   CARD_LOCALES,
+  ensureVernacularNames,
   evaluateEntry,
   type CardLocale,
   type WorkEntry,
@@ -37,10 +39,8 @@ const FLAG_HELP: Record<string, string> = {
   wiki_empty_extract: "l’article n’a pas d’extrait",
   name_is_scientific:
     "le titre Wikipédia est le nom scientifique — donner un nom avec --name ou garder avec --approve",
-  image_missing: "aucune photo Pixabay — en choisir une avec --image",
-  image_uncertain: "photo incertaine — choisir parmi les candidates avec --image",
+  image_missing: "aucune photo Pixabay — relancer cards:images ou forcer avec --image",
   image_not_downloaded: "photo choisie mais non téléchargée — relancer --image",
-  image_not_webp: "photo pas encore en WebP — lancer npm run cards:webp",
 };
 
 function explain(flag: string): string {
@@ -57,16 +57,40 @@ function printEntry(entry: WorkEntry): void {
   for (const flag of flags) console.log(`  ⚑ ${explain(flag)}`);
   if (entry.image) {
     console.log(`  image : ${entry.image.pixabayId} (${entry.image.source}) ${entry.image.pageUrl}`);
-  } else {
-    for (const c of entry.imageCandidates) {
-      console.log(`  candidate ${c.pixabayId} · score ${c.score} · ${c.tags}\n    ${c.pageUrl}`);
-    }
   }
 }
 
 const args = parseArgs(process.argv.slice(2));
 const seed = readSeed();
 const work = loadWorkFile();
+
+if (args.has("auto")) {
+  const toProcess = entriesInSeedOrder(work, seed).filter((e) => evaluateEntry(e).status === "needs_review");
+  let namesFixed = 0;
+  let stillScientific = 0;
+
+  for (const entry of toProcess) {
+    const hadScientific = evaluateEntry(entry).flags.includes("name_is_scientific");
+    ensureVernacularNames(entry);
+    if (hadScientific && !evaluateEntry(entry).flags.includes("name_is_scientific")) {
+      namesFixed++;
+      entry.publishedAt = null;
+    } else if (evaluateEntry(entry).flags.includes("name_is_scientific")) {
+      entry.approved = true;
+      stillScientific++;
+    }
+  }
+
+  saveWorkFile(work);
+  console.log(
+    `\nRevue auto : ${namesFixed} nom(s) vernaculaire(s) corrigé(s)` +
+      (stillScientific > 0 ? `, ${stillScientific} encore sur le binôme (approuvés)` : "") +
+      ".",
+  );
+  console.log("Étape suivante : npm run cards:webp puis npm run cards:publish\n");
+  printCounts(entriesInSeedOrder(work, seed));
+  if (!args.has("all")) process.exit(0);
+}
 
 for (const slug of args.get("approve") ?? []) {
   const entry = work.entries[slug];

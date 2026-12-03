@@ -8,7 +8,6 @@ export const CARD_RARITIES = [
 ] as const;
 
 export type CardRarity = (typeof CARD_RARITIES)[number];
-
 /** Global IUCN Red List categories, least to most threatened, then unassessed. */
 export const IUCN_STATUSES = ["LC", "NT", "VU", "EN", "CR", "EW", "EX", "DD", "NE"] as const;
 
@@ -33,6 +32,9 @@ export type CardRow = {
   iucn_status: IucnStatus | null;
   rarity: CardRarity;
   image_path: string | null;
+  /** Focal point of the art in percent (0–100); 50/50 is centred. */
+  image_focus_x: number;
+  image_focus_y: number;
   farm_rate_base: number;
   stats: CardStats;
 };

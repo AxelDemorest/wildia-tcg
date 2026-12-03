@@ -1,5 +1,5 @@
 import type { CardRarity, IucnStatus } from "@/lib/cards/types";
-import { isCardArtWebpPath } from "@/lib/cards/import/card-art-webp";
+import { cleanDisplayTitle } from "@/lib/cards/import/text";
 
 export const CARD_LOCALES = ["fr", "en"] as const;
 
@@ -21,16 +21,6 @@ export type TranslationDraft = {
   name: string;
   extract: string;
   description: string;
-};
-
-export type ImageCandidate = {
-  pixabayId: number;
-  pageUrl: string;
-  previewUrl: string;
-  user: string;
-  tags: string;
-  score: number;
-  query: string;
 };
 
 export type SelectedImage = {
@@ -58,7 +48,6 @@ export type WorkEntry = {
   /** Card names set during review; they survive a refetch. */
   nameOverrides: Partial<Record<CardLocale, string>>;
   imageSearchedAt: string | null;
-  imageCandidates: ImageCandidate[];
   image: SelectedImage | null;
   approved: boolean;
   flags: string[];
@@ -96,7 +85,6 @@ export function createWorkEntry(slug: string, scientificName: string, pinnedQid:
     translations: {},
     nameOverrides: {},
     imageSearchedAt: null,
-    imageCandidates: [],
     image: null,
     approved: false,
     flags: [],
@@ -108,9 +96,8 @@ export function createWorkEntry(slug: string, scientificName: string, pinnedQid:
 /** Image flags are derived from the current selection, so they never go stale. */
 function imageFlags(entry: WorkEntry): string[] {
   if (!entry.imageSearchedAt && !entry.image) return [];
-  if (!entry.image) return [entry.imageCandidates.length > 0 ? "image_uncertain" : "image_missing"];
+  if (!entry.image) return ["image_missing"];
   if (!entry.image.localPath) return ["image_not_downloaded"];
-  if (!isCardArtWebpPath(entry.image.localPath)) return ["image_not_webp"];
   return [];
 }
 
@@ -130,6 +117,63 @@ export function applyNameOverrides(entry: WorkEntry): void {
   }
 }
 
+function nameIsScientific(name: string, scientificName: string): boolean {
+  return cleanDisplayTitle(name).toLowerCase() === scientificName.trim().toLowerCase();
+}
+
+/** Pulls a vernacular name from the lead sentence when the Wikipedia title is the binomial. */
+function vernacularFromExtract(extract: string, locale: CardLocale): string | null {
+  const text = extract.replace(/\s+/g, " ").trim();
+  if (locale === "en") {
+    const match = text.match(/^The\s+([^,]+),/i);
+    return match?.[1]?.trim() ?? null;
+  }
+  const leadingOu = text.match(/^(?:Le|La)\s+([^,]+?)\s+ou\s+/i);
+  if (leadingOu?.[1]) return leadingOu[1].trim();
+  const leadingEst = text.match(/^(?:Le|La)\s+([^,]+?)\s+est\s/i);
+  if (leadingEst?.[1]) return leadingEst[1].trim();
+  const leadingComma = text.match(/^(?:Le|La)\s+([^,]+),/i);
+  if (leadingComma?.[1]) return leadingComma[1].trim();
+  const apostropheLead = text.match(/^L['\u2019]([^,]+?)(?:\s+ou\s+|,)/i);
+  if (apostropheLead?.[1]) return apostropheLead[1].trim();
+  const appositive = text.match(/,\s*l(?:e|['\u2019])\s+([^,]+),/i);
+  if (appositive?.[1]) return appositive[1].trim();
+  const apostropheOu = text.match(/,\s*l['\u2019]([^,]+?)(?:\s+ou\s+|,)/i);
+  if (apostropheOu?.[1]) return apostropheOu[1].trim();
+  const designated = text.match(/désigné[e]?\s+sous le nom de\s+([^,]+),/i);
+  if (designated?.[1]) return designated[1].trim();
+  const called = text.match(/\best appelé[e]?\s+([^,]+?)(?:\s+ou\s+|,|\.)/i);
+  if (called?.[1]) return called[1].trim();
+  const named = text.match(/\best nommé[e]?\s+([^,]+?)(?:\s+ou\s+|,|\.)/i);
+  return named?.[1]?.trim() ?? null;
+}
+
+export function suggestVernacularName(entry: WorkEntry, locale: CardLocale): string | null {
+  const translation = entry.translations[locale];
+  if (!translation?.name) return null;
+  if (!nameIsScientific(translation.name, entry.scientificName)) return null;
+
+  const override = entry.nameOverrides[locale];
+  if (override && !nameIsScientific(override, entry.scientificName)) return null;
+
+  const fromTitle = cleanDisplayTitle(translation.wikipediaTitle);
+  if (!nameIsScientific(fromTitle, entry.scientificName)) return fromTitle;
+
+  const fromExtract = vernacularFromExtract(translation.extract, locale);
+  if (fromExtract && !nameIsScientific(fromExtract, entry.scientificName)) return fromExtract;
+
+  return null;
+}
+
+/** Fills `nameOverrides` when Wikipedia only provides the binomial as the article title. */
+export function ensureVernacularNames(entry: WorkEntry): void {
+  for (const locale of CARD_LOCALES) {
+    const name = suggestVernacularName(entry, locale);
+    if (name) entry.nameOverrides[locale] = name;
+  }
+  applyNameOverrides(entry);
+}
+
 export function evaluateEntry(entry: WorkEntry): Pick<WorkEntry, "flags" | "status"> {
   const dataFlags = entry.flags.filter((f) => !f.startsWith("image_") && f !== "name_is_scientific");
   const flags = [...dataFlags, ...nameFlags(entry), ...imageFlags(entry)];
@@ -138,8 +182,7 @@ export function evaluateEntry(entry: WorkEntry): Pick<WorkEntry, "flags" | "stat
   if (flags.some(isBlockingFlag)) return { flags, status: "rejected" };
   if (entry.publishedAt) return { flags, status: "published" };
 
-  const imageReady =
-    entry.image?.localPath != null && isCardArtWebpPath(entry.image.localPath);
+  const imageReady = entry.image?.localPath != null;
   const unresolved = flags.filter((f) => !(entry.approved && APPROVABLE_FLAGS.has(f)));
   const complete =
     entry.rarity !== null && CARD_LOCALES.every((locale) => entry.translations[locale]) && imageReady;
