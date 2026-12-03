@@ -421,6 +421,13 @@
     "contestErrorFailed": "Couldn’t register your entry right now. Please try again later.",
     "notice": "Every card reveals a species to discover, collect them and dive into the secrets of wildlife."
   },
+  "Maintenance": {
+    "title": "WILDIA TCG — Maintenance",
+    "description": "The site is temporarily unavailable. It will be back shortly.",
+    "kicker": "Maintenance",
+    "heading": "Unplugged for a moment.",
+    "body": "Wildia is under maintenance. Come back in a few minutes — your collection will be waiting."
+  },
   "Admin": {
     "area": "Admin area",
     "documentTitle": "{page} · Admin area",
