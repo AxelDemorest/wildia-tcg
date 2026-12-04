@@ -41,9 +41,10 @@ describe("proxy in coming-soon mode", () => {
     expect([301, 302, 303, 307, 308]).not.toContain(response.status);
   });
 
-  it("redirects the unprefixed /legal/terms to /fr/legal/terms instead of coming-soon", async () => {
+  // As on dev: a path with no locale goes to coming-soon at once, not through next-intl's redirect.
+  it("sends the unprefixed /legal/terms straight to coming-soon, as before", async () => {
     const response = await proxy(new NextRequest("http://localhost:3000/legal/terms"));
 
-    expect(comingSoonRedirectLocation(response)).toBe("/fr/legal/terms");
+    expect(comingSoonRedirectLocation(response)).toBe("/fr/coming-soon");
   });
 });

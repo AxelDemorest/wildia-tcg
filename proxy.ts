@@ -32,9 +32,9 @@ export default async function proxy(request: NextRequest) {
   intlResponse.headers.set("x-pathname", request.nextUrl.pathname);
 
   if (isComingSoonMode()) {
-    // A redirect from next-intl (e.g. `/` to `/fr`) is judged on the next request.
-    if (intlResponse.headers.has("location")) return intlResponse;
-
+    // A path next-intl redirects (no locale: `/`, `/boosters`) has no rewrite, so it is judged as
+    // typed and sent to coming-soon straight away, as before; only a rewritten path is judged
+    // where it really lands.
     const servedPath = servedPathname(
       intlResponse.headers.get("x-middleware-rewrite"),
       request.url,
