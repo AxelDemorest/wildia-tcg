@@ -75,7 +75,9 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
   const [ceremony, dispatch] = useReducer(ceremonyReducer, cards, createCeremony);
   const [ghost, setGhost] = useState<Ghost | null>(null);
   // The recap waits out the last card's glide, then fades in. Reduced motion shows it at once.
-  const [recapReady, setRecapReady] = useState(false);
+  // Derived, not stored: `recap` is the last phase, so only the glide's end needs a state.
+  const [glideDone, setGlideDone] = useState(false);
+  const recapReady = ceremony.phase === "recap" && (reducedMotion || glideDone);
   const topCardRef = useRef<HTMLButtonElement>(null);
   const recapHeadingRef = useRef<HTMLHeadingElement>(null);
   const pendingFlight = useRef<Flight | null>(null);
@@ -92,15 +94,8 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
   }, [ceremony.phase]);
 
   useEffect(() => {
-    if (ceremony.phase !== "recap") {
-      setRecapReady(false);
-      return;
-    }
-    if (reducedMotion) {
-      setRecapReady(true);
-      return;
-    }
-    const timeout = setTimeout(() => setRecapReady(true), SLIDE_MS);
+    if (ceremony.phase !== "recap" || reducedMotion) return;
+    const timeout = setTimeout(() => setGlideDone(true), SLIDE_MS);
     return () => clearTimeout(timeout);
   }, [ceremony.phase, reducedMotion]);
 
