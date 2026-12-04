@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
 import { comingSoonRedirectPath } from "@/lib/coming-soon/gate";
 import { isComingSoonMode, isMaintenanceMode } from "@/lib/env";
+import { servedPathname } from "@/lib/i18n/served-path";
 import { maintenanceRewritePath } from "@/lib/maintenance/rewrite";
 import { updateSession } from "@/lib/supabase/middleware";
 
@@ -27,8 +28,19 @@ export default async function proxy(request: NextRequest) {
     return intlResponse;
   }
 
+  const intlResponse = intlMiddleware(request);
+  intlResponse.headers.set("x-pathname", request.nextUrl.pathname);
+
   if (isComingSoonMode()) {
-    const target = comingSoonRedirectPath(request.nextUrl.pathname, localeCookie);
+    // A redirect from next-intl (e.g. `/` to `/fr`) is judged on the next request.
+    if (intlResponse.headers.has("location")) return intlResponse;
+
+    const servedPath = servedPathname(
+      intlResponse.headers.get("x-middleware-rewrite"),
+      request.url,
+      request.nextUrl.pathname,
+    );
+    const target = comingSoonRedirectPath(servedPath, localeCookie);
     if (target) {
       const url = request.nextUrl.clone();
       url.pathname = target;
@@ -37,8 +49,6 @@ export default async function proxy(request: NextRequest) {
     }
   }
 
-  const intlResponse = intlMiddleware(request);
-  intlResponse.headers.set("x-pathname", request.nextUrl.pathname);
   return updateSession(request, intlResponse);
 }
 
