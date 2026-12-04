@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getPublicEnv, getServerEnv, isMaintenanceMode } from "@/lib/env";
+import { getPublicEnv, getServerEnv, isComingSoonMode, isMaintenanceMode } from "@/lib/env";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -48,5 +48,16 @@ describe("getServerEnv", () => {
     vi.stubEnv("MAINTENANCE_MODE", value);
     expect(getServerEnv().MAINTENANCE_MODE).toBe(expected);
     expect(isMaintenanceMode()).toBe(expected);
+  });
+
+  it.each([
+    ["true", true],
+    ["1", true],
+    ["false", false],
+    [undefined, false],
+  ])("reads COMING_SOON_MODE=%s as %s", (value, expected) => {
+    vi.stubEnv("COMING_SOON_MODE", value);
+    expect(getServerEnv().COMING_SOON_MODE).toBe(expected);
+    expect(isComingSoonMode()).toBe(expected);
   });
 });
