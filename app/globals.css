@@ -100,10 +100,10 @@ h6 {
 }
 
 /*
- * Trading card (ADR 0003). The face takes the silhouette, double frame and corner
- * bands of the brand back; the rarity only changes the palette and the shine.
- * Everything is sized in container-query units (cqw) so the card scales with its
- * container, whatever the grid or the reveal size.
+ * Trading card (ADR 0003). The face takes the silhouette and corner bands of the
+ * brand back, plus a thick metal rim recoloured with the rarity. The rarity also
+ * changes the palette and the shine. Everything is sized in container-query units
+ * (cqw) so the card scales with its container, whatever the grid or the reveal size.
  */
 .tcg-card {
   --card-base: #0e3a32;
@@ -111,6 +111,9 @@ h6 {
   --card-band: #1f6f5f;
   --card-line: #8fe0c4;
   --card-glow: rgb(13 122 78 / 0.35);
+  --rim-hi: #e5fff3;
+  --rim-mid: #3dce8e;
+  --rim-ink: #07140f;
 
   container-type: inline-size;
   position: relative;
@@ -135,6 +138,9 @@ h6 {
   --card-band: #59615c;
   --card-line: #c9ccc6;
   --card-glow: rgb(19 35 26 / 0.35);
+  --rim-hi: #f7f8f5;
+  --rim-mid: #c5c9c2;
+  --rim-ink: #141615;
 }
 
 .tcg-card[data-rarity="uncommon"] {
@@ -142,6 +148,9 @@ h6 {
   --card-base-deep: #06201b;
   --card-band: #1f6f5f;
   --card-line: #8fe0c4;
+  --rim-hi: #e5fff3;
+  --rim-mid: #3dce8e;
+  --rim-ink: #07140f;
 }
 
 .tcg-card[data-rarity="rare"] {
@@ -150,6 +159,9 @@ h6 {
   --card-band: #2a6496;
   --card-line: #9fd0f3;
   --card-glow: rgb(56 140 210 / 0.45);
+  --rim-hi: #eaf6ff;
+  --rim-mid: #5eb6f2;
+  --rim-ink: #061018;
 }
 
 .tcg-card[data-rarity="epic"] {
@@ -158,6 +170,9 @@ h6 {
   --card-band: #5a3a94;
   --card-line: #cfb2f5;
   --card-glow: rgb(139 102 196 / 0.5);
+  --rim-hi: #f6edff;
+  --rim-mid: #b388f0;
+  --rim-ink: #100818;
 }
 
 /* Legendary: solid gold leaf, the frames and lettering stamped in dark bronze. */
@@ -167,6 +182,9 @@ h6 {
   --card-band: #a8781f;
   --card-line: #4a3006;
   --card-glow: rgb(245 196 80 / 0.8);
+  --rim-hi: #fff1c4;
+  --rim-mid: #f6d06c;
+  --rim-ink: #1a1004;
   background: linear-gradient(
     135deg,
     #8a5d12 0%,
@@ -193,6 +211,9 @@ h6 {
   --card-band: rgb(196 181 253 / 0.07);
   --card-line: #e8d5ff;
   --card-glow: rgb(139 92 246 / 0.6);
+  --rim-hi: #ffe8f7;
+  --rim-mid: #e888d8;
+  --rim-ink: #140810;
   --holo: linear-gradient(
     115deg,
     rgb(125 211 252 / 0.22) 0%,
@@ -252,6 +273,92 @@ h6 {
   mix-blend-mode: screen;
 }
 
+/*
+ * Sweetlips edition (one-of-one contest prize), coloured after its photo: a plain
+ * reef-blue face with bubbles rising (::before), and a rim that cycles through the
+ * fish's colours (fin yellow, orange, stripe lavender).
+ */
+@property --sweet-rim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f5c623;
+}
+@property --sweet-rim-hi {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff6c8;
+}
+.tcg-card[data-edition="sweetlips"] {
+  --card-base: #1d5296;
+  --card-base-deep: #061a3d;
+  --card-band: #3a7ccc;
+  --card-line: #ffd94a;
+  --card-glow: rgb(245 198 35 / 0.55);
+  --rim-hi: var(--sweet-rim-hi);
+  --rim-mid: var(--sweet-rim);
+  --rim-ink: #22140f;
+  --bubbles-near:
+    radial-gradient(2.4cqw circle at 18% 72%, rgb(220 240 255 / 0.1) 50%, rgb(220 240 255 / 0.65) 75%, transparent 100%),
+    radial-gradient(1.6cqw circle at 64% 40%, rgb(220 240 255 / 0.1) 50%, rgb(220 240 255 / 0.6) 75%, transparent 100%),
+    radial-gradient(3.2cqw circle at 86% 88%, rgb(220 240 255 / 0.08) 50%, rgb(220 240 255 / 0.55) 75%, transparent 100%),
+    radial-gradient(1.2cqw circle at 40% 12%, rgb(220 240 255 / 0.6) 40%, transparent 100%);
+  --bubbles-far:
+    radial-gradient(1cqw circle at 30% 30%, rgb(200 225 255 / 0.45) 40%, transparent 100%),
+    radial-gradient(1.6cqw circle at 76% 62%, rgb(200 225 255 / 0.06) 50%, rgb(200 225 255 / 0.4) 75%, transparent 100%),
+    radial-gradient(0.8cqw circle at 8% 90%, rgb(200 225 255 / 0.5) 40%, transparent 100%),
+    radial-gradient(1.2cqw circle at 52% 78%, rgb(200 225 255 / 0.4) 40%, transparent 100%);
+  background: radial-gradient(120% 85% at 50% 36%, #2a64ad 0%, #123a73 45%, #061a3d 100%);
+  box-shadow:
+    0 8px 24px -12px var(--card-glow),
+    inset 0 0 0 1px rgb(255 246 200 / 0.3);
+}
+
+.tcg-card[data-edition="sweetlips"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--bubbles-near), var(--bubbles-far);
+  background-size:
+    50cqw 60cqw, 50cqw 60cqw, 50cqw 60cqw, 50cqw 60cqw,
+    34cqw 40cqw, 34cqw 40cqw, 34cqw 40cqw, 34cqw 40cqw;
+  background-position: 0 0;
+}
+
+/* Each layer climbs exactly one tile, so the loop is seamless; the far layer is slower. */
+@keyframes sweetlips-bubbles {
+  to {
+    background-position:
+      0 -60cqw, 0 -60cqw, 0 -60cqw, 0 -60cqw,
+      0 -40cqw, 0 -40cqw, 0 -40cqw, 0 -40cqw;
+  }
+}
+
+@keyframes sweetlips-rim {
+  0%,
+  100% {
+    --sweet-rim: #f5c623;
+    --sweet-rim-hi: #fff6c8;
+  }
+  33% {
+    --sweet-rim: #f2941f;
+    --sweet-rim-hi: #ffe0b0;
+  }
+  66% {
+    --sweet-rim: #b9b6ee;
+    --sweet-rim-hi: #f1f0ff;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tcg-card[data-edition="sweetlips"] {
+    animation: sweetlips-rim 6s ease-in-out infinite;
+  }
+  .tcg-card[data-edition="sweetlips"]::before {
+    animation: sweetlips-bubbles 9s linear infinite;
+  }
+}
+
 .tcg-card-back {
   background: #112a1c;
 }
@@ -274,21 +381,13 @@ h6 {
   pointer-events: none;
 }
 
-.tcg-card-frame {
+.tcg-card-rim {
   position: absolute;
-  inset: 3.5cqw;
-  border: max(1px, 0.35cqw) solid color-mix(in srgb, var(--card-line) 55%, transparent);
-  border-radius: 1.5cqw;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-}
-
-.tcg-card-frame::after {
-  content: "";
-  position: absolute;
-  inset: 1.6cqw;
-  border: max(1px, 0.35cqw) solid var(--card-line);
-  border-radius: 0.8cqw;
-  opacity: 0.85;
 }
 
 .tcg-card-body {
@@ -471,18 +570,28 @@ h6 {
   color: #fff1bf;
 }
 
-/* Mythic trims: a dark iridescent ring on the frames and art border, pale lettering. */
+/* Sweetlips trims: yellow art border over a dark-stripe hairline, badge on dark stripe brown. */
+.tcg-card[data-edition="sweetlips"] .tcg-card-art {
+  border-color: var(--sweet-rim);
+  box-shadow:
+    0 0 0 max(1px, 0.9cqw) rgb(34 20 15 / 0.7),
+    0 2cqw 4cqw -2cqw rgb(2 10 30 / 0.8);
+}
+.tcg-card[data-edition="sweetlips"] .tcg-card-name {
+  text-shadow:
+    0 1px 0 rgb(34 20 15 / 0.8),
+    0 0 3cqw rgb(245 198 35 / 0.35);
+}
+.tcg-card[data-edition="sweetlips"] .tcg-card-footer > span {
+  border: 1px solid rgb(255 217 74 / 0.7);
+  background-color: rgb(34 20 15 / 0.65);
+}
+
+/* Mythic trims: a dark iridescent ring on the art border, pale lettering. */
 @property --holo-angle {
   syntax: "<angle>";
   inherits: true;
   initial-value: 0deg;
-}
-.tcg-card[data-rarity="mythic"] .tcg-card-frame {
-  opacity: 0.7;
-}
-.tcg-card[data-rarity="mythic"] .tcg-card-frame,
-.tcg-card[data-rarity="mythic"] .tcg-card-frame::after {
-  border-image: var(--holo-ring) 1;
 }
 .tcg-card[data-rarity="mythic"] .tcg-card-art {
   border-color: transparent;
@@ -935,6 +1044,128 @@ h6 {
   }
 }
 @keyframes reveal-pile-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Ouverture, plein écran: the navbar and the footer step aside, and the page does not scroll.
+ * The drawn pile sits left of the pile still to draw. A set-aside card glides across
+ * (.opening-drawn-card-slide); once every card is drawn, the recap fades in as a fan.
+ */
+body:has([data-opening-screen]) {
+  height: 100dvh;
+  overflow: hidden;
+}
+body:has([data-opening-screen]) header.sticky,
+body:has([data-opening-screen]) footer.mt-auto {
+  display: none;
+}
+body:has([data-opening-screen]) [data-site-frame],
+body:has([data-opening-screen]) [data-site-frame] > div,
+body:has([data-opening-screen]) main {
+  min-height: 0;
+  overflow: hidden;
+}
+body:has([data-opening-screen]) [data-site-frame] {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.opening-screen {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+}
+.opening-stage {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+/* The pack fits the screen that no longer scrolls. */
+[data-opening-screen] .reveal-scene-pack {
+  width: min(100%, var(--reveal-pack-width), calc(50dvh * 9 / 16));
+  max-height: 50dvh;
+  margin-bottom: 0.5rem;
+}
+
+.opening-piles {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(1.25rem, 5vw, 4.5rem);
+  width: 100%;
+  padding-inline: 1rem;
+}
+.opening-drawn,
+.opening-fan {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.opening-drawn {
+  position: relative;
+  width: min(34vw, 12.5rem);
+  aspect-ratio: 2 / 3;
+}
+.opening-drawn-slot {
+  position: absolute;
+  inset: 0;
+  translate: calc(var(--i) * 2px) calc(var(--i) * 3px);
+  rotate: calc((var(--i) - 2) * -1.15deg);
+}
+.opening-draw {
+  display: flex;
+  width: min(40vw, 15rem);
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.opening-draw-slot {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+}
+.opening-flight {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.opening-recap {
+  gap: 1.25rem;
+  padding-inline: 1rem;
+}
+.opening-fan {
+  position: relative;
+  width: min(94vw, 48rem);
+  height: min(42dvh, 19rem);
+}
+.opening-fan > li {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(16vw, 8.25rem);
+  transform-origin: center 125%;
+  transform: translateX(-50%)
+    rotate(calc((var(--i) - (var(--count) - 1) / 2) * min(9deg, 64deg / var(--count))));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening-drawn-card-slide {
+    transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .opening-recap {
+    animation: opening-recap-fade 0.6s ease both;
+  }
+}
+@keyframes opening-recap-fade {
   from {
     opacity: 0;
   }

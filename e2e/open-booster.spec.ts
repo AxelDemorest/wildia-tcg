@@ -225,8 +225,9 @@ test("a player opens one emplacement of their shop offer and lands on the face-d
     ).toBe(true);
   });
 
-  await test.step("see the new balance in the header without a reload", async () => {
-    await expect(page.getByTitle("850 pièces")).toBeVisible();
+  await test.step("keep the new balance in the header without a reload", async () => {
+    // The opening hides the navbar; the balance is still there, updated, without a reload.
+    await expect(page.getByTitle("850 pièces")).toBeAttached();
   });
 
   const total = standard.slots;

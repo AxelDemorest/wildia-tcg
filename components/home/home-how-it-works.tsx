@@ -37,31 +37,31 @@ function StepCard({
   const label = String(step).padStart(2, "0");
   const tiltClass =
     tilt === "left"
-      ? "lg:-rotate-6 lg:origin-bottom lg:translate-y-8"
+      ? "lg:-rotate-3 lg:origin-bottom lg:translate-y-4"
       : tilt === "right"
-        ? "lg:rotate-6 lg:origin-bottom lg:translate-y-8"
-        : "lg:z-10 lg:-translate-y-3";
+        ? "lg:rotate-3 lg:origin-bottom lg:translate-y-4"
+        : "lg:z-10 lg:-translate-y-1";
 
   return (
-    <div className="relative w-full max-w-[22rem] transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform hover:z-20 hover:-translate-y-5">
+    <div className="relative w-full max-w-[17.5rem] transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform hover:z-20 hover:-translate-y-3 lg:max-w-[18rem] lg:flex-1">
       <article
-        className={`relative flex w-full flex-col overflow-hidden rounded-lg border border-white/[0.07] bg-[linear-gradient(160deg,#18261f_0%,#131a16_55%,#101412_100%)] px-7 pb-8 pt-8 text-left transition-[translate,rotate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-8 sm:pb-9 sm:pt-9 ${tiltClass}`}
+        className={`relative flex w-full flex-col overflow-hidden rounded-lg border border-white/[0.07] bg-[linear-gradient(160deg,#18261f_0%,#131a16_55%,#101412_100%)] px-5 pb-6 pt-6 text-left transition-[translate,rotate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 sm:pb-7 sm:pt-7 ${tiltClass}`}
       >
         <div className="relative w-fit">
-          <span className="font-display text-[2.75rem] font-bold leading-none tracking-tight text-secondary sm:text-[3.15rem]">
+          <span className="font-display text-[2.25rem] font-bold leading-none tracking-tight text-secondary sm:text-[2.5rem]">
             {label}
           </span>
           <SparkIcon className="absolute -right-3.5 -top-1 h-3 w-3 text-secondary" />
         </div>
 
-        <h3 className="mt-5 text-xl font-bold tracking-tight text-white sm:text-[1.35rem]">
+        <h3 className="mt-4 text-lg font-bold tracking-tight text-white sm:text-xl">
           {title}
         </h3>
-        <p className="mt-2 max-w-[16rem] text-sm leading-relaxed text-white/55">
+        <p className="mt-2 text-sm leading-relaxed text-white/55">
           {caption}
         </p>
 
-        <div className="mt-8 flex min-h-[11rem] flex-1 items-center justify-center">
+        <div className="mt-6 flex min-h-[9rem] flex-1 items-center justify-center">
           {illustration}
         </div>
       </article>
@@ -151,9 +151,8 @@ export async function HomeHowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="relative scroll-mt-4 overflow-hidden border-t border-border pb-16 pt-12 sm:pb-20 sm:pt-16"
+      className="relative scroll-mt-4 border-t border-border pb-16 pt-12 sm:pb-20 sm:pt-16"
     >
-      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 size-[30rem] -translate-x-1/2 rounded-full bg-brand/10 blur-3xl" />
       <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
         <header className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-secondary sm:text-sm">
@@ -164,7 +163,7 @@ export async function HomeHowItWorks() {
           </h2>
         </header>
 
-        <div className="mt-14 flex flex-col items-center gap-8 sm:mt-16 lg:mt-20 lg:flex-row lg:items-end lg:justify-center lg:gap-1 lg:px-4 lg:pb-6 xl:gap-3">
+        <div className="mt-14 flex flex-col items-center gap-8 sm:mt-16 lg:mt-16 lg:flex-row lg:items-end lg:justify-center lg:gap-2 lg:px-2 lg:pb-4 xl:gap-4">
           {steps.map(({ step, title, caption, illustration, tilt }) => (
             <StepCard
               key={step}

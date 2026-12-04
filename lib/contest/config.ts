@@ -1,10 +1,8 @@
 /**
- * Active "coming soon" contest. Single place to edit when the prize changes:
- * - `cardSlug`: slug of the catalog card shown (and offered) on the page.
- * - `key`: stored with every entry. Change it with the prize so each contest
- *   keeps its own list of participants.
+ * Active "coming soon" contest. `key` is stored with every entry: change it with
+ * the prize so each contest keeps its own list of participants. The prize card
+ * itself is `components/coming-soon/contest-prize-card.tsx`.
  */
 export const CONTEST = {
   key: "launch-2026-tiger",
-  cardSlug: "panthera-tigris",
 } as const;

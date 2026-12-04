@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { CardImage } from "@/components/cards/card-image";
-import { ChevronDownIcon, CoinIcon, SendIcon } from "@/components/ui/icons";
+import { CoinIcon, SendIcon } from "@/components/ui/icons";
 import { compareRarity } from "@/lib/cards/rarity";
 import type { CatalogCard } from "@/lib/cards/types";
 import { listCatalogCards } from "@/server/cards/queries";
@@ -31,7 +31,7 @@ function Avatar({ name, index }: { name: string; index: number }) {
   return (
     <span
       aria-hidden
-      className={`grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-bold text-white ring-2 ring-surface ${AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]}`}
+      className={`grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-bold text-white shadow-[0_0_0_1px_rgb(79_214_156_/_0.35),0_4px_10px_-4px_rgb(0_0_0_/_0.8)] ${AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]}`}
     >
       {name[0]?.toUpperCase()}
     </span>
@@ -58,17 +58,24 @@ export async function SiteChat({ locale }: Props) {
   return (
     <aside
       aria-label={t("label")}
-      className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-border bg-surface"
+      className="relative flex h-full w-full flex-col overflow-hidden bg-[linear-gradient(180deg,rgb(14_26_22_/_0.5)_0%,rgb(8_14_12_/_0.28)_100%)]"
     >
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-border px-4">
-        <span className="flex items-center gap-2 text-sm font-semibold">
-          <span className="size-1.5 rounded-full bg-emerald-400" />
-          {t("title")}
-          <ChevronDownIcon className="size-3 text-muted" />
-        </span>
-      </div>
+      <span aria-hidden className="pointer-events-none absolute left-0 top-0 z-20 size-3.5 border-l-2 border-t-2 border-secondary" />
+      <span aria-hidden className="pointer-events-none absolute right-0 top-0 z-20 size-3.5 border-r-2 border-t-2 border-secondary" />
+      <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 z-20 size-3.5 border-b-2 border-l-2 border-secondary" />
+      <span aria-hidden className="pointer-events-none absolute bottom-0 right-0 z-20 size-3.5 border-b-2 border-r-2 border-secondary" />
 
-      <ul className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 [mask-image:linear-gradient(180deg,transparent,black_4%,black_94%,transparent)] [scrollbar-width:thin]">
+      <header className="relative z-10 shrink-0 px-6 pb-3.5 pt-4">
+        <h2 className="text-center font-display text-[0.95rem] font-extrabold uppercase leading-none text-white [text-shadow:0_2px_0_rgb(0_0_0_/_0.45),0_8px_18px_rgb(0_0_0_/_0.35)]">
+          {t("title")}
+        </h2>
+        <span
+          aria-hidden
+          className="mx-auto mt-3 block h-px w-2/3 bg-[linear-gradient(90deg,transparent,rgb(79_214_156_/_0.9),transparent)]"
+        />
+      </header>
+
+      <ul className="relative z-10 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3 [mask-image:linear-gradient(180deg,transparent,black_6%,black_94%,transparent)] [scrollbar-width:thin]">
         {messages.slice(0, PULL_POSITION)}
 
         {showcase && (
@@ -104,16 +111,21 @@ export async function SiteChat({ locale }: Props) {
         {messages.slice(PULL_POSITION)}
       </ul>
 
-      <div className="shrink-0 border-t border-border p-3">
-        <div className="flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5">
+      <div className="relative z-10 shrink-0 px-3 pb-3.5 pt-1">
+        <div className="flex items-center gap-2 rounded-md bg-black/45 px-2.5 py-1.5 shadow-[inset_0_0_0_1px_rgb(79_214_156_/_0.28),inset_0_10px_18px_rgb(0_0_0_/_0.45)]">
           <input
             type="text"
             disabled
             placeholder={t("placeholder")}
             aria-label={t("placeholder")}
-            className="min-w-0 flex-1 bg-transparent py-1 text-xs text-white placeholder:text-muted disabled:cursor-not-allowed"
+            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-xs text-white placeholder:text-muted disabled:cursor-not-allowed"
           />
-          <button type="button" disabled aria-label={t("send")} className="text-secondary disabled:opacity-70">
+          <button
+            type="button"
+            disabled
+            aria-label={t("send")}
+            className="grid size-7 place-items-center rounded-md bg-brand text-white shadow-[inset_0_1px_0_rgb(255_255_255_/_0.2),0_0_14px_rgb(26_125_82_/_0.65)] disabled:cursor-not-allowed"
+          >
             <SendIcon />
           </button>
         </div>

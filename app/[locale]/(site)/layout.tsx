@@ -25,14 +25,21 @@ export default async function SiteLayout({ children, params }: Props) {
         <SiteHeader locale={locale} />
       </Suspense>
 
-      <div className="flex flex-1 items-start gap-5 px-3 py-5 sm:px-5">
+      <div data-site-frame className="flex flex-1 items-start gap-5 px-3 py-5 sm:px-5">
         <div className="flex min-w-0 flex-1 flex-col gap-5 self-stretch">
           <main className="flex min-h-0 flex-1 flex-col">{children}</main>
           <SiteFooter />
         </div>
 
         <SiteChatColumn>
-          <Suspense fallback={<div className="h-full rounded-lg border border-border bg-surface" aria-hidden />}>
+          <Suspense
+            fallback={
+              <div
+                className="h-full bg-[linear-gradient(180deg,rgb(14_26_22_/_0.5)_0%,rgb(8_14_12_/_0.28)_100%)]"
+                aria-hidden
+              />
+            }
+          >
             <SiteChat locale={locale} />
           </Suspense>
         </SiteChatColumn>

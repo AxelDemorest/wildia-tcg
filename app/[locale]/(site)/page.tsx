@@ -5,7 +5,6 @@ import { HomeFaq } from "@/components/home/home-faq";
 import { HomeFeatures } from "@/components/home/home-features";
 import { HomeHero } from "@/components/home/home-hero";
 import { HomeHowItWorks } from "@/components/home/home-how-it-works";
-import { HomeRecentDrawsSection } from "@/components/home/home-recent-draws-section";
 import { ACCOUNT_DELETED_NOTICE } from "@/lib/account/delete-account";
 
 type Props = {
@@ -21,8 +20,7 @@ export default async function HomePage({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-5">
       {notice === ACCOUNT_DELETED_NOTICE && <AccountDeletedNotice />}
-      <HomeHero locale={locale} />
-      <HomeRecentDrawsSection locale={locale} />
+      <HomeHero />
       <HomeHowItWorks />
       <HomeFeatures />
       <HomeFaq />

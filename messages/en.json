@@ -405,6 +405,8 @@
     "contestTitle": "Launch contest",
     "contestLead": "Unique, never in a booster, and it can’t be traded or sold.",
     "contestCardFallback": "mystery",
+    "contestCardName": "Oriental sweetlips",
+    "contestCardEdition": "Unique",
     "contestEmailLabel": "Your email address",
     "contestEmailPlaceholder": "you@email.com",
     "contestSubmit": "Enter",
