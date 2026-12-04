@@ -1,32 +1,40 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
-import { isMaintenanceMode } from "@/lib/env";
+import { comingSoonRedirectPath } from "@/lib/coming-soon/gate";
+import { isComingSoonMode, isMaintenanceMode } from "@/lib/env";
 import { maintenanceRewritePath } from "@/lib/maintenance/rewrite";
 import { updateSession } from "@/lib/supabase/middleware";
 
 const intlMiddleware = createIntlMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
+  const localeCookie = request.cookies.get("NEXT_LOCALE")?.value;
+
   if (isMaintenanceMode()) {
-    const target = maintenanceRewritePath(
-      request.nextUrl.pathname,
-      request.cookies.get("NEXT_LOCALE")?.value,
-    );
+    const target = maintenanceRewritePath(request.nextUrl.pathname, localeCookie);
     if (target) {
       const url = request.nextUrl.clone();
       url.pathname = target;
       url.search = "";
-      return NextResponse.rewrite(url, {
-        status: 503,
-        headers: { "Retry-After": "3600" },
-      });
+      // Keep 200: a 503 rewrite is replaced by Vercel's platform error page.
+      return NextResponse.rewrite(url);
     }
 
     // The maintenance screen must render even when Supabase is the thing being worked on.
     const intlResponse = intlMiddleware(request);
     intlResponse.headers.set("x-pathname", request.nextUrl.pathname);
     return intlResponse;
+  }
+
+  if (isComingSoonMode()) {
+    const target = comingSoonRedirectPath(request.nextUrl.pathname, localeCookie);
+    if (target) {
+      const url = request.nextUrl.clone();
+      url.pathname = target;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
 
   const intlResponse = intlMiddleware(request);
