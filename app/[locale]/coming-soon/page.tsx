@@ -43,7 +43,7 @@ export default async function ComingSoonPage({ params }: Props) {
             {t("notice")}
           </p>
 
-          <ContestSection locale={locale} />
+          <ContestSection />
           <LegalLinks />
         </div>
       </section>

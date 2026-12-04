@@ -137,7 +137,7 @@ export function OpeningPack({ ceremony, dispatch, slug }: Props) {
 
   return (
     <div
-      className="reveal-pack flex flex-col items-center gap-6 py-4"
+      className="opening-stage reveal-pack flex flex-col items-center justify-center gap-6 py-4"
       data-step={step}
       style={durations}
     >

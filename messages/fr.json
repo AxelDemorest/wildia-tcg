@@ -406,6 +406,8 @@
     "contestTitle": "Concours d'ouverture",
     "contestLead": "Tente de remporter une carte unique, absente des boosters, ni échangeable ni vendable.",
     "contestCardFallback": "mystère",
+    "contestCardName": "Gaterin oriental",
+    "contestCardEdition": "Unique",
     "contestEmailLabel": "Ton adresse e-mail",
     "contestEmailPlaceholder": "ton@email.fr",
     "contestSubmit": "Je participe",

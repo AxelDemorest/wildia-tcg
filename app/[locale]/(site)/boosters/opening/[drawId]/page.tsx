@@ -1,7 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OpeningCeremony } from "@/components/boosters/opening-ceremony";
-import { PageHeader } from "@/components/ui/page-header";
 import { loginHref } from "@/lib/auth/return-to";
 import { drawPackSlug } from "@/lib/boosters/booster-pack";
 import { openingPageAction } from "@/lib/boosters/opening-page-action";
@@ -26,8 +25,8 @@ export default async function OpeningPage({ params }: Props) {
   }
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <PageHeader title={t("openingTitle")} />
+    <div data-opening-screen className="opening-screen">
+      <h1 className="sr-only">{t("openingTitle")}</h1>
       <OpeningCeremony
         drawId={outcome.draw.drawId}
         boosterSlug={drawPackSlug(outcome.draw.booster)}
