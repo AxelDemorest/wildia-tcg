@@ -131,6 +131,8 @@ describe("delete_player_account", () => {
         "user_cards.user_id",
         "user_card_grants.user_id",
         "profile_showcase_slots.profile_id",
+        // Recorded by createPlayer, as for any account.
+        "legal_acceptances.user_id",
       ]) {
         expect(before[key], key).toBeGreaterThan(0);
       }

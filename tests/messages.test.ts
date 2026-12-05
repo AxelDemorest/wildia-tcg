@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { AcceptTermsOutcome } from "@/lib/legal/accept-terms";
 import type { DeleteAccountOutcome } from "@/lib/account/delete-account";
 import type { OAuthErrorCode } from "@/lib/auth/oauth-error";
 import type { BoosterField } from "@/lib/admin/booster-values";
@@ -291,5 +292,26 @@ describe("Legal messages", () => {
       });
       expect(empty).toEqual([]);
     }
+  });
+});
+
+type AcceptanceErrorCode = Extract<AcceptTermsOutcome, { ok: false }>["error"];
+
+// A code added to the acceptance outcome fails typecheck here until it is listed.
+const acceptanceErrorCodes: Record<AcceptanceErrorCode, true> = {
+  terms_required: true,
+  unauthenticated: true,
+  failed: true,
+};
+
+describe("Auth acceptance error messages", () => {
+  it.each(
+    Object.keys(acceptanceErrorCodes).flatMap((code) => [
+      ["fr", code],
+      ["en", code],
+    ]),
+  )("has a non-empty %s message for the acceptance error code %s", (locale, code) => {
+    const message = messageAt(locale === "fr" ? fr : en, `Auth.acceptance.error.${code}`);
+    expect(typeof message === "string" && message.trim().length > 0).toBe(true);
   });
 });
