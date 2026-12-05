@@ -15,6 +15,7 @@ test("a visitor signs up, confirms the e-mail, fills their public profile and se
     await page.goto("/fr/signup");
     await page.getByLabel("E-mail").fill(email);
     await page.getByLabel("Mot de passe").fill(password);
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "S'inscrire" }).click();
 
     await expect(
@@ -61,6 +62,7 @@ test("signing up in English asks to check the inbox and stores the English local
   await page.goto("/en/signup");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(randomUUID());
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Sign up" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: /check your inbox/i })).toBeVisible();
@@ -79,6 +81,7 @@ test("an e-mail signup started with a returnTo has no session until the link, wh
   await page.goto("/fr/signup?returnTo=%2Ffr%2Fboosters");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(randomUUID());
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "S'inscrire" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: /vérifiez votre boîte/i })).toBeVisible();
@@ -100,6 +103,10 @@ test("an e-mail signup whose hidden returnTo is forged lands on the home after t
   const email = `test-${randomUUID().slice(0, 8)}@example.test`;
 
   await page.goto("/fr/signup?returnTo=%2Ffr%2Fboosters");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Mot de passe").fill(randomUUID());
+  // Ticking the box re-renders the form, which would put the hidden field back: forge it last.
+  await page.getByRole("checkbox").check();
   // The e-mail form is the one holding the password field.
   const emailForm = page.locator("form").filter({ has: page.getByLabel("Mot de passe") });
   await emailForm
@@ -107,8 +114,6 @@ test("an e-mail signup whose hidden returnTo is forged lands on the home after t
     .evaluate((input: HTMLInputElement) => (input.value = "//evil.com"), undefined, {
       timeout: 5_000,
     });
-  await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Mot de passe").fill(randomUUID());
   await page.getByRole("button", { name: "S'inscrire" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: /vérifiez votre boîte/i })).toBeVisible();

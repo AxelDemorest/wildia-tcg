@@ -9,7 +9,10 @@ import { runOAuthStart } from "@/lib/auth/oauth-start";
 import { originFromHeaders } from "@/lib/auth/request-origin";
 import { knownLocaleOrDefault, safeReturnTo } from "@/lib/auth/return-to";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { pathAfterSignIn } from "@/lib/legal/acceptance-gate";
+import { CURRENT_LEGAL_VERSION } from "@/lib/legal/legal-version";
 import { createClient } from "@/lib/supabase/server";
+import { readOwnAcceptedVersion, recordAcceptedVersion } from "@/server/legal/acceptances";
 import { assertAuthRateLimit, assertSignUpAddressRateLimit } from "@/server/rate-limit/enforce";
 
 export type AuthActionState = {
@@ -43,9 +46,16 @@ export async function signUp(
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
   const returnTo = String(formData.get("returnTo") ?? "");
+  const acceptTerms = formData.get("acceptTerms");
   const supabase = await createClient();
   const result = await runEmailSignUp(
-    { locale, returnTo, email, password },
+    {
+      locale,
+      returnTo,
+      email,
+      password,
+      acceptTerms: typeof acceptTerms === "string" ? acceptTerms : null,
+    },
     {
       checkRateLimit: assertAuthRateLimit,
       checkAddressRateLimit: assertSignUpAddressRateLimit,
@@ -58,6 +68,7 @@ export async function signUp(
         if (error) throw new Error(error.message);
       },
       logError: (error) => console.error("E-mail sign-up failed.", error),
+      recordAcceptance: (userId) => recordAcceptedVersion(userId, CURRENT_LEGAL_VERSION),
       // handle_new_user stores the locale as the profile's locale.
       signUp: ({ emailRedirectTo, locale: signUpLocale, ...credentials }) =>
         supabase.auth.signUp({
@@ -88,7 +99,7 @@ export async function signIn(
   // Sanitized again here: the form's hidden field can be forged.
   const returnTo = safeReturnTo(String(formData.get("returnTo") ?? ""), locale);
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     // The password was right: the address only lacks its confirmation, and the form offers a new link.
     if (error.code === "email_not_confirmed") {
@@ -97,7 +108,17 @@ export async function signIn(
     return { error: error.message };
   }
   revalidatePath(`/${locale}`, "layout");
-  redirect(returnTo);
+  // Next fetches the redirect's target through the proxy, which would hold the player on the screen,
+  // but the address bar would keep the URL of the requested page (and `returnTo` may have no locale).
+  redirect(
+    await pathAfterSignIn(
+      { locale, returnTo, userId: data.user.id },
+      {
+        readAcceptedVersion: readOwnAcceptedVersion,
+        logError: (error) => console.error("Reading the accepted version failed.", error),
+      },
+    ),
+  );
 }
 
 export async function signInWithProvider(
