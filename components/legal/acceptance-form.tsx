@@ -31,7 +31,7 @@ export function AcceptanceForm({ locale, returnTo }: Props) {
           {t(`error.${state.error}`)}
         </p>
       )}
-      <Button type="submit" disabled={pending || termsBlockSubmit}>
+      <Button type="submit" disabled={pending} aria-disabled={termsBlockSubmit || undefined}>
         {t("submit")}
       </Button>
     </form>

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
@@ -7,9 +7,10 @@ const linkClass = "font-semibold text-brand hover:underline";
 const noSubscription = () => () => {};
 
 /**
- * Whether a form that holds the box must keep its button disabled: once the page runs in the
- * browser and the box is not ticked. Before that (server render, no JavaScript) the button stays
- * enabled and the box's `required` stops the submit, so the form still works without JavaScript.
+ * Whether a form that holds the box shows its button as unavailable (`aria-disabled`): once the
+ * page runs in the browser and the box is not ticked. The button stays clickable: a click submits,
+ * the box's `required` stops it, and the box then says why. Before hydration (no JavaScript) the
+ * button looks normal and the browser's own message for `required` shows.
  */
 export function useTermsBlocksSubmit(accepted: boolean): boolean {
   const hydrated = useSyncExternalStore(
@@ -28,11 +29,15 @@ type Props = {
 /**
  * The box that states the player accepts the CGU and the privacy policy, with both texts one click
  * away in a new tab so the form keeps its state. The age of the game is a plain line beside it: for
- * information, outside the label, so it is no condition of the box. While it is not ticked, a line
- * says so: the form's button stays disabled until then (`useTermsBlocksSubmit`).
+ * information, outside the label, so it is no condition of the box. Nothing more shows by default:
+ * only a submit with the box unticked brings the line « Cochez la case pour continuer. », in place
+ * of the browser's own message, and puts the focus on the box.
  */
 export function AcceptTermsBox({ accepted, onAcceptedChange }: Props) {
   const t = useTranslations("Auth");
+  const hintId = useId();
+  const [triedWithout, setTriedWithout] = useState(false);
+  const showHint = triedWithout && !accepted;
 
   return (
     <div className="flex flex-col gap-1.5 text-sm">
@@ -43,6 +48,12 @@ export function AcceptTermsBox({ accepted, onAcceptedChange }: Props) {
           required
           checked={accepted}
           onChange={(event) => onAcceptedChange(event.target.checked)}
+          onInvalid={(event) => {
+            event.preventDefault();
+            event.currentTarget.focus();
+            setTriedWithout(true);
+          }}
+          aria-describedby={showHint ? hintId : undefined}
           className="mt-0.5 size-4 shrink-0 rounded border-border accent-[var(--brand)]"
         />
         <span>
@@ -71,7 +82,9 @@ export function AcceptTermsBox({ accepted, onAcceptedChange }: Props) {
         </span>
       </label>
       <p className="text-muted">{t("acceptTermsAge")}</p>
-      {!accepted && <p className="text-amber-200/90">{t("acceptTermsHint")}</p>}
+      <p id={hintId} className="text-amber-200/90 empty:hidden" aria-live="polite">
+        {showHint ? t("acceptTermsHint") : null}
+      </p>
     </div>
   );
 }

@@ -80,8 +80,9 @@ export function AuthForm({ locale, mode, action, returnTo }: Props) {
         )}
         <button
           type="submit"
-          disabled={pending || termsBlockSubmit}
-          className="mt-1 rounded-md bg-brand px-4 py-2.5 font-semibold text-white transition hover:bg-brand-strong disabled:opacity-60"
+          disabled={pending}
+          aria-disabled={termsBlockSubmit || undefined}
+          className="mt-1 rounded-md bg-brand px-4 py-2.5 font-semibold text-white transition hover:bg-brand-strong disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:bg-brand"
         >
           {mode === "login" ? t("submitLogin") : t("submitSignup")}
         </button>
