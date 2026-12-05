@@ -76,9 +76,18 @@ test("the sign-up form refuses to submit without the box, and once ticked it sig
   await page.getByLabel("Mot de passe").fill(randomUUID());
   const box = page.getByRole("checkbox");
 
-  await test.step("without the box, the button stays disabled and a line says why", async () => {
-    await expect(page.getByRole("button", { name: "S'inscrire" })).toBeDisabled();
+  await test.step("without the box, the button looks unavailable and says why only once clicked", async () => {
+    const submit = page.getByRole("button", { name: "S'inscrire" });
+    await expect(submit).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByText("Cochez la case pour continuer.")).toHaveCount(0);
+
+    // Still clickable on purpose: the click is what brings the line.
+    await submit.click({ force: true });
     await expect(page.getByText("Cochez la case pour continuer.")).toBeVisible();
+    await expect(box).toBeFocused();
+    await expect(page.getByRole("status").filter({ hasText: /vérifiez votre boîte/i })).toHaveCount(
+      0,
+    );
   });
 
   await test.step("with the box, the sign-up asks to check the inbox", async () => {
@@ -111,15 +120,12 @@ test("a forged sign-up without the box gets the server's refusal and creates no 
   await page.goto("/fr/signup");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(randomUUID());
-  // The browser's own check and the disabled button are out of the way: only the server stands.
+  // The browser's own check is out of the way: only the server stands.
   await page.getByRole("checkbox").evaluate((input: HTMLInputElement) => {
     input.removeAttribute("required");
   });
-  const submit = page.getByRole("button", { name: "S'inscrire" });
-  await expect(submit).toBeDisabled();
-  await submit.evaluate((button: HTMLButtonElement) => button.removeAttribute("disabled"));
 
-  await submit.click();
+  await page.getByRole("button", { name: "S'inscrire" }).click({ force: true });
 
   const texts = (fr as unknown as { Auth: { errorTermsRequired: string } }).Auth;
   await expect(alertOf(page)).toHaveText(texts.errorTermsRequired);
