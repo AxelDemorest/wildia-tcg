@@ -19,6 +19,7 @@ async function signUpFromForm(page: Page, path: string, email: string, password:
   await page.goto(path);
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "S'inscrire" }).click();
   await expect(page.getByRole("status").filter({ hasText: /vérifiez votre boîte/i })).toBeVisible();
   return adoptUserByEmail(email);
@@ -34,6 +35,7 @@ test("a link opened in another browser opens a session there, and opened again i
   await page.goto("/en/signup");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(randomUUID());
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Sign up" }).click();
   await expect(page.getByRole("status").filter({ hasText: /check your inbox/i })).toBeVisible();
   const userId = await adoptUserByEmail(email);
