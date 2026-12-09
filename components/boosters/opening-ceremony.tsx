@@ -75,7 +75,7 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
   const [ceremony, dispatch] = useReducer(ceremonyReducer, cards, createCeremony);
   const [ghost, setGhost] = useState<Ghost | null>(null);
   // The recap waits out the last card's glide, then fades in. Reduced motion shows it at once.
-  const [recapReady, setRecapReady] = useState(false);
+  const [recapSlideDone, setRecapSlideDone] = useState(false);
   const topCardRef = useRef<HTMLButtonElement>(null);
   const recapHeadingRef = useRef<HTMLHeadingElement>(null);
   const pendingFlight = useRef<Flight | null>(null);
@@ -91,18 +91,16 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
     topCardRef.current?.focus();
   }, [ceremony.phase]);
 
+  // The recap waits for the slide to end, unless motion is reduced; leaving the recap resets the wait.
   useEffect(() => {
-    if (ceremony.phase !== "recap") {
-      setRecapReady(false);
-      return;
-    }
-    if (reducedMotion) {
-      setRecapReady(true);
-      return;
-    }
-    const timeout = setTimeout(() => setRecapReady(true), SLIDE_MS);
-    return () => clearTimeout(timeout);
+    if (ceremony.phase !== "recap" || reducedMotion) return;
+    const timeout = setTimeout(() => setRecapSlideDone(true), SLIDE_MS);
+    return () => {
+      clearTimeout(timeout);
+      setRecapSlideDone(false);
+    };
   }, [ceremony.phase, reducedMotion]);
+  const recapReady = ceremony.phase === "recap" && (reducedMotion || recapSlideDone);
 
   // The heading is only there once the recap replaces the piles.
   useEffect(() => {
