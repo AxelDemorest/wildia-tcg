@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { PrivateProfile } from "@/components/profile/private-profile";
 import { ProfileHubShell } from "@/components/profile/profile-hub-shell";
+import { resolveProfileHubView } from "@/lib/profiles/hub-access";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { getUser } from "@/server/auth/require-user";
 import { getProfileCollectionStats } from "@/server/inventory/collection-stats";
-import { getPublicProfileForViewer } from "@/server/profiles/queries";
+import { getProfileAccessRow, getPublicProfileForViewer } from "@/server/profiles/queries";
 
 type Props = {
   children: React.ReactNode;
@@ -19,7 +21,15 @@ export default async function PlayerHubLayout({ children, params }: Props) {
 
   const viewer = await getUser();
   const profile = await getPublicProfileForViewer(id, viewer?.id ?? null).catch(() => null);
-  if (!profile) notFound();
+  if (!profile) {
+    const view = await resolveProfileHubView({
+      viewerId: viewer?.id ?? null,
+      profileId: id,
+      readRow: () => getProfileAccessRow(id),
+    });
+    if (view === "private") return <PrivateProfile />;
+    notFound();
+  }
 
   const isOwn = viewer?.id === profile.id;
   const stats = await getProfileCollectionStats(profile.id, locale, { includeOpens: isOwn });
