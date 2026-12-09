@@ -108,6 +108,15 @@ create policy "rows_update_own"
 - Limite de 10 messages par minute et par auteur, appliquée dans cette fonction seulement (voir `docs/rate-limiting.md`).
 - `on delete cascade` sur l’auteur : supprimer un compte supprime ses messages ; supprimer une carte supprime ses annonces.
 - Annonces de tirages mythiques (CYR-109) : une ligne `mythic_pull` n’est écrite que par `private.open_booster_for(p_user_id, p_booster_id, p_salon_locale)`, dans la transaction de l’ouverture, avec le pseudo et l’avatar copiés de `profiles`. Cette fonction n’est exécutable par aucun rôle de l’API ; `open_booster_shop_slot` reste accordée à `authenticated` seulement et `open_booster_pack` n’est accordée ni à `anon` ni à `authenticated`. Aucun client ne peut donc fabriquer une annonce sans ouvrir un vrai booster.
+- Rétention de 24 heures (CYR-110) : la policy `salon_messages_select_public` borne la lecture à `created_at >= now() - interval '24 hours'` (horloge de la base, Realtime compris) ; le service role, qui contourne la RLS, voit tout. `private.purge_salon_messages()` (droits de l'appelant, comme les autres helpers `private` ; `search_path = ''`, renvoie le nombre de lignes supprimées) supprime les entrées de plus de 24 h, textes et `mythic_pull` ; elle n'est exécutable par aucun rôle de l'API (`EXECUTE` retiré à `public`, `anon`, `authenticated`) et n'est donc pas exposée en RPC.
+- Planification : l'extension `pg_cron` (migration `20261210100000_salon_retention.sql`) lance le job `purge-salon-messages` toutes les heures (`0 * * * *`) sous le rôle `postgres`. Reprogrammer le job par son nom (`cron.schedule`) le remplace sans créer de doublon. Le job tourne aussi en local et en CI (il purge les entrées locales de plus de 24 h).
+
+### Exploitation de la purge
+
+- Job présent et actif : `select jobid, jobname, schedule, active, username from cron.job where jobname = 'purge-salon-messages';` (une seule ligne, `active` vrai).
+- Dernières exécutions : `select status, return_message, start_time, end_time from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'purge-salon-messages') order by start_time desc limit 24;` (`status` `succeeded`).
+- Croissance de l'historique : `cron.job_run_details` reçoit une ligne par exécution (24 par jour) et n'est jamais purgée par `pg_cron`. Surveiller `select count(*) from cron.job_run_details;` et supprimer les lignes anciennes au besoin (`delete from cron.job_run_details where end_time < now() - interval '30 days';`, en `postgres`).
+- Sur un projet hébergé, `pg_cron` doit être disponible (activé par la migration, ou dans Dashboard > Integrations > Cron). Sans lui la migration échoue en entier (elle s'applique en une transaction) : ni fenêtre de lecture ni purge, le fil reste lisible sans limite de temps. Activer `pg_cron` (Dashboard > Integrations > Cron, ou `create extension pg_cron with schema pg_catalog`) puis rejouer la migration.
 
 ## Migrations
 
