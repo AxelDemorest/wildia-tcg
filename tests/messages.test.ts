@@ -4,6 +4,7 @@ import type { OAuthErrorCode } from "@/lib/auth/oauth-error";
 import type { BoosterField } from "@/lib/admin/booster-values";
 import type { TeamRole } from "@/lib/auth/staff-session";
 import type { OpenShopSlotOutcome } from "@/lib/boosters/open-shop-slot";
+import type { SendSalonMessageOutcome } from "@/lib/chat/send";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 
@@ -19,6 +20,19 @@ const errorCodes: Record<ErrorCode, true> = {
   slot_exhausted: true,
   window_closed: true,
   booster_unavailable: true,
+  failed: true,
+};
+
+type SalonSendErrorCode = Extract<SendSalonMessageOutcome<unknown>, { ok: false }>["error"];
+
+// A code added to the outcome of a salon message fails typecheck here until it is listed.
+const salonSendErrorCodes: Record<SalonSendErrorCode, true> = {
+  empty: true,
+  too_long: true,
+  invalid_chars: true,
+  invalid: true,
+  unauthenticated: true,
+  rate_limited: true,
   failed: true,
 };
 
@@ -291,5 +305,76 @@ describe("Legal messages", () => {
       });
       expect(empty).toEqual([]);
     }
+  });
+});
+
+describe("Chat messages", () => {
+  // The error.* keys, loginToWrite and title are checked one by one below: leaving them out here
+  // means a removed key fails one test only.
+  const checkedApart = (key: string) =>
+    key.startsWith("error.") || key === "loginToWrite" || key === "title";
+
+  it("has the same keys in fr and en, none empty", () => {
+    const chat = (messages: unknown) => (messages as Record<string, unknown>).Chat;
+    expect(chat(fr)).toBeDefined();
+    expect(chat(en)).toBeDefined();
+    const keys = (messages: unknown) =>
+      flatKeys(chat(messages))
+        .filter((key) => !checkedApart(key))
+        .sort();
+    expect(keys(en)).toEqual(keys(fr));
+    expect(keys(fr).length).toBeGreaterThan(0);
+    for (const messages of [fr, en]) {
+      const empty = keys(messages).filter((key) => {
+        const value = messageAt(chat(messages), key);
+        return typeof value !== "string" || value.trim().length === 0;
+      });
+      expect(empty).toEqual([]);
+    }
+  });
+
+  it.each(
+    Object.keys(salonSendErrorCodes).flatMap((code) => [
+      ["fr", code],
+      ["en", code],
+    ]),
+  )("has a non-empty %s message for the salon send error %s", (locale, code) => {
+    const messages = (locale === "fr" ? fr : en) as unknown as {
+      Chat: { error?: Record<string, unknown> };
+    };
+    const message = messages.Chat.error?.[code];
+    expect(typeof message === "string" && message.trim().length > 0).toBe(true);
+  });
+
+  it.each([["fr"], ["en"]])("has a non-empty %s loginToWrite invitation", (locale) => {
+    const messages = (locale === "fr" ? fr : en) as unknown as { Chat: Record<string, unknown> };
+    const text = messages.Chat.loginToWrite;
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it("has a different title in fr and en", () => {
+    const title = (messages: unknown) => (messages as { Chat: { title: string } }).Chat.title;
+    expect(title(fr)).toBeTruthy();
+    expect(title(en)).toBeTruthy();
+    expect(title(fr)).not.toBe(title(en));
+  });
+
+  it("no longer holds the fake salon messages", () => {
+    for (const messages of [fr, en]) {
+      const keys = flatKeys((messages as Record<string, unknown>).Chat);
+      expect(keys.filter((key) => /^(m\d_|pullUser|rarePull|perHour)/.test(key))).toEqual([]);
+    }
+  });
+});
+
+describe("Profile private page messages", () => {
+  it.each(
+    ["title", "body", "back"].flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s Profile.privatePage.%s message", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, `Profile.privatePage.${key}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
   });
 });

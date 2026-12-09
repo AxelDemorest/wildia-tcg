@@ -1,59 +1,17 @@
 import { getTranslations } from "next-intl/server";
-import { CardImage } from "@/components/cards/card-image";
-import { CoinIcon, SendIcon } from "@/components/ui/icons";
-import { compareRarity } from "@/lib/cards/rarity";
-import type { CatalogCard } from "@/lib/cards/types";
-import { listCatalogCards } from "@/server/cards/queries";
+import { SalonLiveFeed } from "@/components/chat/salon-live-feed";
+import { Link } from "@/i18n/navigation";
+import type { SalonLocale } from "@/lib/chat/salon";
+import { getUser } from "@/server/auth/require-user";
+import { listSalonEntries } from "@/server/chat/queries";
 
-type Props = { locale: string };
+type Props = { locale: SalonLocale };
 
-const MESSAGE_KEYS = ["m1", "m2", "m3", "m4", "m5", "m6", "m7"] as const;
-
-/** Where the rare-pull highlight sits in the message list. */
-const PULL_POSITION = 3;
-
-const AVATAR_GRADIENTS = [
-  "from-emerald-400 to-teal-600",
-  "from-sky-400 to-indigo-600",
-  "from-amber-300 to-orange-600",
-  "from-fuchsia-400 to-violet-600",
-  "from-rose-400 to-red-600",
-  "from-lime-300 to-emerald-600",
-];
-
-function pickShowcaseCard(cards: CatalogCard[]): CatalogCard | null {
-  const withArt = cards.filter((card) => card.image_path);
-  const sorted = [...withArt].sort((a, b) => compareRarity(b.rarity, a.rarity));
-  return sorted[1] ?? sorted[0] ?? null;
-}
-
-function Avatar({ name, index }: { name: string; index: number }) {
-  return (
-    <span
-      aria-hidden
-      className={`grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-bold text-white shadow-[0_0_0_1px_rgb(79_214_156_/_0.35),0_4px_10px_-4px_rgb(0_0_0_/_0.8)] ${AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]}`}
-    >
-      {name[0]?.toUpperCase()}
-    </span>
-  );
-}
-
-/** Visual-only player chat: messages are static placeholders until a real chat exists. */
+/** The salon of the interface locale: the latest messages, live, and the field to write for a signed-in player. */
 export async function SiteChat({ locale }: Props) {
   const t = await getTranslations("Chat");
-  const tRarity = await getTranslations("Catalog.rarity");
-  const cards = await listCatalogCards(locale).catch(() => []);
-  const showcase = pickShowcaseCard(cards);
-
-  const messages = MESSAGE_KEYS.map((key, index) => (
-    <li key={key} className="flex gap-2.5">
-      <Avatar name={t(`${key}_user`)} index={index} />
-      <div className="min-w-0">
-        <p className="text-xs font-semibold text-white">{t(`${key}_user`)}</p>
-        <p className="text-xs leading-snug text-muted">{t(`${key}_text`)}</p>
-      </div>
-    </li>
-  ));
+  const tProfile = await getTranslations("Profile");
+  const [entries, user] = await Promise.all([listSalonEntries(locale).catch(() => []), getUser()]);
 
   return (
     <aside
@@ -75,61 +33,37 @@ export async function SiteChat({ locale }: Props) {
         />
       </header>
 
-      <ul className="relative z-10 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3 [mask-image:linear-gradient(180deg,transparent,black_6%,black_94%,transparent)] [scrollbar-width:thin]">
-        {messages.slice(0, PULL_POSITION)}
-
-        {showcase && (
-          <li className="relative shrink-0 overflow-hidden rounded-md border border-amber-200/15 bg-[linear-gradient(120deg,#3b2205_0%,#7a4308_55%,#c47a12_100%)] p-3">
-            <div aria-hidden className="absolute -right-6 -top-6 size-24 rounded-full bg-amber-300/30 blur-2xl" />
-            <div className="relative flex items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                  <Avatar name={t("pullUser")} index={3} />
-                  {t("pullUser")}
-                </p>
-                <p className="mt-2 whitespace-nowrap text-[13px] font-extrabold uppercase text-amber-200">
-                  {t("rarePull", { rarity: tRarity(showcase.rarity).toLowerCase() })}
-                </p>
-                <p className="truncate text-[11px] text-amber-100/80">{showcase.name}</p>
-                <p className="mt-1.5 flex items-center gap-1 text-xs font-bold tabular-nums text-white">
-                  <CoinIcon className="size-3.5" />+{(showcase.farm_rate_base * 3600).toFixed(1)} {t("perHour")}
-                </p>
-              </div>
-              <span className="relative block h-[5.5rem] w-[3.7rem] shrink-0 rotate-6 overflow-hidden rounded-lg shadow-[0_10px_24px_-8px_rgb(0_0_0_/_0.8)] ring-2 ring-amber-200/80">
-                <CardImage
-                  slug={showcase.slug}
-                  name={showcase.name}
-                  imagePath={showcase.image_path}
-                  focusX={showcase.image_focus_x}
-                  focusY={showcase.image_focus_y}
-                />
-              </span>
-            </div>
-          </li>
-        )}
-
-        {messages.slice(PULL_POSITION)}
-      </ul>
-
-      <div className="relative z-10 shrink-0 px-3 pb-3.5 pt-1">
-        <div className="flex items-center gap-2 rounded-md bg-black/45 px-2.5 py-1.5 shadow-[inset_0_0_0_1px_rgb(79_214_156_/_0.28),inset_0_10px_18px_rgb(0_0_0_/_0.45)]">
-          <input
-            type="text"
-            disabled
-            placeholder={t("placeholder")}
-            aria-label={t("placeholder")}
-            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-xs text-white placeholder:text-muted disabled:cursor-not-allowed"
-          />
-          <button
-            type="button"
-            disabled
-            aria-label={t("send")}
-            className="grid size-7 place-items-center rounded-md bg-brand text-white shadow-[inset_0_1px_0_rgb(255_255_255_/_0.2),0_0_14px_rgb(26_125_82_/_0.65)] disabled:cursor-not-allowed"
-          >
-            <SendIcon />
-          </button>
-        </div>
-      </div>
+      <SalonLiveFeed
+        key={locale}
+        locale={locale}
+        initialEntries={entries}
+        anonymousName={tProfile("anonymousName")}
+        feedLabel={t("feedLabel")}
+        composer={
+          user
+            ? {
+                placeholder: t("placeholder"),
+                sendLabel: t("send"),
+                errors: {
+                  empty: t("error.empty"),
+                  too_long: t("error.too_long"),
+                  invalid_chars: t("error.invalid_chars"),
+                  invalid: t("error.invalid"),
+                  unauthenticated: t("error.unauthenticated"),
+                  rate_limited: t("error.rate_limited"),
+                  failed: t("error.failed"),
+                },
+              }
+            : null
+        }
+      >
+        <Link
+          href={{ pathname: "/login", query: { returnTo: `/${locale}` } }}
+          className="block rounded-md bg-black/45 px-3 py-2.5 text-center text-xs font-semibold text-brand shadow-[inset_0_0_0_1px_rgb(79_214_156_/_0.28)] hover:underline"
+        >
+          {t("loginToWrite")}
+        </Link>
+      </SalonLiveFeed>
     </aside>
   );
 }

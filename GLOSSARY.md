@@ -204,6 +204,12 @@ _Avoid_: Config, settings (libellé métier), réglages admin
 Trace de chaque changement d’un paramètre du jeu (qui, quand, valeur avant et après), du plus récent au plus ancien ; une ligne peut être **restaurée** après confirmation, ce qui remet sa valeur « Avant » et ajoute elle-même une ligne.
 _Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces)
 
+## Salon
+
+**Salon joueur** :
+Fil de messages public de l’accueil, un par langue d’interface (`fr` et `en`) : tout visiteur le lit, seul un joueur connecté y écrit. Un message garde le pseudo et l’avatar que son auteur avait à l’envoi, et un joueur en envoie au plus 10 par minute.
+_Avoid_: Chat (pour le fil lui-même), forum, messagerie privée
+
 ## Pages légales et concours
 
 **Page légale** :

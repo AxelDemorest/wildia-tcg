@@ -1,0 +1,139 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { SalonComposer } from "@/components/chat/salon-composer";
+import { SalonEntryRow } from "@/components/chat/salon-entry";
+import { entriesAfterSend, fetchLatestSalonEntries } from "@/lib/chat/feed";
+import {
+  mergeSalonEntries,
+  parseSalonEntry,
+  type SalonEntry,
+  type SalonLocale,
+} from "@/lib/chat/salon";
+import type { SalonSendErrorCode } from "@/lib/chat/send";
+import { createClient } from "@/lib/supabase/client";
+import { sendSalonMessageAction, type SendSalonMessageState } from "@/server/actions/chat";
+
+/** How far from the bottom (in px) a reader still counts as following the thread. */
+const BOTTOM_TOLERANCE = 24;
+
+type Props = {
+  locale: SalonLocale;
+  initialEntries: SalonEntry[];
+  anonymousName: string;
+  feedLabel: string;
+  /** The field to write with, for a signed-in player; else `children` (the invitation to sign in) shows. */
+  composer: {
+    placeholder: string;
+    sendLabel: string;
+    errors: Record<SalonSendErrorCode, string>;
+  } | null;
+  children?: ReactNode;
+};
+
+/**
+ * The thread of the salon and its field: the one component that holds the entries, fed by the
+ * server, the messages of this locale as they are sent (Realtime), a re-read when the connection
+ * opens, and the message the player just sent.
+ */
+export function SalonLiveFeed({
+  locale,
+  initialEntries,
+  anonymousName,
+  feedLabel,
+  composer,
+  children,
+}: Props) {
+  const [entries, setEntries] = useState(initialEntries);
+  const [body, setBody] = useState("");
+  const logRef = useRef<HTMLDivElement>(null);
+  const followsThread = useRef(true);
+
+  const [state, formAction, pending] = useActionState<SendSalonMessageState, FormData>(
+    async (previous, formData) => {
+      const next = await sendSalonMessageAction(previous, formData);
+      setEntries((current) => entriesAfterSend(current, next));
+      if (next.ok) setBody("");
+      return next;
+    },
+    null,
+  );
+
+  useEffect(() => {
+    const supabase = createClient();
+    // A topic of its own per mount: a channel still closing is never taken back.
+    const channel = supabase
+      .channel(`salon:${locale}:${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "salon_messages",
+          filter: `salon_locale=eq.${locale}`,
+        },
+        (payload) => {
+          const entry = parseSalonEntry(payload.new, locale);
+          if (entry) setEntries((current) => mergeSalonEntries(current, [entry]));
+        },
+      )
+      .subscribe((status) => {
+        if (status !== "SUBSCRIBED") return;
+        // Catches up on what was sent while the page was stale or the socket was opening.
+        fetchLatestSalonEntries(supabase, locale)
+          .then((latest) => setEntries((current) => mergeSalonEntries(current, latest)))
+          .catch(() => undefined); // The feed keeps what it has; the next message arrives by Realtime.
+      });
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [locale]);
+
+  useEffect(() => {
+    const log = logRef.current;
+    if (log && followsThread.current) log.scrollTo({ top: log.scrollHeight });
+  }, [entries]);
+
+  function trackScroll() {
+    const log = logRef.current;
+    if (!log) return;
+    followsThread.current = log.scrollHeight - log.scrollTop - log.clientHeight <= BOTTOM_TOLERANCE;
+  }
+
+  return (
+    <>
+      <div
+        ref={logRef}
+        role="log"
+        aria-live="polite"
+        aria-label={feedLabel}
+        onScroll={trackScroll}
+        className="relative z-10 min-h-0 flex-1 overflow-y-auto px-4 py-3 [mask-image:linear-gradient(180deg,transparent,black_16px)] [scrollbar-width:thin]"
+      >
+        <ul className="flex flex-col gap-4">
+          {entries.map((entry) => (
+            <SalonEntryRow key={entry.id} entry={entry} anonymousName={anonymousName} />
+          ))}
+        </ul>
+      </div>
+
+      <div className="relative z-10 shrink-0 px-3 pb-3.5 pt-1">
+        {composer ? (
+          <SalonComposer
+            value={body}
+            onChange={setBody}
+            action={formAction}
+            pending={pending}
+            locale={locale}
+            placeholder={composer.placeholder}
+            sendLabel={composer.sendLabel}
+            error={state && !state.ok ? composer.errors[state.error] : null}
+          />
+        ) : (
+          children
+        )}
+      </div>
+    </>
+  );
+}

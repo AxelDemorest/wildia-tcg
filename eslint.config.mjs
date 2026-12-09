@@ -50,6 +50,24 @@ const eslintConfig = defineConfig([
     rules: noSupabaseImports,
   },
   {
+    // The only component that listens to Realtime: the salon feed, from the browser (docs/architecture.md).
+    // It may import the browser client, not the server nor the admin one.
+    files: ["components/chat/salon-live-feed.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: noSupabaseImports["no-restricted-imports"][1].paths,
+          patterns: noSupabaseImports["no-restricted-imports"][1].patterns.map((pattern) =>
+            pattern.group.includes("@/lib/supabase/*")
+              ? { ...pattern, group: ["@/lib/supabase/*", "!@/lib/supabase/client"] }
+              : pattern,
+          ),
+        },
+      ],
+    },
+  },
+  {
     files: ["lib/**/*.{ts,tsx}"],
     ignores: ["lib/supabase/**"],
     rules: {
@@ -66,6 +84,38 @@ const eslintConfig = defineConfig([
           ],
           patterns: [
             ...noSupabaseImports["no-restricted-imports"][1].patterns,
+            {
+              group: ["@/server/*"],
+              message: "lib/ must not depend on server/ — see docs/architecture.md.",
+            },
+            {
+              group: ["next", "next/*"],
+              message: "Keep lib/ free of Next — use lib/supabase for SSR adapters.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The feed query takes the client of the caller (browser or server): it only needs its type.
+    files: ["lib/chat/feed.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/server",
+              message: "lib/ must not depend on server/ — see docs/architecture.md.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/lib/supabase", "@/lib/supabase/*"],
+              message:
+                "Do not import Supabase from UI or domain code — call server/ instead. See docs/architecture.md.",
+            },
             {
               group: ["@/server/*"],
               message: "lib/ must not depend on server/ — see docs/architecture.md.",

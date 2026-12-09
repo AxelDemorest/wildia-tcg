@@ -10,11 +10,13 @@ Compteurs **en mémoire** (`lib/rate-limit/check.ts`), fenêtre fixe par clé. U
 | `signUp` (une adresse) | `signup:{adresse normalisée}` | 1 / minute |
 | `resendConfirmation` | `auth:{ip}` | 20 / minute (partagée avec `signIn`) |
 | `openShopSlot` | `open_booster:{userId}` | 12 / minute |
+| `send_salon_message` (salon joueur) | l’auteur (`auth.uid()`) | 10 / minute, **appliquée en base** |
 
 En cas de dépassement :
 
 - Auth : message i18n `Auth.errorRateLimited` (pas de redirect), y compris sur le formulaire OAuth (Google et Discord) : le départ est refusé avant la construction de l’URL d’autorisation (`runOAuthStart`).
 - Booster : `{ ok: false, error: "rate_limited" }` sans appeler la RPC (pas de double dépense).
+- Salon : la fonction SQL `send_salon_message` compte les messages de l’auteur de la dernière minute et refuse le 11ᵉ avec l’erreur `rate_limited` ; l’action la traduit en `{ ok: false, error: "rate_limited" }`. La limite n’existe qu’en SQL, pas dans le compteur en mémoire : le navigateur peut appeler la fonction directement par l’API REST avec sa propre session, et une limite côté Next ne le verrait pas. Un verrou par auteur (`pg_advisory_xact_lock`) empêche une rafale de la dépasser.
 
 La route `GET /{locale}/auth/confirm` n’a pas de limite de l’app : les limites `token_verifications` de Supabase Auth comptent l’IP du serveur Next, l’appel partant du serveur, et ne sont pas une limite par visiteur ; un `token_hash` inconnu ou rejoué n’ouvre rien (`otp_expired`).
 
