@@ -103,6 +103,11 @@
       "unauthenticated": "Connectez-vous pour écrire dans le salon.",
       "rate_limited": "Trop de messages : patientez une minute.",
       "failed": "Le message n’a pas pu être envoyé. Réessayez."
+    },
+    "pull": {
+      "title": "Tirage {rarity}",
+      "quantity": "×{count}",
+      "perHour": "/ h"
     }
   },
   "Economy": {

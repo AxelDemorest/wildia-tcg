@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { entriesAfterSend, fetchLatestSalonEntries } from "@/lib/chat/feed";
+import { entriesAfterSend, fetchLatestSalonEntries, realtimeInsertAction } from "@/lib/chat/feed";
 import { SALON_ENTRY_COLUMNS, SALON_FEED_LIMIT, type SalonEntry } from "@/lib/chat/salon";
 
 // The contract under test:
@@ -38,6 +38,12 @@ function entry(id: string, createdAt: string): SalonEntry {
     createdAt,
   };
 }
+
+//   realtimeInsertAction(row, locale): { action: "add", entry } | { action: "refetch" } | { action: "ignore" }
+//     what the live feed does with the raw row of a Realtime INSERT (it carries no embedded card):
+//     a row of another locale (or no row) is ignored; a text row of this locale is added as the
+//     entry parseSalonEntry builds; a mythic_pull row of this locale asks for the latest entries
+//     to be read again (fetchLatestSalonEntries + mergeSalonEntries), as only that read embeds the card.
 
 /** A client whose query builder records each call and resolves to `result` when awaited. */
 function fakeClient(result: { data: unknown; error: { message: string } | null }) {
@@ -154,5 +160,40 @@ describe("entriesAfterSend", () => {
 
   it("returns the current entries untouched when no send happened yet", () => {
     expect(entriesAfterSend(current, null)).toBe(current);
+  });
+});
+
+describe("realtimeInsertAction", () => {
+  it("adds the entry of a text row of this locale", () => {
+    const action = realtimeInsertAction(row("a", "2026-12-08T10:01:00Z"), "fr");
+
+    expect(action).toEqual({ action: "add", entry: entry("a", "2026-12-08T10:01:00Z") });
+  });
+
+  it("asks to read the latest entries again for a raw mythic_pull row of this locale", () => {
+    const pull = row("pull", "2026-12-08T10:03:00Z", {
+      kind: "mythic_pull",
+      body: null,
+      card_id: "card-1",
+      card_slug: "snow-leopard",
+      draw_id: "draw-1",
+      pull_count: 1,
+    });
+
+    expect(realtimeInsertAction(pull, "fr")).toEqual({ action: "refetch" });
+  });
+
+  it.each([
+    ["text", {}],
+    ["mythic_pull", { kind: "mythic_pull", body: null }],
+  ])("ignores a %s row of another locale", (_label, overrides) => {
+    const other = row("x", "2026-12-08T10:01:00Z", { salon_locale: "en", ...overrides });
+
+    expect(realtimeInsertAction(other, "fr")).toEqual({ action: "ignore" });
+  });
+
+  it("ignores something that is not a row", () => {
+    expect(realtimeInsertAction(null, "fr")).toEqual({ action: "ignore" });
+    expect(realtimeInsertAction("nope", "fr")).toEqual({ action: "ignore" });
   });
 });

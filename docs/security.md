@@ -106,7 +106,8 @@ create policy "rows_update_own"
 - Aucune écriture directe : `INSERT`, `UPDATE` et `DELETE` sont retirés à `anon` et `authenticated` (`42501`). Un message passe par `send_salon_message(p_body, p_locale)`, `SECURITY DEFINER`, `EXECUTE` pour `authenticated` seulement. L’auteur est `auth.uid()` (aucun paramètre d’auteur), le pseudo et l’avatar sont copiés de `profiles` à l’envoi et ne suivent plus le profil.
 - La fonction nettoie et contrôle le corps comme `lib/chat/message-schema.ts` (mêmes blancs retirés que `String.prototype.trim`, 1 à 500 caractères comptés en points de code, aucun caractère de contrôle) et refuse une langue autre que `fr` ou `en`.
 - Limite de 10 messages par minute et par auteur, appliquée dans cette fonction seulement (voir `docs/rate-limiting.md`).
-- `on delete cascade` sur l’auteur : supprimer un compte supprime ses messages.
+- `on delete cascade` sur l’auteur : supprimer un compte supprime ses messages ; supprimer une carte supprime ses annonces.
+- Annonces de tirages mythiques (CYR-109) : une ligne `mythic_pull` n’est écrite que par `private.open_booster_for(p_user_id, p_booster_id, p_salon_locale)`, dans la transaction de l’ouverture, avec le pseudo et l’avatar copiés de `profiles`. Cette fonction n’est exécutable par aucun rôle de l’API ; `open_booster_shop_slot` reste accordée à `authenticated` seulement et `open_booster_pack` n’est accordée ni à `anon` ni à `authenticated`. Aucun client ne peut donc fabriquer une annonce sans ouvrir un vrai booster.
 
 ## Migrations
 

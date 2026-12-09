@@ -33,3 +33,26 @@ export function entriesAfterSend(
 ): SalonEntry[] {
   return state?.ok ? mergeSalonEntries(current, [state.entry]) : current;
 }
+
+export type RealtimeInsertAction =
+  { action: "add"; entry: SalonEntry } | { action: "refetch" } | { action: "ignore" };
+
+/**
+ * What the live feed does with the raw row of a Realtime insert: a text of this locale is added;
+ * a mythic pull of this locale is read again with the latest entries, as the raw row carries no
+ * card; anything else is ignored.
+ */
+export function realtimeInsertAction(row: unknown, locale: SalonLocale): RealtimeInsertAction {
+  const entry = parseSalonEntry(row, locale);
+  if (entry) return { action: "add", entry };
+
+  const isPullOfLocale =
+    typeof row === "object" &&
+    row !== null &&
+    "salon_locale" in row &&
+    row.salon_locale === locale &&
+    "kind" in row &&
+    row.kind === "mythic_pull";
+
+  return isPullOfLocale ? { action: "refetch" } : { action: "ignore" };
+}

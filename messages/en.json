@@ -103,6 +103,11 @@
       "unauthenticated": "Sign in to write in the chat.",
       "rate_limited": "Too many messages: wait a minute.",
       "failed": "The message could not be sent. Try again."
+    },
+    "pull": {
+      "title": "{rarity} pull",
+      "quantity": "×{count}",
+      "perHour": "/ h"
     }
   },
   "Economy": {

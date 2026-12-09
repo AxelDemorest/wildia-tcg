@@ -210,6 +210,10 @@ _Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces
 Fil de messages public de l’accueil, un par langue d’interface (`fr` et `en`) : tout visiteur le lit, seul un joueur connecté y écrit. Un message garde le pseudo et l’avatar que son auteur avait à l’envoi, et un joueur en envoie au plus 10 par minute.
 _Avoid_: Chat (pour le fil lui-même), forum, messagerie privée
 
+**Annonce de tirage mythique** :
+Entrée du salon écrite par l’ouverture d’un booster, dans le salon de la langue de l’interface du joueur, pour chaque espèce mythique tirée (« ×N » si elle est sortie N fois dans le même tirage). Elle ne se crée pas à la main, ne compte pas dans la limite de messages et garde le pseudo et l’avatar du joueur au moment du tirage.
+_Avoid_: Notification, message système
+
 ## Pages légales et concours
 
 **Page légale** :
