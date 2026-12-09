@@ -5,9 +5,28 @@
  * Runs against the local Supabase: npm run test:integration (see docs/testing.md).
  */
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { parseOpenBoosterResult, type DrawnCard } from "@/lib/boosters/open-result";
+import { openShopSlotRpcArgs } from "@/lib/boosters/open-shop-slot";
+import { parseBoosterShopOffer } from "@/lib/boosters/shop";
+import { fetchLatestSalonEntries } from "@/lib/chat/feed";
 import { parseSalonEntry, SALON_ENTRY_COLUMNS } from "@/lib/chat/salon";
-import { admin, cleanup, createCard, createPlayer, sql, visitor, type Player } from "./supabase";
+import {
+  admin,
+  balanceOf,
+  cleanup,
+  createBooster,
+  createCard,
+  createPlayer,
+  drawsOf,
+  giveCoins,
+  setShopSlot,
+  shopSlotExhaustionOf,
+  sql,
+  visitor,
+  waitForShopWindowMargin,
+  type Player,
+} from "./supabase";
 
 afterAll(cleanup);
 
@@ -230,6 +249,17 @@ describe("salon_messages, constraints (service role)", () => {
     expect(error?.code).toBe("23514");
   });
 
+  it("refuses a text with a pull_count of 2 with 23514", async () => {
+    const { error } = await admin.from("salon_messages").insert({
+      ...text,
+      author_id: author.id,
+      author_display_name: "Contraintes",
+      pull_count: 2,
+    });
+
+    expect(error?.code).toBe("23514");
+  });
+
   it("accepts a mythic_pull without a body, with a card, its slug and a draw", async () => {
     const cardId = await createCard("mythic");
     const card = await admin.from("cards").select("slug").eq("id", cardId).single();
@@ -315,5 +345,346 @@ describe("salon_messages, Realtime and indexes", () => {
 
     expect(definitions.some((def) => /\(salon_locale, created_at DESC\)/.test(def))).toBe(true);
     expect(definitions.some((def) => /\(created_at\)$/.test(def))).toBe(true);
+  });
+});
+
+// The announcements of the mythic pulls (CYR-109): written by the opening itself, in its transaction.
+
+const PULL_COST = 100;
+
+/** Gives the player the coins and a booster in an emplacement of their current offre; returns where. */
+async function playerWithBooster(
+  rarityWeights: Record<string, number>,
+  { slots = 5, name = "Tireur" }: { slots?: number; name?: string } = {},
+) {
+  const player = await createPlayer({ display_name: name });
+  const avatar = await admin.from("profiles").update({ avatar_url: AVATAR }).eq("id", player.id);
+  if (avatar.error) throw avatar.error;
+  await giveCoins(player.id, 1000);
+  const boosterId = await createBooster(rarityWeights, PULL_COST, true, slots, 0);
+  const offer = await player.client.rpc("get_booster_shop_offer");
+  if (offer.error) throw offer.error;
+  const windowIndex = parseBoosterShopOffer(offer.data).windowIndex;
+  await setShopSlot(player.id, windowIndex, 0, boosterId);
+  return { player, boosterId, windowIndex, slotIndex: 0 };
+}
+
+async function openFromShop(
+  player: Player,
+  windowIndex: number,
+  slotIndex: number,
+  locale: "fr" | "en",
+) {
+  const { data, error } = await player.client.rpc(
+    "open_booster_shop_slot",
+    openShopSlotRpcArgs(windowIndex, slotIndex, locale),
+  );
+  expect(error).toBeNull();
+  return parseOpenBoosterResult(data);
+}
+
+/** The announcements written for a draw, read without RLS. */
+async function pullsOfDraw(drawId: string) {
+  const { data, error } = await admin
+    .from("salon_messages")
+    .select("*")
+    .eq("kind", "mythic_pull")
+    .eq("draw_id", drawId);
+  if (error) throw error;
+  return data;
+}
+
+function mythicsOf(cards: DrawnCard[]) {
+  return cards.filter((card) => card.rarity === "mythic");
+}
+
+function occurrences(cards: DrawnCard[]) {
+  const count = new Map<string, number>();
+  for (const card of cards) count.set(card.cardId, (count.get(card.cardId) ?? 0) + 1);
+  return count;
+}
+
+/**
+ * Opens the slot as the player inside ONE statement that always ends by raising: the whole
+ * transaction (including the demotion of the other mythic cards to legendary, which makes
+ * `cardId` the only mythic card of the catalogue) is rolled back by the database itself, so
+ * nothing durable changes whatever happens to this process. The announcements are read in the
+ * same transaction and come back in the message of the error. `sql()` runs a single statement,
+ * hence the DO block instead of begin ... rollback.
+ */
+function openAloneMythicInRolledBackTransaction(
+  playerId: string,
+  cardId: string,
+  windowIndex: number,
+  slotIndex: number,
+) {
+  const claims = JSON.stringify({ sub: playerId, role: "authenticated" });
+  let failure: unknown;
+  try {
+    sql(`do $$
+declare
+  v_result jsonb;
+  v_rows jsonb;
+begin
+  update public.cards set rarity = 'legendary' where rarity = 'mythic' and id <> '${cardId}';
+  perform set_config('request.jwt.claims', '${claims}', true);
+  set local role authenticated;
+  v_result := public.open_booster_shop_slot(${windowIndex}, ${slotIndex}, 'fr');
+  select coalesce(jsonb_agg(jsonb_build_object('card_id', m.card_id, 'pull_count', m.pull_count)), '[]'::jsonb)
+  into v_rows
+  from public.salon_messages m
+  where m.kind = 'mythic_pull' and m.draw_id = (v_result ->> 'draw_id')::uuid;
+  raise exception 'ROLLED_BACK:%', jsonb_build_object('result', v_result, 'rows', v_rows);
+end
+$$`);
+  } catch (error) {
+    failure = error;
+  }
+  const text =
+    failure instanceof Error
+      ? `${failure.message}\n${String((failure as { stderr?: unknown }).stderr ?? "")}`
+      : "";
+  const found = /ROLLED_BACK:(\{.*\})/.exec(text);
+  if (!found) throw failure ?? new Error("the transaction did not end by its rollback");
+  return JSON.parse(found[1]) as {
+    result: unknown;
+    rows: { card_id: string; pull_count: number }[];
+  };
+}
+
+describe("a mythic pull announced in the salon, from the shop", () => {
+  beforeEach(() => waitForShopWindowMargin(30), 45_000);
+
+  it("writes one announcement per distinct mythic card of the draw, with its quantity and the identity of the player, in the salon of the locale only", async () => {
+    await createCard("mythic");
+    await createCard("mythic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
+
+    const result = await openFromShop(player, windowIndex, slotIndex, "fr");
+
+    const mythics = mythicsOf(result.cards);
+    expect(mythics).toHaveLength(5);
+    const expected = occurrences(mythics);
+    const rows = await pullsOfDraw(result.drawId);
+    expect(rows.map((row) => row.card_id).sort()).toEqual([...expected.keys()].sort());
+    for (const row of rows) {
+      expect(row).toMatchObject({
+        kind: "mythic_pull",
+        salon_locale: "fr",
+        author_id: player.id,
+        author_display_name: "Tireur",
+        author_avatar_url: AVATAR,
+        draw_id: result.drawId,
+        body: null,
+      });
+      expect(row.pull_count).toBe(expected.get(row.card_id));
+      expect(row.card_slug).toBe(mythics.find((card) => card.cardId === row.card_id)?.slug);
+    }
+    expect(rows.reduce((sum, row) => sum + row.pull_count, 0)).toBe(mythics.length);
+    expect(rows.filter((row) => row.salon_locale === "en")).toEqual([]);
+  });
+
+  it("lets a visitor read a real opening in the French salon as a mythic_pull entry of its author", async () => {
+    await createCard("mythic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
+    const result = await openFromShop(player, windowIndex, slotIndex, "fr");
+
+    const entries = await fetchLatestSalonEntries(visitor, "fr");
+
+    const mine = entries.filter(
+      (entry) => entry.kind === "mythic_pull" && entry.drawId === result.drawId,
+    );
+    expect(mine.length).toBeGreaterThan(0);
+    for (const entry of mine) expect(entry.authorId).toBe(player.id);
+  });
+
+  it("groups a card drawn twice into one announcement of quantity 2, in a transaction rolled back", async () => {
+    const cardId = await createCard("mythic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 }, { slots: 2 });
+
+    const { result, rows } = openAloneMythicInRolledBackTransaction(
+      player.id,
+      cardId,
+      windowIndex,
+      slotIndex,
+    );
+
+    expect(parseOpenBoosterResult(result).cards.map((card) => card.cardId)).toEqual([
+      cardId,
+      cardId,
+    ]);
+    expect(rows).toEqual([{ card_id: cardId, pull_count: 2 }]);
+    expect(await drawsOf(player.id)).toEqual([]);
+    expect(await pullsOfDraw((result as { draw_id: string }).draw_id)).toEqual([]);
+  });
+
+  it("writes the announcements in the English salon, and none in the French one, for an opening in en", async () => {
+    await createCard("mythic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
+
+    const result = await openFromShop(player, windowIndex, slotIndex, "en");
+
+    const rows = await pullsOfDraw(result.drawId);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.map((row) => row.salon_locale)).toEqual(Array(rows.length).fill("en"));
+  });
+
+  it("writes no announcement for a draw of legendary and epic cards", async () => {
+    await createCard("legendary");
+    await createCard("epic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ legendary: 1, epic: 1 });
+
+    const result = await openFromShop(player, windowIndex, slotIndex, "fr");
+
+    expect(result.cards).toHaveLength(5);
+    expect(await pullsOfDraw(result.drawId)).toEqual([]);
+  });
+
+  it("writes no announcement when the shop opening gets no locale, and still draws", async () => {
+    await createCard("mythic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
+
+    const { data, error } = await player.client.rpc("open_booster_shop_slot", {
+      p_window_index: windowIndex,
+      p_slot_index: slotIndex,
+    });
+
+    expect(error).toBeNull();
+    const result = parseOpenBoosterResult(data);
+    expect(mythicsOf(result.cards)).toHaveLength(5);
+    expect(await pullsOfDraw(result.drawId)).toEqual([]);
+  });
+
+  it("refuses an unknown locale with invalid_locale before any debit, and keeps the emplacement, the draws and the salon untouched", async () => {
+    await createCard("mythic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
+    const balance = await balanceOf(player.id);
+
+    const { error } = await player.client.rpc("open_booster_shop_slot", {
+      ...openShopSlotRpcArgs(windowIndex, slotIndex, "fr"),
+      p_salon_locale: "de",
+    });
+
+    expect(error?.message).toBe("invalid_locale");
+    expect(await balanceOf(player.id)).toBe(balance);
+    const slots = await shopSlotExhaustionOf(player.id, windowIndex);
+    expect(slots.find((slot) => slot.slot_index === slotIndex)).toMatchObject({
+      opened_at: null,
+      draw_id: null,
+    });
+    expect(await drawsOf(player.id)).toEqual([]);
+    expect(await rowsOf(player.id)).toEqual([]);
+  });
+
+  it("keeps the limit of 10 text messages a minute after an opening with announcements: 10 accepted, the 11th rate_limited", async () => {
+    await createCard("mythic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
+    const result = await openFromShop(player, windowIndex, slotIndex, "fr");
+    expect((await pullsOfDraw(result.drawId)).length).toBeGreaterThan(0);
+
+    for (let i = 1; i <= 10; i++) await expectSent(player, `après tirage ${i}`);
+    const { error } = await send(player, "après tirage 11");
+
+    expect(error?.message).toBe("rate_limited");
+  }, 60_000);
+});
+
+describe("open_booster_pack, the announcements written for the server", () => {
+  it("writes no announcement without a salon locale", async () => {
+    await createCard("mythic");
+    const player = await createPlayer({ display_name: "Sans salon" });
+    await giveCoins(player.id, 1000);
+    const boosterId = await createBooster({ mythic: 1 }, PULL_COST, true, 3);
+
+    const { data, error } = await admin.rpc("open_booster_pack", {
+      p_booster_id: boosterId,
+      p_user_id: player.id,
+    });
+
+    expect(error).toBeNull();
+    const result = parseOpenBoosterResult(data);
+    expect(mythicsOf(result.cards)).toHaveLength(3);
+    expect(await pullsOfDraw(result.drawId)).toEqual([]);
+  });
+
+  it("writes the announcements in the salon of the locale, in the name of p_user_id", async () => {
+    await createCard("mythic");
+    const player = await createPlayer({ display_name: "Pour le salon" });
+    await giveCoins(player.id, 1000);
+    const boosterId = await createBooster({ mythic: 1 }, PULL_COST, true, 3);
+
+    const { data, error } = await admin.rpc("open_booster_pack", {
+      p_booster_id: boosterId,
+      p_user_id: player.id,
+      p_salon_locale: "en",
+    });
+
+    expect(error).toBeNull();
+    const result = parseOpenBoosterResult(data);
+    const rows = await pullsOfDraw(result.drawId);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row).toMatchObject({
+        salon_locale: "en",
+        author_id: player.id,
+        author_display_name: "Pour le salon",
+      });
+    }
+    expect(rows.reduce((sum, row) => sum + row.pull_count, 0)).toBe(3);
+  });
+});
+
+describe("the salon feed, an announcement read with its card", () => {
+  it("reads the name in the locale of the salon, the image, the focus, the farm of one card and the quantity", async () => {
+    const cardId = await createCard("mythic", 0.009839);
+    const art = await admin
+      .from("cards")
+      .update({ image_path: "test/salon-pull.png", image_focus_x: 20, image_focus_y: 80 })
+      .eq("id", cardId);
+    if (art.error) throw art.error;
+    const names = await admin.from("card_translations").insert([
+      { card_id: cardId, locale: "fr", name: "Panthère test", description: "Test." },
+      { card_id: cardId, locale: "en", name: "Test panther", description: "Test." },
+    ]);
+    if (names.error) throw names.error;
+    const author = await createPlayer({ display_name: "Annonceur" });
+    const slug = (await admin.from("cards").select("slug").eq("id", cardId).single()).data?.slug;
+    const drawId = randomUUID();
+    const base = {
+      kind: "mythic_pull",
+      author_id: author.id,
+      author_display_name: "Annonceur",
+      card_id: cardId,
+      card_slug: slug,
+      draw_id: drawId,
+    };
+    const inserted = await admin.from("salon_messages").insert([
+      { ...base, salon_locale: "fr", pull_count: 1 },
+      { ...base, salon_locale: "en", pull_count: 2 },
+    ]);
+    expect(inserted.error).toBeNull();
+
+    const english = (await fetchLatestSalonEntries(visitor, "en")).find(
+      (entry) => entry.kind === "mythic_pull" && entry.drawId === drawId,
+    );
+    const french = (await fetchLatestSalonEntries(visitor, "fr")).find(
+      (entry) => entry.kind === "mythic_pull" && entry.drawId === drawId,
+    );
+
+    expect(english).toMatchObject({
+      kind: "mythic_pull",
+      authorId: author.id,
+      quantity: 2,
+      card: {
+        id: cardId,
+        name: "Test panther",
+        imagePath: "test/salon-pull.png",
+        focusX: 20,
+        focusY: 80,
+      },
+    });
+    const farm = english?.kind === "mythic_pull" ? english.card.farmPerHour : Number.NaN;
+    expect(farm).toBeCloseTo(35.4, 1);
+    expect(french).toMatchObject({ quantity: 1, card: { name: "Panthère test" } });
   });
 });

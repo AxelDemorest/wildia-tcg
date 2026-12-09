@@ -268,12 +268,38 @@ describe("internal helpers", () => {
   it.each([
     "private.booster_shop_window()",
     "private.pick_shop_booster()",
-    "private.open_booster_for(uuid, uuid)",
+    "private.open_booster_for(uuid, uuid, text)",
     "private.guard_provider_identity()",
   ])("%s is executable by neither anon nor authenticated", (fn) => {
     const [row] = sql<{ anon: boolean; authenticated: boolean }>(
       `select has_function_privilege('anon', '${fn}', 'EXECUTE') as anon,
                 has_function_privilege('authenticated', '${fn}', 'EXECUTE') as authenticated`,
+    );
+
+    expect(row).toEqual({ anon: false, authenticated: false });
+  });
+});
+
+describe("the opening functions after the salon locale parameter (CYR-109)", () => {
+  // An old overload left behind would make a call without every argument ambiguous for PostgREST,
+  // and would still be granted as before.
+  it.each([
+    ["public", "open_booster_pack"],
+    ["public", "open_booster_shop_slot"],
+    ["private", "open_booster_for"],
+  ])("%s.%s exists in a single signature", (schema, name) => {
+    const [row] = sql<{ count: number }>(
+      `select count(*)::int as count from pg_proc
+       where pronamespace = '${schema}'::regnamespace and proname = '${name}'`,
+    );
+
+    expect(row.count).toBe(1);
+  });
+
+  it("open_booster_pack stays reserved to the server, with its new parameter", () => {
+    const [row] = sql<{ anon: boolean; authenticated: boolean }>(
+      `select has_function_privilege('anon', 'public.open_booster_pack(uuid, uuid, text)', 'EXECUTE') as anon,
+              has_function_privilege('authenticated', 'public.open_booster_pack(uuid, uuid, text)', 'EXECUTE') as authenticated`,
     );
 
     expect(row).toEqual({ anon: false, authenticated: false });
