@@ -111,3 +111,10 @@ describe("supabase/config.toml redirect allow-list", () => {
     expect(JSON.parse(line![1])).toEqual(["http://127.0.0.1:3000/**", "http://localhost:3000/**"]);
   });
 });
+
+// The salon (CYR-108) receives new messages through Realtime postgres_changes.
+describe("supabase/config.toml realtime", () => {
+  it("enables the Realtime service", () => {
+    expect(section("realtime")).toMatch(/^\s*enabled\s*=\s*true\s*(#.*)?$/m);
+  });
+});

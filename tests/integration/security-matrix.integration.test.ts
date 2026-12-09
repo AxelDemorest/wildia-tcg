@@ -241,6 +241,58 @@ describe("profiles", () => {
   });
 });
 
+describe("salon_messages", () => {
+  const body = `matrice ${randomUUID()}`;
+
+  beforeAll(async () => {
+    // The owner has a private profile: the thread must still show who wrote.
+    const { error } = await owner.client.rpc("send_salon_message", {
+      p_body: body,
+      p_locale: "fr",
+    });
+    if (error) throw error;
+  });
+
+  it("shows a message with its author_id to a visitor, another player and its author, even for a private profile", async () => {
+    for (const client of [visitor, other.client, owner.client]) {
+      const { data, error } = await client
+        .from("salon_messages")
+        .select("author_id, body")
+        .eq("body", body);
+      expect(error).toBeNull();
+      expect(data).toEqual([{ author_id: owner.id, body }]);
+    }
+  });
+
+  it("cannot be inserted directly by a visitor, another player or the author, with 42501", async () => {
+    for (const [client, authorId] of [
+      [visitor, owner.id],
+      [other.client, other.id],
+      [owner.client, owner.id],
+    ] as const) {
+      const { error } = await client.from("salon_messages").insert({
+        kind: "text",
+        salon_locale: "fr",
+        author_id: authorId,
+        author_display_name: "Faux",
+        body: "direct",
+      });
+      expect(error?.code).toBe("42501");
+    }
+  });
+
+  it("cannot be updated nor deleted by a visitor, another player or the author", async () => {
+    const before = await snapshot("salon_messages", "author_id", owner.id);
+
+    for (const client of [visitor, other.client, owner.client]) {
+      await client.from("salon_messages").update({ body: "modifié" }).eq("author_id", owner.id);
+      await client.from("salon_messages").delete().eq("author_id", owner.id);
+    }
+
+    expect(await snapshot("salon_messages", "author_id", owner.id)).toBe(before);
+  });
+});
+
 describe("user_cards of a public profile", () => {
   beforeAll(async () => {
     await grantCard(publicPlayer.id, cardId);

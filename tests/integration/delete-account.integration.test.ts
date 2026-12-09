@@ -112,6 +112,12 @@ describe("delete_player_account", () => {
         .from("profile_showcase_slots")
         .upsert({ profile_id: player.id, slot: 1, card_id: cardId });
       expect(showcase.error).toBeNull();
+      // A message in the salon, written through the player's own session.
+      const said = await player.client.rpc("send_salon_message", {
+        p_body: "Avant de partir",
+        p_locale: "fr",
+      });
+      expect(said.error).toBeNull();
       // A banner uploaded by their own session.
       const upload = await player.client.storage
         .from("profile-banners")
@@ -131,6 +137,7 @@ describe("delete_player_account", () => {
         "user_cards.user_id",
         "user_card_grants.user_id",
         "profile_showcase_slots.profile_id",
+        "salon_messages.author_id",
       ]) {
         expect(before[key], key).toBeGreaterThan(0);
       }
