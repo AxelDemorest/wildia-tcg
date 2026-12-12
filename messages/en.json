@@ -91,25 +91,19 @@
   "Chat": {
     "title": "English chat",
     "label": "Player chat",
-    "rarePull": "{rarity} pull",
-    "perHour": "/ h",
+    "feedLabel": "Chat messages",
     "placeholder": "Type a message…",
     "send": "Send",
-    "m1_user": "Lynx_Nomad",
-    "m1_text": "three boosters in a row and no rare… the savanna hates me",
-    "m2_user": "mara.wild",
-    "m2_text": "the red panda looks so good in person 😍",
-    "m3_user": "Okapi42",
-    "m3_text": "anyone seen a mythic this week?",
-    "m4_user": "SelvaJo",
-    "m4_text": "gg on that pull!!",
-    "m5_user": "fennec_fan",
-    "m5_text": "tip: keep your duplicates, they farm too",
-    "m6_user": "RedIbis",
-    "m6_text": "4 species left to finish the Arctic page",
-    "m7_user": "Taiga",
-    "m7_text": "the new card back is amazing",
-    "pullUser": "Koalaa"
+    "loginToWrite": "Sign in to write",
+    "error": {
+      "empty": "Write a message before sending.",
+      "too_long": "Your message is over 500 characters.",
+      "invalid_chars": "Your message contains a character that is not allowed (line break, tab…).",
+      "invalid": "Invalid message.",
+      "unauthenticated": "Sign in to write in the chat.",
+      "rate_limited": "Too many messages: wait a minute.",
+      "failed": "The message could not be sent. Try again."
+    }
   },
   "Economy": {
     "currencyShort": "coins",
@@ -399,6 +393,11 @@
       "too_large": "File too large (max 2 MB).",
       "invalid_type": "Unsupported format.",
       "failed": "Upload failed."
+    },
+    "privatePage": {
+      "title": "This profile is private",
+      "body": "This player has chosen not to show their profile.",
+      "back": "Back to home"
     }
   },
   "Legal": {

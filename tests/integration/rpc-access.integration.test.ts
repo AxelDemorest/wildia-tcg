@@ -41,10 +41,11 @@ describe("function privileges, for every function in public", () => {
     expect(callableBy("anon")).toEqual([]);
   });
 
-  it("players can only call get_booster_shop_offer, open_booster_shop_slot and sync_user_economy", () => {
+  it("players can only call get_booster_shop_offer, open_booster_shop_slot, send_salon_message and sync_user_economy", () => {
     expect(callableBy("authenticated")).toEqual([
       "get_booster_shop_offer",
       "open_booster_shop_slot",
+      "send_salon_message",
       "sync_user_economy",
     ]);
   });

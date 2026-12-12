@@ -91,25 +91,19 @@
   "Chat": {
     "title": "Salon francophone",
     "label": "Discussion des joueurs",
-    "rarePull": "Tirage {rarity}",
-    "perHour": "/ h",
+    "feedLabel": "Messages du salon",
     "placeholder": "Écrire un message…",
     "send": "Envoyer",
-    "m1_user": "Lynx_Nomade",
-    "m1_text": "trois boosters d’affilée sans rare… la savane me boude",
-    "m2_user": "mara.wild",
-    "m2_text": "le panda roux est trop beau en vrai 😍",
-    "m3_user": "Okapi42",
-    "m3_text": "quelqu’un a déjà vu un mythique cette semaine ?",
-    "m4_user": "SelvaJo",
-    "m4_text": "gg pour le tirage !!",
-    "m5_user": "fennec_fan",
-    "m5_text": "astuce : gardez vos doublons, ils farment aussi",
-    "m6_user": "Ibis.Rouge",
-    "m6_text": "il me manque 4 espèces pour finir la page Arctique",
-    "m7_user": "Taiga",
-    "m7_text": "le nouveau dos de carte est incroyable",
-    "pullUser": "Koalaa"
+    "loginToWrite": "Connectez-vous pour écrire",
+    "error": {
+      "empty": "Écrivez un message avant d’envoyer.",
+      "too_long": "Votre message dépasse 500 caractères.",
+      "invalid_chars": "Votre message contient un caractère non autorisé (retour à la ligne, tabulation…).",
+      "invalid": "Message invalide.",
+      "unauthenticated": "Connectez-vous pour écrire dans le salon.",
+      "rate_limited": "Trop de messages : patientez une minute.",
+      "failed": "Le message n’a pas pu être envoyé. Réessayez."
+    }
   },
   "Economy": {
     "currencyShort": "pièces",
@@ -399,6 +393,11 @@
       "too_large": "Fichier trop volumineux (max 2 Mo).",
       "invalid_type": "Format non supporté.",
       "failed": "Échec de l’envoi."
+    },
+    "privatePage": {
+      "title": "Ce profil est privé",
+      "body": "Ce joueur a choisi de ne pas afficher son profil.",
+      "back": "Retour à l’accueil"
     }
   },
   "Legal": {

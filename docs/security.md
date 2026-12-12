@@ -5,7 +5,7 @@
 | Client                                  | Où                                                                                    | Rôle                              |
 | --------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
 | Anon + cookies (`createClient`)         | Server Components, Server Actions joueur                                              | Respecte RLS, session utilisateur |
-| Browser anon (`lib/supabase/client.ts`) | Client Components si besoin                                                           | Jamais la service role            |
+| Browser anon (`lib/supabase/client.ts`) | Client Components si besoin (le fil du salon : `components/chat/salon-live-feed.tsx`)  | Jamais la service role            |
 | Service role (`createServiceClient`)    | Server Actions admin, seeds, webhooks, callback OAuth (écriture de `profiles.locale`) | Bypass RLS — **server-only**      |
 
 `createServiceClient` vit dans `lib/supabase/admin.ts` avec `import "server-only"`. Ne pas l’importer depuis un fichier `"use client"`.
@@ -100,6 +100,14 @@ create policy "rows_update_own"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 ```
+
+## Salon joueur (`salon_messages`, CYR-108)
+
+- Lecture publique (policy `salon_messages_select_public`, `anon` et `authenticated`) : le fil est affiché à tout visiteur, `author_id` compris, même quand le profil de l’auteur est privé. Le navigateur lit aussi la table en temps réel (Realtime `postgres_changes`, publication `supabase_realtime`) avec la clé anon.
+- Aucune écriture directe : `INSERT`, `UPDATE` et `DELETE` sont retirés à `anon` et `authenticated` (`42501`). Un message passe par `send_salon_message(p_body, p_locale)`, `SECURITY DEFINER`, `EXECUTE` pour `authenticated` seulement. L’auteur est `auth.uid()` (aucun paramètre d’auteur), le pseudo et l’avatar sont copiés de `profiles` à l’envoi et ne suivent plus le profil.
+- La fonction nettoie et contrôle le corps comme `lib/chat/message-schema.ts` (mêmes blancs retirés que `String.prototype.trim`, 1 à 500 caractères comptés en points de code, aucun caractère de contrôle) et refuse une langue autre que `fr` ou `en`.
+- Limite de 10 messages par minute et par auteur, appliquée dans cette fonction seulement (voir `docs/rate-limiting.md`).
+- `on delete cascade` sur l’auteur : supprimer un compte supprime ses messages.
 
 ## Migrations
 

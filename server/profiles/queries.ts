@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { PublicProfile } from "@/lib/profiles/types";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getFeaturedShowcaseCardId } from "@/server/profiles/showcase";
 
@@ -64,4 +65,18 @@ export async function getPublicProfileForViewer(
   const profile = await mapProfile(data as ProfileRow);
   if (!profile.is_public) return null;
   return profile;
+}
+
+/** Whether an account exists and is public, read without RLS: tells a private profile from an unknown identifier. */
+export async function getProfileAccessRow(
+  profileId: string,
+): Promise<{ id: string; is_public: boolean } | null> {
+  const { data, error } = await createServiceClient()
+    .from("profiles")
+    .select("id, is_public")
+    .eq("id", profileId)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return data;
 }

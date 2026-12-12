@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteStatsBar, SiteStatsBarShell } from "@/components/layout/site-stats-bar";
 import { SiteHeader } from "@/components/site-header";
 import { SiteHeaderSkeleton } from "@/components/site-header-skeleton";
+import { knownLocaleOrDefault } from "@/i18n/routing";
 
 type Props = {
   children: React.ReactNode;
@@ -40,7 +41,7 @@ export default async function SiteLayout({ children, params }: Props) {
               />
             }
           >
-            <SiteChat locale={locale} />
+            <SiteChat locale={knownLocaleOrDefault(locale)} />
           </Suspense>
         </SiteChatColumn>
       </div>
