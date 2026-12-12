@@ -1,13 +1,19 @@
 import { z } from "zod";
+import { salonLocaleSchema, type SalonLocale } from "@/lib/chat/salon";
 
 const index = z.string().regex(/^\d+$/).transform(Number).refine(Number.isSafeInteger);
 
 /** What the client sends to open an emplacement: the booster itself comes from the stored offre. */
 export const openShopSlotInputSchema = z.object({
-  locale: z.string(),
+  locale: salonLocaleSchema,
   windowIndex: index,
   slotIndex: index,
 });
+
+/** The arguments of the open_booster_shop_slot RPC; the locale names the salon the mythic pulls are announced in. */
+export function openShopSlotRpcArgs(windowIndex: number, slotIndex: number, locale: SalonLocale) {
+  return { p_window_index: windowIndex, p_slot_index: slotIndex, p_salon_locale: locale };
+}
 
 export type OpenShopSlotErrorCode =
   | "insufficient_balance"
@@ -35,7 +41,7 @@ export type OpenShopSlotDeps<T> = {
   /** true when the player is still under the limit. */
   checkRateLimit: (userId: string) => Promise<boolean>;
   /** Throws an Error carrying the RPC message when the opening is refused. */
-  openSlot: (windowIndex: number, slotIndex: number) => Promise<T>;
+  openSlot: (windowIndex: number, slotIndex: number, locale: SalonLocale) => Promise<T>;
   revalidate: (locale: string, userId: string) => void | Promise<void>;
 };
 
@@ -84,7 +90,7 @@ export async function runOpenShopSlot<T>(
   const { locale, windowIndex, slotIndex } = parsed.data;
   let result: T;
   try {
-    result = await deps.openSlot(windowIndex, slotIndex);
+    result = await deps.openSlot(windowIndex, slotIndex, locale);
   } catch (e) {
     return {
       ok: false,

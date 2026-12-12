@@ -11,6 +11,8 @@ type Props = { locale: SalonLocale };
 export async function SiteChat({ locale }: Props) {
   const t = await getTranslations("Chat");
   const tProfile = await getTranslations("Profile");
+  const tPull = await getTranslations("Chat.pull");
+  const tRarity = await getTranslations("Catalog.rarity");
   const [entries, user] = await Promise.all([listSalonEntries(locale).catch(() => []), getUser()]);
 
   return (
@@ -39,6 +41,11 @@ export async function SiteChat({ locale }: Props) {
         initialEntries={entries}
         anonymousName={tProfile("anonymousName")}
         feedLabel={t("feedLabel")}
+        pullLabels={{
+          title: tPull("title", { rarity: tRarity("mythic") }),
+          quantity: tPull.raw("quantity"),
+          perHour: tPull("perHour"),
+        }}
         composer={
           user
             ? {

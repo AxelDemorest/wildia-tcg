@@ -360,6 +360,30 @@ describe("Chat messages", () => {
     expect(title(fr)).not.toBe(title(en));
   });
 
+  it.each(
+    ["title", "quantity", "perHour"].flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s Chat.pull.%s message for the mythic pull announcement", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, `Chat.pull.${key}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it.each([["fr"], ["en"]])("has a %s Chat.pull.quantity that takes the count", (locale) => {
+    const text = messageAt(locale === "fr" ? fr : en, "Chat.pull.quantity");
+    expect(text).toContain("×{count}");
+  });
+
+  it.each([["fr"], ["en"]])("has a %s Chat.pull.title that takes the rarity", (locale) => {
+    const text = messageAt(locale === "fr" ? fr : en, "Chat.pull.title");
+    expect(text).toContain("{rarity}");
+  });
+
+  it.each([["fr"], ["en"]])('has a %s Chat.pull.perHour spelled "/ h" with a space', (locale) => {
+    expect(messageAt(locale === "fr" ? fr : en, "Chat.pull.perHour")).toBe("/ h");
+  });
+
   it("no longer holds the fake salon messages", () => {
     for (const messages of [fr, en]) {
       const keys = flatKeys((messages as Record<string, unknown>).Chat);
