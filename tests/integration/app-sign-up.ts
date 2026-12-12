@@ -3,11 +3,13 @@
  * the unconfirmed account of the address is deleted by the service role's
  * `delete_unconfirmed_account` function, then the sign-up goes through an anon client that uses
  * PKCE (like the app's server client). Rate limits always allow, the origin is the local site
- * unless `origin` says otherwise.
+ * unless `origin` says otherwise. The box is always ticked, and the acceptance is recorded the way
+ * the server does (an upsert of the current version).
  */
 import { createClient } from "@supabase/supabase-js";
 import { runEmailSignUp } from "@/lib/auth/email-sign-up";
-import { admin, trackUser } from "./supabase";
+import { CURRENT_LEGAL_VERSION } from "../../lib/legal/legal-version";
+import { admin, setAcceptedVersion, trackUser } from "./supabase";
 
 const SITE_ORIGIN = "http://127.0.0.1:3000";
 
@@ -37,12 +39,13 @@ export async function signUpLikeTheApp(form: {
     },
   );
   const result = await runEmailSignUp(
-    { returnTo: "", ...fields },
+    { returnTo: "", acceptTerms: "on", ...fields },
     {
       checkRateLimit: async () => true,
       checkAddressRateLimit: async () => true,
       getOrigin: async () => origin,
       logError: () => {},
+      recordAcceptance: (userId: string) => setAcceptedVersion(userId, CURRENT_LEGAL_VERSION),
       deleteUnconfirmedAccount: async (email: string) => {
         const { error } = await admin.rpc("delete_unconfirmed_account", { p_email: email });
         if (error) throw error;

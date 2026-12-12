@@ -134,6 +134,7 @@
     "resendFailed": "L’envoi du lien a échoué. Réessayez dans un instant.",
     "errorEmailNotConfirmed": "Votre mot de passe est bon, mais l’adresse n’est pas confirmée : confirmez votre adresse avec le lien reçu par e-mail.",
     "errorSignUpFailed": "L’inscription a échoué. Réessayez dans un instant.",
+    "errorTermsRequired": "Cochez la case pour vous inscrire : vous devez accepter les CGU et la politique de confidentialité.",
     "errorRateLimited": "Trop de tentatives. Patientez une minute.",
     "oauthError": {
       "access_denied": "Vous avez refusé l’accès à votre compte. Réessayez ou utilisez votre e-mail.",
@@ -141,6 +142,21 @@
       "account_refused": "Connexion refusée : votre e-mail n’est pas vérifié chez ce service, ou un compte avec mot de passe utilise déjà cette adresse. Connectez-vous avec votre e-mail et votre mot de passe.",
       "link_expired": "Connectez-vous avec votre e-mail et votre mot de passe : si l’adresse attend encore sa confirmation, vous pourrez recevoir un nouveau lien.",
       "failed": "La connexion a échoué. Réessayez."
+    },
+    "acceptTermsAge": "Le jeu est destiné aux 16 ans et plus.",
+    "acceptTermsHint": "Cochez la case pour continuer.",
+    "acceptTerms": "J’accepte les <terms>CGU</terms> et la <privacy>politique de confidentialité</privacy>",
+    "acceptance": {
+      "title": "Avant de jouer",
+      "newAccount": "Votre compte joueur est créé. Pour jouer, acceptez les CGU et la politique de confidentialité.",
+      "updated": "Les CGU ou la politique de confidentialité ont changé. La nouvelle version s’applique à partir du {date}. Pour continuer à jouer, acceptez les deux textes.",
+      "submit": "Accepter et continuer",
+      "error": {
+        "terms_required": "Cochez la case pour continuer : vous devez accepter les CGU et la politique de confidentialité.",
+        "unauthenticated": "Votre connexion a expiré. Connectez-vous de nouveau.",
+        "failed": "L’enregistrement a échoué. Réessayez dans un instant."
+      },
+      "signOut": "Se déconnecter"
     }
   },
   "Catalog": {

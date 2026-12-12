@@ -9,6 +9,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+// A relative path: Playwright loads this file too and does not resolve the "@" alias.
+import { CURRENT_LEGAL_VERSION } from "../../lib/legal/legal-version";
 
 if (!process.env.NEXT_PUBLIC_SUPABASE_URL && existsSync(".env.local")) {
   process.loadEnvFile(".env.local");
@@ -64,8 +66,14 @@ const createdBoosters: string[] = [];
  * Creates a confirmed user and returns a client signed in as that user, like the app's.
  * `metadata` is what a client may send at signup (raw_user_meta_data), e.g. display_name.
  * The e-mail's name part is 41 characters long, one more than a display name allows.
+ * The player has accepted the current CGU and privacy version (CYR-103), so no test of another
+ * feature is held on the écran d'acceptation. `acceptedVersion` is the version recorded instead
+ * (a `YYYY-MM-DD` date), or `null` for none, like an account created before the feature.
  */
-export async function createPlayer(metadata?: Record<string, unknown>): Promise<Player> {
+export async function createPlayer(
+  metadata?: Record<string, unknown>,
+  { acceptedVersion = CURRENT_LEGAL_VERSION }: { acceptedVersion?: string | null } = {},
+): Promise<Player> {
   const email = `test-${randomUUID()}@example.test`;
   const password = randomUUID();
   const { data, error } = await admin.auth.admin.createUser({
@@ -76,11 +84,45 @@ export async function createPlayer(metadata?: Record<string, unknown>): Promise<
   });
   if (error) throw error;
   createdUsers.push(data.user.id);
+  if (acceptedVersion !== null) await setAcceptedVersion(data.user.id, acceptedVersion);
 
   const client = createClient(url, anonKey, options);
   const { error: signInError } = await client.auth.signInWithPassword({ email, password });
   if (signInError) throw signInError;
   return { id: data.user.id, email, password, client };
+}
+
+/** Records `version` (`YYYY-MM-DD`) as the one the account accepted, as the server does (upsert). */
+export async function setAcceptedVersion(userId: string, version: string): Promise<void> {
+  const { error } = await admin
+    .from("legal_acceptances")
+    .upsert(
+      { user_id: userId, version, accepted_at: new Date().toISOString() },
+      { onConflict: "user_id" },
+    );
+  if (error) throw error;
+}
+
+/** When the account accepted its version (ISO timestamp), or `null` when none is recorded. */
+export async function acceptedAtOf(userId: string): Promise<string | null> {
+  const { data, error } = await admin
+    .from("legal_acceptances")
+    .select("accepted_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.accepted_at ?? null;
+}
+
+/** The version the account accepted (`YYYY-MM-DD`), or `null` when none is recorded. */
+export async function acceptedVersionOf(userId: string): Promise<string | null> {
+  const { data, error } = await admin
+    .from("legal_acceptances")
+    .select("version")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.version ?? null;
 }
 
 /**
