@@ -9,6 +9,7 @@ import {
   setBoosterDefinition,
   setEconomyConfigValue,
   type Player,
+  uniqueName,
 } from "../tests/integration/supabase";
 
 // The settings page of the espace administration (CYR-117): a super administrator changes the
@@ -101,7 +102,8 @@ const NO_BOOSTER_LEFT =
   "Au moins un booster doit rester actif, avec un poids boutique supérieur à 0.";
 
 test("a super administrator changes the farm multiplier", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staffName = uniqueName("Chef E2E");
+  const staff = await createPlayer({ display_name: staffName });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const m0 = await economyConfigValue("farm_global_multiplier");
@@ -142,7 +144,7 @@ test("a super administrator changes the farm multiplier", async ({ page }) => {
     const first = page.getByRole("table").locator("tbody tr").first();
     const cells = first.locator("td, th");
     await expect(cells.nth(0)).toHaveText(/^\d{1,2} \S+ \d{4}, \d{2}:\d{2}$/, { timeout: 20_000 });
-    await expect(cells.nth(1)).toHaveText("Chef E2E");
+    await expect(cells.nth(1)).toHaveText(staffName);
     await expect(cells.nth(2)).toHaveText("Multiplicateur du farm");
     await expect(cells.nth(3)).toHaveText(frNumber(m0));
     await expect(cells.nth(4)).toHaveText(frNumber(m1));
@@ -166,7 +168,8 @@ async function arrangeMultiplierChange(authorId: string, to: number): Promise<vo
 const firstRow = (page: Page) => page.getByRole("table").locator("tbody tr").first();
 
 test("a super administrator restores a change after confirming", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staffName = uniqueName("Chef E2E");
+  const staff = await createPlayer({ display_name: staffName });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const m0 = await economyConfigValue("farm_global_multiplier");
@@ -205,7 +208,7 @@ test("a super administrator restores a change after confirming", async ({ page }
     await expect(restored.nth(2)).toContainText("Restauration");
     await expect(restored.nth(3)).toHaveText(frNumber(m1));
     await expect(restored.nth(4)).toHaveText(frNumber(m0));
-    await expect(restored.nth(1)).toHaveText("Chef E2E");
+    await expect(restored.nth(1)).toHaveText(staffName);
 
     const arranged = page.getByRole("table").locator("tbody tr").nth(1).locator("td, th");
     await expect(arranged.nth(2)).toContainText("Multiplicateur du farm");
@@ -218,7 +221,7 @@ test("a super administrator restores a change after confirming", async ({ page }
 });
 
 test("a moderator has no Paramètres entry and is sent to the admin home", async ({ page }) => {
-  const moderator = await createPlayer({ display_name: "Modo E2E" });
+  const moderator = await createPlayer({ display_name: uniqueName("Modo E2E") });
   await addTeamMember(moderator.id, "moderator");
   await signIn(page, moderator);
 
@@ -243,7 +246,7 @@ test("a moderator has no Paramètres entry and is sent to the admin home", async
 test("an out-of-bounds multiplier is refused; the Boutique card saves the emplacements", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const m0 = await economyConfigValue("farm_global_multiplier");
@@ -289,7 +292,7 @@ test("an out-of-bounds multiplier is refused; the Boutique card saves the emplac
 });
 
 test("on a phone and in English", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const m0 = await economyConfigValue("farm_global_multiplier");
@@ -382,7 +385,7 @@ test("on a phone and in English", async ({ page }) => {
 });
 
 test("a super administrator changes the Premium price, then restores it", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const before = await boosterBySlug("premium");
@@ -432,7 +435,7 @@ test("a super administrator changes the Premium price, then restores it", async 
 test("the Boosters section shows the mockup's values, and saving a card updates the totals and the history", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
@@ -533,7 +536,7 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
 });
 
 test("a refused price is shown under the field, and nothing is written", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
@@ -563,7 +566,7 @@ test("a refused price is shown under the field, and nothing is written", async (
 test("six chances at 0 are refused with a message under the chances, and nothing is written", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
@@ -593,7 +596,7 @@ test("six chances at 0 are refused with a message under the chances, and nothing
 test("the last available booster cannot be switched off: the card says so and nothing is written", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
@@ -627,7 +630,7 @@ test("the last available booster cannot be switched off: the card says so and no
 test("restoring a value that would empty the shop is refused in the dialog, which stays open", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();

@@ -23,6 +23,7 @@ import {
   setShopSlot,
   shopSlotExhaustionOf,
   sql,
+  uniqueName,
   visitor,
   waitForShopWindowMargin,
   type Player,
@@ -50,9 +51,10 @@ async function expectSent(player: Player, body: string, locale = "fr") {
 
 describe("send_salon_message, a message of a player", () => {
   let player: Player;
+  const playerName = uniqueName("Joueur Salon");
 
   beforeAll(async () => {
-    player = await createPlayer({ display_name: "Joueur Salon" });
+    player = await createPlayer({ display_name: playerName });
     const { error } = await admin
       .from("profiles")
       .update({ avatar_url: AVATAR })
@@ -76,20 +78,21 @@ describe("send_salon_message, a message of a player", () => {
       authorId: player.id,
       kind: "text",
       body: "Salut",
-      authorName: "Joueur Salon",
+      authorName: playerName,
       authorAvatarUrl: AVATAR,
     });
   });
 
   it("keeps the name and the avatar of the day it was sent when the profile changes later", async () => {
-    const author = await createPlayer({ display_name: "Nom d'origine" });
+    const originalName = uniqueName("Origine");
+    const author = await createPlayer({ display_name: originalName });
     await admin.from("profiles").update({ avatar_url: AVATAR }).eq("id", author.id);
     await expectSent(author, "figé");
 
     const change = await admin
       .from("profiles")
       .update({
-        display_name: "Nouveau nom",
+        display_name: uniqueName("Nouveau"),
         avatar_url: "https://lh3.googleusercontent.com/a/autre",
       })
       .eq("id", author.id);
@@ -98,7 +101,7 @@ describe("send_salon_message, a message of a player", () => {
     const rows = await rowsOf(author.id);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
-      author_display_name: "Nom d'origine",
+      author_display_name: originalName,
       author_avatar_url: AVATAR,
     });
   });
@@ -109,7 +112,7 @@ describe("send_salon_message, one thread per locale", () => {
     ["fr", "en"],
     ["en", "fr"],
   ])("a message sent to %s is not in the %s thread", async (sent, other) => {
-    const author = await createPlayer({ display_name: "Polyglotte" });
+    const author = await createPlayer({ display_name: uniqueName("Polyglotte") });
     await expectSent(author, `thread ${sent}`, sent);
 
     const inSent = await visitor
@@ -157,7 +160,7 @@ describe("send_salon_message, what it refuses", () => {
   let player: Player;
 
   beforeAll(async () => {
-    player = await createPlayer({ display_name: "Rigoureux" });
+    player = await createPlayer({ display_name: uniqueName("Rigoureux") });
   });
 
   it.each([
@@ -196,7 +199,7 @@ describe("send_salon_message, what it refuses", () => {
     ["line and paragraph separators around the body", "\u2028Salut\u2029", "Salut"],
     ["a BOM around the body", "\ufeffSalut\ufeff", "Salut"],
   ])("trims %s like String.prototype.trim", async (_label, body, expected) => {
-    const author = await createPlayer({ display_name: "Trimmer" });
+    const author = await createPlayer({ display_name: uniqueName("Trimmer") });
 
     await expectSent(author, body);
 
@@ -206,7 +209,7 @@ describe("send_salon_message, what it refuses", () => {
   });
 
   it("accepts 500 emoji, counted as 500 characters", async () => {
-    const author = await createPlayer({ display_name: "Emoji" });
+    const author = await createPlayer({ display_name: uniqueName("Emoji") });
 
     await expectSent(author, "😀".repeat(500));
 
@@ -214,7 +217,7 @@ describe("send_salon_message, what it refuses", () => {
   });
 
   it("refuses an author passed by the caller and writes nothing in the name of another player", async () => {
-    const other = await createPlayer({ display_name: "Autre" });
+    const other = await createPlayer({ display_name: uniqueName("Autre") });
 
     const { error } = await player.client.rpc("send_salon_message", {
       p_body: "usurpation",
@@ -230,9 +233,11 @@ describe("send_salon_message, what it refuses", () => {
 
 describe("salon_messages, constraints (service role)", () => {
   let author: Player;
+  let constraintName: string;
 
   beforeAll(async () => {
-    author = await createPlayer({ display_name: "Contraintes" });
+    constraintName = uniqueName("Contraintes");
+    author = await createPlayer({ display_name: constraintName });
   });
 
   const text = { kind: "text", salon_locale: "fr", body: "ok" };
@@ -244,7 +249,7 @@ describe("salon_messages, constraints (service role)", () => {
   ])("refuses %s with 23514", async (_label, row) => {
     const { error } = await admin
       .from("salon_messages")
-      .insert({ ...row, author_id: author.id, author_display_name: "Contraintes" });
+      .insert({ ...row, author_id: author.id, author_display_name: constraintName });
 
     expect(error?.code).toBe("23514");
   });
@@ -253,7 +258,7 @@ describe("salon_messages, constraints (service role)", () => {
     const { error } = await admin.from("salon_messages").insert({
       ...text,
       author_id: author.id,
-      author_display_name: "Contraintes",
+      author_display_name: constraintName,
       pull_count: 2,
     });
 
@@ -269,7 +274,7 @@ describe("salon_messages, constraints (service role)", () => {
       kind: "mythic_pull",
       salon_locale: "fr",
       author_id: author.id,
-      author_display_name: "Contraintes",
+      author_display_name: constraintName,
       card_id: cardId,
       card_slug: card.data.slug,
       draw_id: randomUUID(),
@@ -281,8 +286,8 @@ describe("salon_messages, constraints (service role)", () => {
 
 describe("send_salon_message, the limit of 10 messages a minute", () => {
   it("accepts 10 messages, refuses the 11th with rate_limited and writes nothing, while another player still sends", async () => {
-    const talker = await createPlayer({ display_name: "Bavard" });
-    const neighbour = await createPlayer({ display_name: "Voisin" });
+    const talker = await createPlayer({ display_name: uniqueName("Bavard") });
+    const neighbour = await createPlayer({ display_name: uniqueName("Voisin") });
     for (let i = 1; i <= 10; i++) await expectSent(talker, `message ${i}`);
 
     const { error } = await send(talker, "message 11");
@@ -294,7 +299,7 @@ describe("send_salon_message, the limit of 10 messages a minute", () => {
   }, 60_000);
 
   it("lets exactly 10 of 15 simultaneous sends through, refuses the 5 others with rate_limited and writes 10 rows", async () => {
-    const burster = await createPlayer({ display_name: "Rafale" });
+    const burster = await createPlayer({ display_name: uniqueName("Rafale") });
 
     const results = await Promise.all(
       Array.from({ length: 15 }, (_, i) => send(burster, `rafale ${i}`)),
@@ -308,14 +313,15 @@ describe("send_salon_message, the limit of 10 messages a minute", () => {
   }, 60_000);
 
   it("does not count the messages older than a minute", async () => {
-    const author = await createPlayer({ display_name: "Ancien" });
+    const oldName = uniqueName("Ancien");
+    const author = await createPlayer({ display_name: oldName });
     const old = new Date(Date.now() - 2 * 60_000).toISOString();
     const inserted = await admin.from("salon_messages").insert(
       Array.from({ length: 10 }, (_, i) => ({
         kind: "text",
         salon_locale: "fr",
         author_id: author.id,
-        author_display_name: "Ancien",
+        author_display_name: oldName,
         body: `vieux ${i}`,
         created_at: old,
       })),
@@ -397,8 +403,9 @@ describe("salon retention, the hourly purge", () => {
   });
 
   it("deletes the texts and the mythic_pull entries, in both locales, older than 24 hours when the job command runs, and keeps the others", async () => {
-    const author = await createPlayer({ display_name: "Purgé" });
-    const { old, recent } = await seedAroundTheWindow(author.id, "Purgé");
+    const purgedName = uniqueName("Purgé");
+    const author = await createPlayer({ display_name: purgedName });
+    const { old, recent } = await seedAroundTheWindow(author.id, purgedName);
     expect(old).toHaveLength(2);
     expect(recent).toHaveLength(2);
     const [job] = sql<{ command: string }>(
@@ -416,9 +423,10 @@ describe("salon retention, the hourly purge", () => {
 
 describe("salon retention, the read window", () => {
   it("shows a visitor and a signed-in player only the entries of the last 24 hours", async () => {
-    const author = await createPlayer({ display_name: "Fenêtre" });
-    const reader = await createPlayer({ display_name: "Lecteur" });
-    const { recent } = await seedAroundTheWindow(author.id, "Fenêtre");
+    const windowName = uniqueName("Fenêtre");
+    const author = await createPlayer({ display_name: windowName });
+    const reader = await createPlayer({ display_name: uniqueName("Lecteur") });
+    const { recent } = await seedAroundTheWindow(author.id, windowName);
 
     for (const client of [visitor, reader.client]) {
       const seen = await client.from("salon_messages").select("id").eq("author_id", author.id);
@@ -436,7 +444,7 @@ const PULL_COST = 100;
 /** Gives the player the coins and a booster in an emplacement of their current offre; returns where. */
 async function playerWithBooster(
   rarityWeights: Record<string, number>,
-  { slots = 5, name = "Tireur" }: { slots?: number; name?: string } = {},
+  { slots = 5, name = uniqueName("Tireur") }: { slots?: number; name?: string } = {},
 ) {
   const player = await createPlayer({ display_name: name });
   const avatar = await admin.from("profiles").update({ avatar_url: AVATAR }).eq("id", player.id);
@@ -447,7 +455,7 @@ async function playerWithBooster(
   if (offer.error) throw offer.error;
   const windowIndex = parseBoosterShopOffer(offer.data).windowIndex;
   await setShopSlot(player.id, windowIndex, 0, boosterId);
-  return { player, boosterId, windowIndex, slotIndex: 0 };
+  return { player, name, boosterId, windowIndex, slotIndex: 0 };
 }
 
 async function openFromShop(
@@ -539,7 +547,7 @@ describe("a mythic pull announced in the salon, from the shop", () => {
   it("writes one announcement per distinct mythic card of the draw, with its quantity and the identity of the player, in the salon of the locale only", async () => {
     await createCard("mythic");
     await createCard("mythic");
-    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
+    const { player, name, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
 
     const result = await openFromShop(player, windowIndex, slotIndex, "fr");
 
@@ -553,7 +561,7 @@ describe("a mythic pull announced in the salon, from the shop", () => {
         kind: "mythic_pull",
         salon_locale: "fr",
         author_id: player.id,
-        author_display_name: "Tireur",
+        author_display_name: name,
         author_avatar_url: AVATAR,
         draw_id: result.drawId,
         body: null,
@@ -673,7 +681,7 @@ describe("a mythic pull announced in the salon, from the shop", () => {
 describe("open_booster_pack, the announcements written for the server", () => {
   it("writes no announcement without a salon locale", async () => {
     await createCard("mythic");
-    const player = await createPlayer({ display_name: "Sans salon" });
+    const player = await createPlayer({ display_name: uniqueName("Sans salon") });
     await giveCoins(player.id, 1000);
     const boosterId = await createBooster({ mythic: 1 }, PULL_COST, true, 3);
 
@@ -690,7 +698,8 @@ describe("open_booster_pack, the announcements written for the server", () => {
 
   it("writes the announcements in the salon of the locale, in the name of p_user_id", async () => {
     await createCard("mythic");
-    const player = await createPlayer({ display_name: "Pour le salon" });
+    const salonName = uniqueName("Pour le salon");
+    const player = await createPlayer({ display_name: salonName });
     await giveCoins(player.id, 1000);
     const boosterId = await createBooster({ mythic: 1 }, PULL_COST, true, 3);
 
@@ -708,7 +717,7 @@ describe("open_booster_pack, the announcements written for the server", () => {
       expect(row).toMatchObject({
         salon_locale: "en",
         author_id: player.id,
-        author_display_name: "Pour le salon",
+        author_display_name: salonName,
       });
     }
     expect(rows.reduce((sum, row) => sum + row.pull_count, 0)).toBe(3);
@@ -728,13 +737,14 @@ describe("the salon feed, an announcement read with its card", () => {
       { card_id: cardId, locale: "en", name: "Test panther", description: "Test." },
     ]);
     if (names.error) throw names.error;
-    const author = await createPlayer({ display_name: "Annonceur" });
+    const announcerName = uniqueName("Annonceur");
+    const author = await createPlayer({ display_name: announcerName });
     const slug = (await admin.from("cards").select("slug").eq("id", cardId).single()).data?.slug;
     const drawId = randomUUID();
     const base = {
       kind: "mythic_pull",
       author_id: author.id,
-      author_display_name: "Annonceur",
+      author_display_name: announcerName,
       card_id: cardId,
       card_slug: slug,
       draw_id: drawId,

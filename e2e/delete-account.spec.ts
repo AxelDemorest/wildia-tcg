@@ -8,6 +8,7 @@ import {
   createPlayer,
   withOnlySuperAdmins,
   type Player,
+  uniqueName,
 } from "../tests/integration/supabase";
 
 test.afterAll(cleanup);
@@ -40,7 +41,8 @@ test("a player deletes their account from the danger zone, is signed out on a co
   context,
 }) => {
   const texts = en.AccountDeletion;
-  const player = await createPlayer({ display_name: "Deleter E2E" });
+  const name = uniqueName("Deleter E2E");
+  const player = await createPlayer({ display_name: name });
   const bannerPath = `${player.id}/banner.png`;
   const upload = await player.client.storage
     .from("profile-banners")
@@ -94,7 +96,7 @@ test("a player deletes their account from the danger zone, is signed out on a co
     await expect(
       page.getByRole("banner").getByRole("link", { name: "Log in" }).first(),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Deleter E2E" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name })).toHaveCount(0);
     const cookies = await context.cookies();
     expect(cookies.filter((cookie) => /^sb-.*-auth-token/.test(cookie.name))).toEqual([]);
   });
@@ -119,7 +121,7 @@ test("the only super administrateur is refused with a clear message, and stays s
   page,
 }) => {
   const texts = fr.AccountDeletion;
-  const chief = await createPlayer({ display_name: "Chef E2E" });
+  const chief = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(chief.id, "super_admin");
 
   await withOnlySuperAdmins([chief.id], async () => {

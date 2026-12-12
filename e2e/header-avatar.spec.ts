@@ -1,5 +1,11 @@
 import { expect, test, type Locator, type Page } from "./fixtures";
-import { admin, cleanup, createPlayer, type Player } from "../tests/integration/supabase";
+import {
+  admin,
+  cleanup,
+  createPlayer,
+  type Player,
+  uniqueName,
+} from "../tests/integration/supabase";
 
 test.afterAll(cleanup);
 
@@ -64,12 +70,13 @@ test("a visitor sees the default image, then a signed-in player sees the Google 
     await expect(link.locator("img")).toHaveAttribute("src", new RegExp(DEFAULT_AVATAR_IN_SRC));
   });
 
-  const player = await createPlayer({ display_name: "Avatar E2E" });
+  const name = uniqueName("Avatar E2E");
+  const player = await createPlayer({ display_name: name });
   await setAvatar(player, GOOGLE_AVATAR);
 
   await test.step("the player sees their avatar in the header", async () => {
     await signIn(page, player);
-    const image = page.getByRole("button", { name: "Avatar E2E" }).locator("img");
+    const image = page.getByRole("button", { name }).locator("img");
     await expect(image).toHaveAttribute("src", new RegExp(GOOGLE_AVATAR_IN_SRC));
     await expectImageLoaded(image, GOOGLE_AVATAR);
   });
@@ -80,7 +87,8 @@ const HTTP_AVATAR = "http://lh3.googleusercontent.com/a/ACg8ocLe2e=s96-c";
 test("a profile avatar over http keeps the default image, with no image request for it", async ({
   page,
 }) => {
-  const player = await createPlayer({ display_name: "Avatar E2E" });
+  const name = uniqueName("Avatar E2E");
+  const player = await createPlayer({ display_name: name });
   await setAvatar(player, HTTP_AVATAR);
   const requested: string[] = [];
   page.on("request", (request) => {
@@ -90,7 +98,7 @@ test("a profile avatar over http keeps the default image, with no image request 
 
   await signIn(page, player);
 
-  const image = page.getByRole("button", { name: "Avatar E2E" }).locator("img");
+  const image = page.getByRole("button", { name }).locator("img");
   await expect(image).toHaveAttribute("src", new RegExp(DEFAULT_AVATAR_IN_SRC));
   await expectImageLoaded(image);
   expect(requested).toContain("/mock-avatar.jpg");
@@ -101,12 +109,13 @@ test("an avatar image that fails to load falls back to the default image", async
   await page.route(isGoogleAvatarRequest, (route) =>
     route.fulfill({ status: 404, contentType: "text/plain", body: "expired" }),
   );
-  const player = await createPlayer({ display_name: "Avatar E2E" });
+  const name = uniqueName("Avatar E2E");
+  const player = await createPlayer({ display_name: name });
   await setAvatar(player, GOOGLE_AVATAR);
 
   await signIn(page, player);
 
-  const image = page.getByRole("button", { name: "Avatar E2E" }).locator("img");
+  const image = page.getByRole("button", { name }).locator("img");
   await expect(image).toHaveAttribute("src", new RegExp(DEFAULT_AVATAR_IN_SRC), {
     timeout: 15_000,
   });

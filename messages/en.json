@@ -119,6 +119,10 @@
     "justFarmed": "+{amount} coins since your last visit"
   },
   "Auth": {
+    "displayName": "Display name",
+    "errorDisplayNameInvalid": "The display name must be 1 to 40 characters long.",
+    "errorDisplayNameReserved": "This display name is reserved: pick another one.",
+    "errorDisplayNameTaken": "This display name is already taken: pick another one.",
     "email": "Email",
     "password": "Password",
     "loginTitle": "Log in",
@@ -333,6 +337,11 @@
     "bannerUploading": "Uploading…",
     "bannerSaved": "Banner updated.",
     "bannerPreview": "Banner preview",
+    "pseudoBanner": {
+      "title": "Choose a display name",
+      "message": "Without one, you show up as “Player” across the site.",
+      "cta": "Choose my display name"
+    },
     "anonymousName": "Player",
     "noBio": "This player has not written a bio yet.",
     "editProfile": "Edit my profile",
@@ -374,6 +383,8 @@
     "error": {
       "invalid": "Invalid input.",
       "featured_not_owned": "You must own the selected showcase card.",
+      "display_name_taken": "This display name is already taken: pick another one.",
+      "display_name_reserved": "This display name is reserved: pick another one.",
       "showcase_not_owned": "You must own every card selected in the showcase.",
       "failed": "Could not save profile."
     },

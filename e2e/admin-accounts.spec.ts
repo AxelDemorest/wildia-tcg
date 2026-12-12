@@ -10,6 +10,7 @@ import {
   giveCoins,
   ledgerOf,
   type Player,
+  uniqueName,
 } from "../tests/integration/supabase";
 
 // The registry of registered accounts, read-only, as a team member sees it.
@@ -32,7 +33,7 @@ async function signIn(page: Page, player: Player) {
 test("a super admin finds an account", async ({ page }) => {
   const token = randomUUID().replaceAll("-", "").slice(0, 10);
   const target = await createPlayer({ display_name: `Cible ${token}` });
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
 
@@ -100,7 +101,7 @@ test("a super admin finds an account", async ({ page }) => {
 test("a viewer sees masked e-mails and searches by name only", async ({ page }) => {
   const token = randomUUID().replaceAll("-", "").slice(0, 10);
   const target = await createPlayer({ display_name: `Cible ${token}` });
-  const staff = await createPlayer({ display_name: "Lecteur E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Lecteur E2E") });
   await addTeamMember(staff.id, "viewer");
   await signIn(page, staff);
 
@@ -139,7 +140,7 @@ test("a viewer sees masked e-mails and searches by name only", async ({ page }) 
 test("a moderator finds an account by its full e-mail, in clear", async ({ page }) => {
   const token = randomUUID().replaceAll("-", "").slice(0, 10);
   const target = await createPlayer({ display_name: `Cible ${token}` });
-  const staff = await createPlayer({ display_name: "Modo E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Modo E2E") });
   await addTeamMember(staff.id, "moderator");
   await signIn(page, staff);
 
@@ -170,7 +171,7 @@ test("a moderator finds an account by its full e-mail, in clear", async ({ page 
 test("a super admin adds coins to an account", async ({ page }) => {
   const token = randomUUID().replaceAll("-", "").slice(0, 10);
   const target = await createPlayer({ display_name: `Cible ${token}` });
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
 
@@ -218,7 +219,7 @@ const REASON_ERROR = "Le motif ne doit pas dépasser 200 caractères.";
 async function superAdminOnTarget(page: Page, locale = "fr") {
   const token = randomUUID().replaceAll("-", "").slice(0, 10);
   const target = await createPlayer({ display_name: `Cible ${token}` });
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   await page.goto(`/${locale}/admin/accounts?q=${token}`);
@@ -429,7 +430,7 @@ test("a super admin pages through a search", async ({ page }) => {
   await createAccountsWithoutSignIn(51, (index) => ({
     display_name: `Page ${token} ${String(index + 1).padStart(2, "0")}`,
   }));
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
 
@@ -529,7 +530,7 @@ test("every coin gradient in the table has its own id", async ({ page }) => {
   await createAccountsWithoutSignIn(3, (index) => ({
     display_name: `Dore ${token} ${index + 1}`,
   }));
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
 

@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { signUpLikeTheApp } from "./app-sign-up";
 import { confirmLink, waitForMessage } from "./mailpit";
-import { cleanup } from "./supabase";
+import { cleanup, uniqueName } from "./supabase";
 
 afterAll(cleanup);
 
@@ -38,7 +38,13 @@ describe("confirmation mail", () => {
     async (locale, _case, origin) => {
       const email = `test-${randomUUID()}@example.test`;
 
-      const result = await signUpLikeTheApp({ locale, email, password: randomUUID(), origin });
+      const result = await signUpLikeTheApp({
+        locale,
+        email,
+        password: randomUUID(),
+        displayName: uniqueName("Courrier"),
+        origin,
+      });
       expect(result).toMatchObject({ ok: true });
 
       const message = await waitForMessage(email);

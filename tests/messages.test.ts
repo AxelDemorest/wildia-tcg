@@ -402,3 +402,34 @@ describe("Profile private page messages", () => {
     expect(typeof text === "string" && text.trim().length > 0).toBe(true);
   });
 });
+
+// Contract of CYR-121 (the pseudo is chosen, never derived from the e-mail): the sign-up field,
+// its errors, the settings errors and the global banner that invites a signed-in player without
+// a pseudo to choose one.
+describe("Display name messages", () => {
+  const keys = [
+    "Auth.displayName",
+    "Auth.errorDisplayNameInvalid",
+    "Auth.errorDisplayNameReserved",
+    "Auth.errorDisplayNameTaken",
+    "Profile.error.display_name_taken",
+    "Profile.error.display_name_reserved",
+    "Profile.pseudoBanner.title",
+    "Profile.pseudoBanner.message",
+    "Profile.pseudoBanner.cta",
+  ];
+
+  it.each(
+    keys.flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s message for %s", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, key);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it.each(keys)("has a %s message that differs between fr and en", (key) => {
+    expect(messageAt(fr, key)).not.toBe(messageAt(en, key));
+  });
+});

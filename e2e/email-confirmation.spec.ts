@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "./fixtures";
 import { waitForConfirmLink, waitForMessage } from "../tests/integration/mailpit";
-import { admin, adoptUserByEmail, cleanup, signUpPublicly } from "../tests/integration/supabase";
+import {
+  admin,
+  adoptUserByEmail,
+  cleanup,
+  signUpPublicly,
+  uniqueName,
+} from "../tests/integration/supabase";
 
 test.afterAll(cleanup);
 
@@ -18,6 +24,7 @@ async function afterMaxFrequency(email: string) {
 async function signUpFromForm(page: Page, path: string, email: string, password: string) {
   await page.goto(path);
   await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Pseudo", { exact: true }).fill(uniqueName("Testeur E2E"));
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "S'inscrire" }).click();
   await expect(page.getByRole("status").filter({ hasText: /vérifiez votre boîte/i })).toBeVisible();
@@ -33,6 +40,7 @@ test("a link opened in another browser opens a session there, and opened again i
   const email = `test-${randomUUID().slice(0, 8)}@example.test`;
   await page.goto("/en/signup");
   await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Display name", { exact: true }).fill(uniqueName("Tester E2E"));
   await page.getByLabel("Password").fill(randomUUID());
   await page.getByRole("button", { name: "Sign up" }).click();
   await expect(page.getByRole("status").filter({ hasText: /check your inbox/i })).toBeVisible();

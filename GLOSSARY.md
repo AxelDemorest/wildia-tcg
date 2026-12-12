@@ -82,6 +82,10 @@ _Avoid_: Collection (comme nom d’écran), binder
 Identité affichée d’un compte (nom, bio, bannière, carte vitrine) ; peut être rendu visible aux autres ou gardé privé par le titulaire.
 _Avoid_: Page user, profil compte
 
+**Pseudo** :
+Nom public qu’un joueur choisit lui-même (1 à 40 caractères), unique sans tenir compte de la casse, jamais tiré de son e-mail ; « Joueur » et « Player » sont réservés. Un joueur sans pseudo est affiché « Joueur » (« Player » en anglais) et un bandeau, sur tout le site, l’invite à en choisir un.
+_Avoid_: Nom d’utilisateur, display name
+
 **Visibilité du classeur (autres joueurs)** :
 Un visiteur ne peut parcourir le classeur d’un autre joueur (y compris en vitrine 3D) que si le profil de ce titulaire est **public** ; le titulaire accède toujours à son propre classeur, même profil privé.
 _Avoid_: Partage collection, toggle classeur

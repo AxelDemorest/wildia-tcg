@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
+import { PseudoBanner } from "@/components/layout/pseudo-banner";
 import { SiteChat } from "@/components/layout/site-chat";
 import { SiteChatColumn } from "@/components/layout/site-chat-column";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -24,6 +25,9 @@ export default async function SiteLayout({ children, params }: Props) {
       </Suspense>
       <Suspense fallback={<SiteHeaderSkeleton />}>
         <SiteHeader locale={locale} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PseudoBanner />
       </Suspense>
 
       <div data-site-frame className="flex flex-1 items-start gap-5 px-3 py-5 sm:px-5">

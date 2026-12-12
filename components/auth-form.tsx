@@ -23,6 +23,9 @@ export function AuthForm({ locale, mode, action, returnTo }: Props) {
     if (error === "rate_limited") return t("errorRateLimited");
     if (error === "failed") return t("errorSignUpFailed");
     if (error === "email_not_confirmed") return t("errorEmailNotConfirmed");
+    if (error === "display_name_invalid") return t("errorDisplayNameInvalid");
+    if (error === "display_name_reserved") return t("errorDisplayNameReserved");
+    if (error === "display_name_taken") return t("errorDisplayNameTaken");
     return error;
   }
 
@@ -46,10 +49,24 @@ export function AuthForm({ locale, mode, action, returnTo }: Props) {
     <>
       <form action={formAction} className="flex flex-col gap-4">
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
+        {mode === "signup" && (
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-white/85">
+            {t("displayName")}
+            <input
+              name="displayName"
+              defaultValue={state.typed?.displayName}
+              required
+              maxLength={40}
+              autoComplete="nickname"
+              className="rounded-md border border-border bg-background px-3 py-2.5 text-white placeholder:text-muted focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/30"
+            />
+          </label>
+        )}
         <label className="flex flex-col gap-1.5 text-sm font-medium text-white/85">
           {t("email")}
           <input
             name="email"
+            defaultValue={state.typed?.email}
             type="email"
             required
             autoComplete="email"

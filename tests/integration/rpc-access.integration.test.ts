@@ -2,6 +2,7 @@
  * Who may call the economy functions through the public API (POST /rest/v1/rpc/...).
  * Runs against the local Supabase: npm run test:integration (see docs/testing.md).
  */
+import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   addTeamMember,
@@ -271,6 +272,8 @@ describe("internal helpers", () => {
     "private.open_booster_for(uuid, uuid, text)",
     "private.guard_provider_identity()",
     "private.purge_salon_messages()",
+    "private.reset_email_derived_display_names()",
+    "private.dedupe_display_names()",
   ])("%s is executable by neither anon nor authenticated", (fn) => {
     const [row] = sql<{ anon: boolean; authenticated: boolean }>(
       `select has_function_privilege('anon', '${fn}', 'EXECUTE') as anon,
@@ -304,6 +307,42 @@ describe("the opening functions after the salon locale parameter (CYR-109)", () 
     );
 
     expect(row).toEqual({ anon: false, authenticated: false });
+  });
+});
+
+describe("display_name_taken (CYR-121)", () => {
+  // Would catch: a grant to anon or authenticated, which would let anyone probe the pseudos
+  // together with the unconfirmed addresses the function ignores.
+  it("cannot be called by a visitor", async () => {
+    const { data, error } = await visitor.rpc("display_name_taken", {
+      p_name: "Ada",
+      p_email: "nobody@example.test",
+    });
+
+    expect(error?.code).toBe("42501");
+    expect(data).toBeNull();
+  });
+
+  it("cannot be called by a signed-in player with their own client", async () => {
+    const player = await createPlayer();
+
+    const { data, error } = await player.client.rpc("display_name_taken", {
+      p_name: "Ada",
+      p_email: "nobody@example.test",
+    });
+
+    expect(error?.code).toBe("42501");
+    expect(data).toBeNull();
+  });
+
+  it("still works for the server (service role)", async () => {
+    const { data, error } = await admin.rpc("display_name_taken", {
+      p_name: `Libre ${randomUUID()}`.slice(0, 40),
+      p_email: "nobody@example.test",
+    });
+
+    expect(error).toBeNull();
+    expect(data).toBe(false);
   });
 });
 

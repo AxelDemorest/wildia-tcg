@@ -119,6 +119,10 @@
     "justFarmed": "+{amount} pièces depuis votre dernière visite"
   },
   "Auth": {
+    "displayName": "Pseudo",
+    "errorDisplayNameInvalid": "Le pseudo doit faire de 1 à 40 caractères.",
+    "errorDisplayNameReserved": "Ce pseudo est réservé : choisissez-en un autre.",
+    "errorDisplayNameTaken": "Ce pseudo est déjà pris : choisissez-en un autre.",
     "email": "E-mail",
     "password": "Mot de passe",
     "loginTitle": "Connexion",
@@ -333,6 +337,11 @@
     "bannerUploading": "Envoi…",
     "bannerSaved": "Bannière mise à jour.",
     "bannerPreview": "Aperçu bannière",
+    "pseudoBanner": {
+      "title": "Choisissez un pseudo",
+      "message": "Sans pseudo, vous apparaissez comme « Joueur » sur tout le site.",
+      "cta": "Choisir mon pseudo"
+    },
     "anonymousName": "Joueur",
     "noBio": "Ce joueur n’a pas encore rédigé de bio.",
     "editProfile": "Modifier mon profil",
@@ -374,6 +383,8 @@
     "error": {
       "invalid": "Données invalides.",
       "featured_not_owned": "Vous devez posséder la carte vitrine choisie.",
+      "display_name_taken": "Ce pseudo est déjà pris : choisissez-en un autre.",
+      "display_name_reserved": "Ce pseudo est réservé : choisissez-en un autre.",
       "showcase_not_owned": "Vous devez posséder chaque carte choisie dans la vitrine.",
       "failed": "Impossible d’enregistrer le profil."
     },

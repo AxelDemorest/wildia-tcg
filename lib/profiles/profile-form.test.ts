@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { BIO_MAX, DISPLAY_NAME_MAX, parseProfileForm } from "@/lib/profiles/profile-form";
+import {
+  BIO_MAX,
+  DISPLAY_NAME_MAX,
+  displayNameSchema,
+  parseProfileForm,
+} from "@/lib/profiles/profile-form";
 
 const CARD_A = "0b3a6f1e-2c4d-4e5f-8a9b-1c2d3e4f5a6b";
 const CARD_B = "1b4b7f2e-3d5e-4f6a-9b0c-2d3e4f5a6b7c";
@@ -63,9 +68,13 @@ describe("parseProfileForm", () => {
 
   it("refuses a display name or a bio over the limit", () => {
     expect(
-      parseProfileForm(form({ displayName: "x".repeat(DISPLAY_NAME_MAX + 1), ...emptyShowcaseFields() })),
+      parseProfileForm(
+        form({ displayName: "x".repeat(DISPLAY_NAME_MAX + 1), ...emptyShowcaseFields() }),
+      ),
     ).toBeNull();
-    expect(parseProfileForm(form({ bio: "x".repeat(BIO_MAX + 1), ...emptyShowcaseFields() }))).toBeNull();
+    expect(
+      parseProfileForm(form({ bio: "x".repeat(BIO_MAX + 1), ...emptyShowcaseFields() })),
+    ).toBeNull();
   });
 
   it("refuses an invalid showcase card id or duplicate slots", () => {
@@ -86,5 +95,36 @@ describe("parseProfileForm", () => {
         }),
       ),
     ).toBeNull();
+  });
+});
+
+// The contract: `displayNameSchema` (exported by lib/profiles/profile-form.ts) is the one rule of
+// a chosen display name, shared by the sign-up and the settings: trimmed, 1 to 40 characters,
+// and neither "Joueur" nor "Player" whatever the case.
+describe("displayNameSchema", () => {
+  it("trims a valid display name", () => {
+    expect(displayNameSchema.parse("  Léa la loutre ")).toBe("Léa la loutre");
+  });
+
+  it.each([
+    ["blank", "   "],
+    ["41 characters long", "x".repeat(DISPLAY_NAME_MAX + 1)],
+    ["Joueur", "Joueur"],
+    ["joueur in lower case", "joueur"],
+    ["PLAYER in upper case", "PLAYER"],
+    ["Player with spaces around", "  Player  "],
+  ])("refuses a display name that is %s", (_label, name) => {
+    expect(displayNameSchema.safeParse(name).success).toBe(false);
+  });
+
+  it("accepts a name that only contains a reserved name", () => {
+    expect(displayNameSchema.safeParse("Joueur 2").success).toBe(true);
+    expect(displayNameSchema.safeParse("Player One").success).toBe(true);
+  });
+});
+
+describe("parseProfileForm with a reserved display name", () => {
+  it.each(["Joueur", "player", " PLAYER "])("refuses %j", (name) => {
+    expect(parseProfileForm(form({ displayName: name, ...emptyShowcaseFields() }))).toBeNull();
   });
 });

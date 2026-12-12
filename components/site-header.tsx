@@ -11,14 +11,14 @@ import { SiteNavPills, type SiteNavItem } from "@/components/layout/site-nav-pil
 import { LocaleSelect } from "@/components/locale-switcher";
 import { BellIcon, BoosterIcon, CatalogIcon, HomeIcon, ProfileIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 
 type Props = { locale: string };
 
 export async function SiteHeader({ locale }: Props) {
   const t = await getTranslations("Home");
   const tLayout = await getTranslations("Layout");
-  const user = await getUser();
+  const user = await getRequestUser();
 
   const navItems: SiteNavItem[] = [
     { href: "/", label: t("navHome"), icon: <HomeIcon />, exact: true },
@@ -76,7 +76,7 @@ export async function SiteHeader({ locale }: Props) {
                 <BellIcon />
               </span>
               <Suspense fallback={<HeaderProfileSkeleton />}>
-                <HeaderProfile userId={user.id} locale={locale} email={user.email} />
+                <HeaderProfile userId={user.id} locale={locale} />
               </Suspense>
             </>
           ) : (

@@ -17,6 +17,7 @@ import {
   giveCoins,
   setShopSlot,
   sql,
+  uniqueName,
   waitForShopWindowMargin,
   withOnlySuperAdmins,
   type Player,
@@ -70,8 +71,8 @@ describe("delete_player_account", () => {
   beforeAll(() => waitForShopWindowMargin(30), 45_000);
 
   it("removes the account and every row referencing it, whatever the player did, and spares another player", async () => {
-    const player = await createPlayer({ display_name: "A supprimer" });
-    const other = await createPlayer({ display_name: "Reste" });
+    const player = await createPlayer({ display_name: uniqueName("A supprimer") });
+    const other = await createPlayer({ display_name: uniqueName("Reste") });
     const admins = await createPlayer();
     const bannerPath = `${player.id}/banner.png`;
 
@@ -193,8 +194,8 @@ describe("delete_player_account", () => {
 
 describe("delete_player_account, the last super administrateur", () => {
   async function superAdminPair(): Promise<[Player, Player]> {
-    const first = await createPlayer({ display_name: "Chef un" });
-    const second = await createPlayer({ display_name: "Chef deux" });
+    const first = await createPlayer({ display_name: uniqueName("Chef un") });
+    const second = await createPlayer({ display_name: uniqueName("Chef deux") });
     await addTeamMember(first.id, "super_admin");
     await addTeamMember(second.id, "super_admin");
     return [first, second];

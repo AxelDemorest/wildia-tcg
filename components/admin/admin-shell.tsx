@@ -36,7 +36,7 @@ export async function AdminShell({ locale, session, children }: Props) {
   const t = await getTranslations("Admin");
   // A failed profile read only costs the display name, as in the site header.
   const profile = await getOwnProfile(session.id).catch(() => null);
-  const memberName = displayLabel(profile?.display_name, session.email, t("fallbackMemberName"));
+  const memberName = displayLabel(profile?.display_name, t("fallbackMemberName"));
 
   const navItems: AdminNavItem[] = [
     { href: "/admin", label: t("nav.home"), icon: <AdminHomeIcon /> },

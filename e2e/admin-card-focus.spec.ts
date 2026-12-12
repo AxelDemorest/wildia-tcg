@@ -7,6 +7,7 @@ import {
   createCatalogCard,
   createPlayer,
   type Player,
+  uniqueName,
 } from "../tests/integration/supabase";
 
 test.afterAll(cleanup);
@@ -28,7 +29,7 @@ const adminNav = (page: Page) => page.getByRole("navigation", { name: "Espace ad
 test("a super administrator opens the illustration focus page and saves a point", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   const cardId = await createCatalogCard("common", "Lynx du test");
   const imagePath = `cards/test-${cardId}.webp`;
@@ -99,7 +100,7 @@ test("a super administrator opens the illustration focus page and saves a point"
 });
 
 test("a moderator has no Illustrations entry and is sent to the admin home", async ({ page }) => {
-  const moderator = await createPlayer({ display_name: "Modo E2E" });
+  const moderator = await createPlayer({ display_name: uniqueName("Modo E2E") });
   await addTeamMember(moderator.id, "moderator");
   await signIn(page, moderator);
 
