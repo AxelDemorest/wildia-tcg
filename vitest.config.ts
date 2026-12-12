@@ -4,6 +4,8 @@ import path from "node:path";
 export default defineConfig({
   test: {
     environment: "node",
+    // next-intl imports "next/server" without extension; inline it so Vite resolves it (tests/proxy-coming-soon.test.ts).
+    server: { deps: { inline: ["next-intl"] } },
     include: ["lib/**/*.test.ts", "tests/**/*.test.ts"],
     exclude: ["node_modules/**", "**/*.integration.test.ts"],
     env: {
