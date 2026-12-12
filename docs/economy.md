@@ -18,7 +18,7 @@ Le solde affiché est **toujours** `SUM(currency_ledger.amount)` pour l’utilis
 5. Si `accrued > 0`, insert ledger `farm_accrual` + metadata (`delta_seconds`, `farm_rate_per_sec`).
 6. Met `last_economy_sync_at = now()`.
 
-Pas de cron par joueur : le farm offline est rattrapé au prochain sync.
+Pas de cron par joueur : le farm offline est rattrapé au prochain sync. Le seul cron est la purge horaire du salon (`pg_cron`, CYR-110), qui ne touche ni pièces ni farm.
 
 Le multiplicateur est lu à chaque sync et s’applique à tout `Δt`, le temps écoulé depuis la dernière synchronisation du joueur : un changement vaut donc aussi pour le temps d’avant le changement. Un joueur absent trois jours reçoit ces trois jours au multiplicateur en vigueur à son retour (choix accepté, CYR-117).
 

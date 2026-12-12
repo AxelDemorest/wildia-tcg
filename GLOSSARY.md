@@ -214,6 +214,10 @@ _Avoid_: Chat (pour le fil lui-même), forum, messagerie privée
 Entrée du salon écrite par l’ouverture d’un booster, dans le salon de la langue de l’interface du joueur, pour chaque espèce mythique tirée (« ×N » si elle est sortie N fois dans le même tirage). Elle ne se crée pas à la main, ne compte pas dans la limite de messages et garde le pseudo et l’avatar du joueur au moment du tirage.
 _Avoid_: Notification, message système
 
+**Rétention du salon** :
+Durée de conservation du fil du salon : 24 heures. Passé ce délai, une entrée (message ou annonce) n’est plus lisible par personne sauf le serveur, et une purge horaire la supprime définitivement.
+_Avoid_: Archivage, historique du salon
+
 ## Pages légales et concours
 
 **Page légale** :

@@ -348,6 +348,87 @@ describe("salon_messages, Realtime and indexes", () => {
   });
 });
 
+// The retention of the salon (CYR-110): 24 hours, purged every hour by pg_cron and hidden by RLS.
+
+const PURGE_JOB = "purge-salon-messages";
+
+/**
+ * Writes four entries of the author, aged with the clock of the database (never the one of Node):
+ * two just over 24 hours old (a French text, an English mythic_pull) and two just under (an
+ * English text, a French mythic_pull). Returns the ids of each pair.
+ */
+async function seedAroundTheWindow(authorId: string, name: string) {
+  const cardId = await createCard("mythic");
+  const card = await admin.from("cards").select("slug").eq("id", cardId).single();
+  if (card.error) throw card.error;
+  const rows = sql<{ id: string; age: "old" | "recent" }>(
+    `with inserted as (
+       insert into public.salon_messages
+         (kind, salon_locale, author_id, author_display_name, body, card_id, card_slug, draw_id, created_at)
+       values
+         ('text', 'fr', '${authorId}', '${name}', 'vieux texte', null, null, null, now() - interval '24 hours 5 minutes'),
+         ('mythic_pull', 'en', '${authorId}', '${name}', null, '${cardId}', '${card.data.slug}', gen_random_uuid(), now() - interval '24 hours 5 minutes'),
+         ('text', 'en', '${authorId}', '${name}', 'texte récent', null, null, null, now() - interval '23 hours 55 minutes'),
+         ('mythic_pull', 'fr', '${authorId}', '${name}', null, '${cardId}', '${card.data.slug}', gen_random_uuid(), now() - interval '23 hours 55 minutes')
+       returning id, created_at
+     )
+     select id, case when created_at < now() - interval '24 hours' then 'old' else 'recent' end as age
+     from inserted`,
+  );
+  return {
+    old: rows.filter((row) => row.age === "old").map((row) => row.id),
+    recent: rows.filter((row) => row.age === "recent").map((row) => row.id),
+  };
+}
+
+async function surviving(ids: string[]) {
+  const { data, error } = await admin.from("salon_messages").select("id").in("id", ids);
+  if (error) throw error;
+  return (data ?? []).map((row) => row.id).sort();
+}
+
+describe("salon retention, the hourly purge", () => {
+  it("has exactly one active job purge-salon-messages, every hour, run by postgres", () => {
+    const jobs = sql<{ schedule: string; active: boolean; username: string }>(
+      `select schedule, active, username from cron.job where jobname = '${PURGE_JOB}'`,
+    );
+
+    expect(jobs).toEqual([{ schedule: "0 * * * *", active: true, username: "postgres" }]);
+  });
+
+  it("deletes the texts and the mythic_pull entries, in both locales, older than 24 hours when the job command runs, and keeps the others", async () => {
+    const author = await createPlayer({ display_name: "Purgé" });
+    const { old, recent } = await seedAroundTheWindow(author.id, "Purgé");
+    expect(old).toHaveLength(2);
+    expect(recent).toHaveLength(2);
+    const [job] = sql<{ command: string }>(
+      `select command from cron.job where jobname = '${PURGE_JOB}'`,
+    );
+    expect(job).toBeDefined();
+
+    const [result] = sql<Record<string, unknown>>(job.command);
+
+    expect(await surviving(old)).toEqual([]);
+    expect(await surviving(recent)).toEqual([...recent].sort());
+    expect(Number(Object.values(result)[0])).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("salon retention, the read window", () => {
+  it("shows a visitor and a signed-in player only the entries of the last 24 hours", async () => {
+    const author = await createPlayer({ display_name: "Fenêtre" });
+    const reader = await createPlayer({ display_name: "Lecteur" });
+    const { recent } = await seedAroundTheWindow(author.id, "Fenêtre");
+
+    for (const client of [visitor, reader.client]) {
+      const seen = await client.from("salon_messages").select("id").eq("author_id", author.id);
+
+      expect(seen.error).toBeNull();
+      expect((seen.data ?? []).map((row) => row.id).sort()).toEqual([...recent].sort());
+    }
+  });
+});
+
 // The announcements of the mythic pulls (CYR-109): written by the opening itself, in its transaction.
 
 const PULL_COST = 100;
