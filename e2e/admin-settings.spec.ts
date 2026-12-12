@@ -54,9 +54,21 @@ const EN_RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
 
 type BoosterSnapshot = Awaited<ReturnType<typeof boosterBySlug>>;
 
-/** Every value of the two real boosters, to put them back (they are global to the database). */
+const PRODUCT_BOOSTER_SLUGS = [
+  "standard",
+  "premium",
+  "elite",
+  "prestige",
+  "apex",
+  "relic",
+] as const;
+
+/** Every value of the product boosters, to put them back (they are global to the database). */
 async function snapshotBoosters() {
-  return { standard: await boosterBySlug("standard"), premium: await boosterBySlug("premium") };
+  const entries = await Promise.all(
+    PRODUCT_BOOSTER_SLUGS.map(async (slug) => [slug, await boosterBySlug(slug)] as const),
+  );
+  return Object.fromEntries(entries) as Record<(typeof PRODUCT_BOOSTER_SLUGS)[number], BoosterSnapshot>;
 }
 
 async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<void> {
@@ -69,21 +81,63 @@ async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<vo
   });
 }
 
-/** The values of the validated mockup (Standard 150 coins, weight 70; Premium 500, weight 30). */
+async function putAllBoostersBack(
+  original: Awaited<ReturnType<typeof snapshotBoosters>>,
+): Promise<void> {
+  await Promise.all(PRODUCT_BOOSTER_SLUGS.map((slug) => putBoosterBack(slug, original[slug])));
+}
+
+/** Seeded product values (weights sum to 100). */
 async function setMockupValues(): Promise<void> {
+  const premiumWeights = {
+    common: 35,
+    uncommon: 30,
+    rare: 20,
+    epic: 10,
+    legendary: 5,
+    mythic: 0,
+  };
   await setBoosterDefinition("standard", {
     costCoins: 150,
     slots: 5,
-    shopWeight: 70,
+    shopWeight: 550,
     isActive: true,
     rarityWeights: { common: 55, uncommon: 28, rare: 12, epic: 4, legendary: 1, mythic: 0 },
   });
   await setBoosterDefinition("premium", {
     costCoins: 500,
     slots: 5,
-    shopWeight: 30,
+    shopWeight: 250,
     isActive: true,
-    rarityWeights: { common: 35, uncommon: 30, rare: 20, epic: 10, legendary: 5, mythic: 0 },
+    rarityWeights: premiumWeights,
+  });
+  await setBoosterDefinition("elite", {
+    costCoins: 1500,
+    slots: 5,
+    shopWeight: 100,
+    isActive: true,
+    rarityWeights: premiumWeights,
+  });
+  await setBoosterDefinition("prestige", {
+    costCoins: 4000,
+    slots: 5,
+    shopWeight: 20,
+    isActive: true,
+    rarityWeights: premiumWeights,
+  });
+  await setBoosterDefinition("apex", {
+    costCoins: 10000,
+    slots: 5,
+    shopWeight: 5,
+    isActive: true,
+    rarityWeights: premiumWeights,
+  });
+  await setBoosterDefinition("relic", {
+    costCoins: 25000,
+    slots: 5,
+    shopWeight: 1,
+    isActive: true,
+    rarityWeights: premiumWeights,
   });
 }
 
@@ -453,13 +507,54 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
       .getByRole("article")
       .getByRole("heading", { level: 3 })
       .allTextContents();
-    expect(headings).toEqual(["Standard", "Premium"]);
+    expect(headings).toEqual(["Standard", "Premium", "Élite", "Prestige", "Apex", "Relique"]);
 
     const standard = boosterCard(page, "Standard");
     const premium = boosterCard(page, "Premium");
+    const shopWeightTotal = 550 + 250 + 100 + 20 + 5 + 1;
     const mockup = [
-      { card: standard, price: "150", weight: "70", chances: [55, 28, 12, 4, 1, 0], share: "70" },
-      { card: premium, price: "500", weight: "30", chances: [35, 30, 20, 10, 5, 0], share: "30" },
+      {
+        card: standard,
+        price: "150",
+        weight: "550",
+        chances: [55, 28, 12, 4, 1, 0],
+        share: frShare(550, shopWeightTotal),
+      },
+      {
+        card: premium,
+        price: "500",
+        weight: "250",
+        chances: [35, 30, 20, 10, 5, 0],
+        share: frShare(250, shopWeightTotal),
+      },
+      {
+        card: boosterCard(page, "Élite"),
+        price: "1500",
+        weight: "100",
+        chances: [35, 30, 20, 10, 5, 0],
+        share: frShare(100, shopWeightTotal),
+      },
+      {
+        card: boosterCard(page, "Prestige"),
+        price: "4000",
+        weight: "20",
+        chances: [35, 30, 20, 10, 5, 0],
+        share: frShare(20, shopWeightTotal),
+      },
+      {
+        card: boosterCard(page, "Apex"),
+        price: "10000",
+        weight: "5",
+        chances: [35, 30, 20, 10, 5, 0],
+        share: frShare(5, shopWeightTotal),
+      },
+      {
+        card: boosterCard(page, "Relique"),
+        price: "25000",
+        weight: "1",
+        chances: [35, 30, 20, 10, 5, 0],
+        share: frShare(1, shopWeightTotal),
+      },
     ];
     for (const { card: booster, price, weight, chances, share } of mockup) {
       await expect(booster.getByRole("switch", { name: "Actif" })).toHaveAttribute(
@@ -473,7 +568,7 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
         "5",
       );
       await expect(booster.getByRole("spinbutton", { name: "Poids boutique" })).toHaveValue(weight);
-      await expect(booster.getByText(`${share} % des emplacements`)).toBeVisible();
+      await expect(booster.getByText(`${share} des emplacements`)).toBeVisible();
       // Each chance's percentage is the description of its field.
       const total = chances.reduce((sum, chance) => sum + chance, 0);
       for (const [index, label] of FR_RARITIES.entries()) {
@@ -510,9 +605,9 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
       "aria-checked",
       "false",
     );
-    // A booster that is off leaves the emplacements to the others.
-    await expect(standard.getByText("0 % des emplacements")).toBeVisible();
-    await expect(premium.getByText("100 % des emplacements")).toBeVisible();
+    // A booster that is off leaves the emplacements to the others (weights sum 376).
+    await expect(standard.getByText(`${frShare(0, 376)} des emplacements`)).toBeVisible();
+    await expect(premium.getByText(`${frShare(250, 376)} des emplacements`)).toBeVisible();
 
     const rows = page.getByRole("table").locator("tbody tr");
     const rowOf = (label: string) =>
@@ -527,8 +622,7 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
     // Nothing else changed: no row for the unchanged values.
     expect(await changeCount(staff.id)).toBe(3);
   } finally {
-    await putBoosterBack("standard", original.standard);
-    await putBoosterBack("premium", original.premium);
+    await putAllBoostersBack(original);
   }
 });
 
@@ -600,7 +694,10 @@ test("the last available booster cannot be switched off: the card says so and no
 
   try {
     await setMockupValues();
-    await setBoosterDefinition("standard", { isActive: false });
+    // Leave Premium alone so switching it off would empty the shop.
+    for (const slug of ["standard", "elite", "prestige", "apex", "relic"] as const) {
+      await setBoosterDefinition(slug, { isActive: false });
+    }
     await page.goto("/fr/admin/settings");
 
     // An inactive booster stays listed, so it can be switched on again.
@@ -619,8 +716,7 @@ test("the last available booster cannot be switched off: the card says so and no
     expect((await boosterBySlug("premium")).isActive).toBe(true);
     expect(await changeCount(staff.id)).toBe(0);
   } finally {
-    await putBoosterBack("standard", original.standard);
-    await putBoosterBack("premium", original.premium);
+    await putAllBoostersBack(original);
   }
 });
 
@@ -634,12 +730,15 @@ test("restoring a value that would empty the shop is refused in the dialog, whic
 
   try {
     await setMockupValues();
-    // The row "Premium · poids boutique 0 -> 30", then Standard switched off: restoring the row
+    for (const slug of ["elite", "prestige", "apex", "relic"] as const) {
+      await setBoosterDefinition(slug, { isActive: false, shopWeight: 0 });
+    }
+    // The row "Premium · poids boutique 0 -> 250", then Standard switched off: restoring the row
     // would leave no booster available.
     await setBoosterDefinition("premium", { shopWeight: 0 });
     const { error } = await admin.rpc("admin_set_booster_definition", {
       p_slug: "premium",
-      p_changes: { shop_weight: 30 },
+      p_changes: { shop_weight: 250 },
       p_author_id: staff.id,
       p_restored_from: null,
     });
@@ -656,11 +755,10 @@ test("restoring a value that would empty the shop is refused in the dialog, whic
 
     await expect(dialog.getByText(NO_BOOSTER_LEFT)).toBeVisible({ timeout: 20_000 });
     await expect(dialog).toBeVisible();
-    expect((await boosterBySlug("premium")).shopWeight).toBe(30);
+    expect((await boosterBySlug("premium")).shopWeight).toBe(250);
     // Only the row arranged above: the refused restore wrote none.
     expect(await changeCount(staff.id)).toBe(1);
   } finally {
-    await putBoosterBack("standard", original.standard);
-    await putBoosterBack("premium", original.premium);
+    await putAllBoostersBack(original);
   }
 });

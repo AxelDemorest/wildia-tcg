@@ -4,7 +4,7 @@ This page explains how cards are drawn when you open a booster in the booster sh
 
 ## Shop window, shop offer and slots
 
-The booster shop works in shop windows of 180 seconds, the same for all players. At each shop window, a new shop offer is put together for you: it is a list of slots, and each slot receives a booster type drawn at random among the active boosters, each according to its share, shown at the end of the page. Your shop offer stays the same until the next shop window. You can open each slot only once during the shop window. A booster that is no longer active can no longer be opened.
+The booster shop works in shop windows of 600 seconds, the same for all players. At each shop window, a new shop offer is put together for you: it is a list of slots, and each slot receives a booster type drawn at random among the active boosters, each according to its share, shown at the end of the page. Your shop offer stays the same until the next shop window. You can open each slot only once during the shop window. A booster that is no longer active can no longer be opened.
 
 ## Coins
 

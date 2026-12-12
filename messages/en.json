@@ -265,6 +265,22 @@
       "premium": {
         "name": "Premium booster",
         "short": "Premium"
+      },
+      "elite": {
+        "name": "Elite booster",
+        "short": "Elite"
+      },
+      "prestige": {
+        "name": "Prestige booster",
+        "short": "Prestige"
+      },
+      "apex": {
+        "name": "Apex booster",
+        "short": "Apex"
+      },
+      "relic": {
+        "name": "Relic booster",
+        "short": "Relic"
       }
     },
     "error": {
@@ -442,6 +458,7 @@
     "nav": {
       "home": "Home",
       "accounts": "Account registry",
+      "boosters": "Boosters",
       "contest": "Launch contest",
       "settings": "Settings",
       "cards": "Card art",
@@ -522,6 +539,11 @@
         "confirm": "Add",
         "granted": "{amount} coins added to {name}."
       }
+    },
+    "boosters": {
+      "title": "Booster preview",
+      "subtitle": "Every booster, at rest, on the shop background.",
+      "loadFailed": "Prices could not be loaded. The packs are still shown."
     },
     "cards": {
       "title": "Re-centre card art",

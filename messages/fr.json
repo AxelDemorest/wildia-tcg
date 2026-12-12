@@ -265,6 +265,22 @@
       "premium": {
         "name": "Booster premium",
         "short": "Premium"
+      },
+      "elite": {
+        "name": "Booster élite",
+        "short": "Élite"
+      },
+      "prestige": {
+        "name": "Booster prestige",
+        "short": "Prestige"
+      },
+      "apex": {
+        "name": "Booster apex",
+        "short": "Apex"
+      },
+      "relic": {
+        "name": "Booster relique",
+        "short": "Relique"
       }
     },
     "error": {
@@ -442,6 +458,7 @@
     "nav": {
       "home": "Accueil",
       "accounts": "Registre des comptes",
+      "boosters": "Boosters",
       "contest": "Concours d'ouverture",
       "settings": "Paramètres",
       "cards": "Illustrations",
@@ -522,6 +539,11 @@
         "confirm": "Ajouter",
         "granted": "{amount} pièces ajoutées à {name}."
       }
+    },
+    "boosters": {
+      "title": "Aperçu des boosters",
+      "subtitle": "Chaque booster, au repos, sur le fond de la boutique.",
+      "loadFailed": "Les prix n’ont pas pu être chargés. Les paquets restent affichés."
     },
     "cards": {
       "title": "Recentrer les illustrations",
