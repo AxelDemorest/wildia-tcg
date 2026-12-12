@@ -459,18 +459,18 @@ export async function createBooster(
   return data.id;
 }
 
-/** The current fenêtre boutique index, on the database's clock (180 s windows). */
+/** The current fenêtre boutique index, on the database's clock (600 s windows). */
 export function shopWindowNow(): number {
   const [row] = sql<{ window_index: number }>(
-    "select floor(extract(epoch from now()) / 180)::int as window_index",
+    "select floor(extract(epoch from now()) / 600)::int as window_index",
   );
   return row.window_index;
 }
 
-/** Seconds left in the current fenêtre boutique, on the database's clock (180 s windows). */
+/** Seconds left in the current fenêtre boutique, on the database's clock (600 s windows). */
 export function shopWindowRemainingSeconds(): number {
   const [row] = sql<{ remaining: number }>(
-    "select (180 - mod(extract(epoch from now())::numeric, 180))::float8 as remaining",
+    "select (600 - mod(extract(epoch from now())::numeric, 600))::float8 as remaining",
   );
   return row.remaining;
 }

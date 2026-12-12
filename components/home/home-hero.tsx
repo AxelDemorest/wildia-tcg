@@ -1,13 +1,11 @@
 import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
 import heroForestAsset from "@/assets/brand/hero-forest.webp";
-import heroThrowerAsset from "@/assets/brand/hero-thrower.webp";
 import { ArrowRightIcon, BoosterIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { getUser } from "@/server/auth/require-user";
 
 const heroForest = heroForestAsset as StaticImageData;
-const heroThrower = heroThrowerAsset as StaticImageData;
 
 export async function HomeHero() {
   const t = await getTranslations("Home");
@@ -31,16 +29,8 @@ export async function HomeHero() {
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(120%_140%_at_50%_50%,transparent_55%,rgb(0_0_0_/_0.45)_100%)]"
       />
-      <Image
-        src={heroThrower}
-        alt=""
-        aria-hidden
-        priority
-        sizes="20rem"
-        className="pointer-events-none absolute bottom-0 right-0 hidden h-full w-auto drop-shadow-[0_18px_30px_rgb(0_0_0_/_0.45)] lg:block"
-      />
 
-      <div className="relative z-10 flex flex-col justify-center px-6 pb-10 pt-10 sm:px-10 lg:h-full lg:py-0 lg:pl-12 lg:pr-[19rem]">
+      <div className="relative z-10 flex flex-col justify-center px-6 pb-10 pt-10 sm:px-10 lg:h-full lg:px-12">
         <h1 className="max-w-[44rem] text-balance text-[2rem] font-extrabold uppercase leading-[1.02] tracking-tight text-white [text-shadow:0_3px_0_rgb(0_0_0_/_0.25),0_6px_30px_rgb(0_0_0_/_0.35)] sm:text-[2.6rem] xl:text-[2.9rem]">
           {t("heroTitle")}
         </h1>

@@ -157,6 +157,16 @@ export function AdminGiftIcon({ className = "size-[18px]" }: IconProps) {
   );
 }
 
+export function AdminPackIcon({ className = "size-[18px]" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+      <path d="M7 3h10v18H7z" />
+      <path d="M7 7h10" />
+      <path d="M7 17h10" />
+    </svg>
+  );
+}
+
 export function AdminSettingsIcon({ className = "size-[18px]" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>

@@ -94,9 +94,13 @@ describe("offre boutique, nombre d'emplacements", () => {
 });
 
 describe("offre boutique, poids par défaut", () => {
-  it("weights the standard définition de booster 70 and the premium one 30", async () => {
-    expect((await boosterBySlug("standard")).shopWeight).toBe(70);
-    expect((await boosterBySlug("premium")).shopWeight).toBe(30);
+  it("weights the seeded définitions de booster on a 550/250/100/20/5/1 scale", async () => {
+    expect((await boosterBySlug("standard")).shopWeight).toBe(550);
+    expect((await boosterBySlug("premium")).shopWeight).toBe(250);
+    expect((await boosterBySlug("elite")).shopWeight).toBe(100);
+    expect((await boosterBySlug("prestige")).shopWeight).toBe(20);
+    expect((await boosterBySlug("apex")).shopWeight).toBe(5);
+    expect((await boosterBySlug("relic")).shopWeight).toBe(1);
   });
 });
 
@@ -169,7 +173,7 @@ describe("offre boutique, persistance", () => {
 });
 
 describe("fenêtre boutique", () => {
-  it("is measured on the database clock, in 180 s windows ending on a boundary", async () => {
+  it("is measured on the database clock, in 600 s windows ending on a boundary", async () => {
     const player = await createPlayer();
 
     const before = shopWindowNow();
@@ -178,7 +182,7 @@ describe("fenêtre boutique", () => {
 
     expect(offer.windowIndex).toBeGreaterThanOrEqual(before);
     expect(offer.windowIndex).toBeLessThanOrEqual(after);
-    expect(Date.parse(offer.endsAt)).toBe((offer.windowIndex + 1) * 180_000);
+    expect(Date.parse(offer.endsAt)).toBe((offer.windowIndex + 1) * 600_000);
   });
 
   it("gives a new offre in the next fenêtre boutique and purges the player's past ones", async () => {
@@ -226,7 +230,7 @@ describe("tirage des types de booster", () => {
   });
 
   it("follows shop_weight and draws each emplacement independently", async () => {
-    // 1e9 each: the real définitions (70 and 30) together have about a 2e-6 chance to be picked in 40 draws.
+    // 1e9 each: the real définitions (weights sum 100) together have a negligible chance to be picked in 40 draws.
     const first = await createBooster({ common: 1 }, 100, true, 5, 0);
     const second = await createBooster({ common: 1 }, 100, true, 5, 0);
     try {

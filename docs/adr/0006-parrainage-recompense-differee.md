@@ -1,0 +1,7 @@
+# Parrainage : code à l’inscription, récompense après la première ouverture
+
+Le **Parrainage** lie un **Parrain** et un **Filleul** uniquement si un **Code de parrainage** valide est saisi à l’**Inscription** (e-mail ou OAuth, même champ). Le lien est créé à la création du **Compte joueur** ; les **Pièces** (100 au parrain, 150 au filleul) ne sont versées au **Journal des pièces** qu’après la première **Ouverture** réussie du filleul. Objectif : freiner les comptes jetables sans plafonner le nombre de filleuls en v1.
+
+**Considered options** : crédit immédiat à l’inscription (rejeté — trop abusable) ; saisie du code après coup dans les paramètres (rejeté — Q1, une seule chance à l’inscription) ; lien tracké `?ref=` (rejeté — inutile en v1 et frôlerait une nouvelle décision cookies / tracking de l’ADR 0005) ; refus d’inscription si code invalide (rejeté — soft-fail, le compte se crée quand même) ; liste nominative des filleuls ou écran admin dédié (rejeté — v1 : compteurs anonymes côté titulaire seulement).
+
+**Consequences** : le filleul doit pouvoir financer sa première ouverture sans le bonus (farm ou autre) ; si le parrain a supprimé son compte avant le versement, seul le filleul est payé ; auto-parrainage exclu ; code opaque stable, copie manuelle ; montants 100 / 150 affichés au titulaire ; pas d’outil parrainage dans l’espace administration en v1. Distinct du « code » éventuel du **Concours**.

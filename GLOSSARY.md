@@ -94,6 +94,24 @@ _Avoid_: Featured card, carte du profil
 Vitrine 3D partagée (même décor pour tous) où flottent les espèces du classeur, disposées en anneaux selon la rareté ; au plus **80** espèces y sont montrées, les plus rares en priorité (carte vitrine réservée), avec indication du total et renvoi vers le classeur 2D. Classeur vide : décor sans cartes et message invitant le titulaire à ouvrir des boosters. Accessible depuis le profil (`Voir le monde classeur`), y compris pour un visiteur non connecté si le profil est public.
 _Avoid_: Binder world, galerie 3D, scène WebGL
 
+## Parrainage
+
+**Code de parrainage** :
+Identifiant opaque et stable d’un **Compte joueur**, généré à la création du compte, non modifiable, destiné à être copié et saisi à l’**Inscription** d’un autre compte. Visible seulement du titulaire sur son **Profil joueur**, avec le texte d’avantage pour le **Parrain** et le **Filleul**. Distinct de tout code lié au **Concours**.
+_Avoid_: Referral code, invite code, code d’invitation, affiliate
+
+**Parrain** :
+Compte joueur dont le **Code de parrainage** a été utilisé lors de l’**Inscription** d’un autre compte.
+_Avoid_: Referrer, sponsor, inviter
+
+**Filleul** :
+Compte joueur qui a saisi un **Code de parrainage** valide à son **Inscription**.
+_Avoid_: Parrainé, referred, invitee, referral
+
+**Parrainage** :
+Lien créé entre un **Parrain** et un **Filleul** à la création du compte du filleul, lorsqu’un code valide a été consommé. Un compte n’a au plus un parrainage en tant que filleul ; l’auto-parrainage est exclu. Les **Pièces** dues au parrain et au filleul ne sont versées au **Journal des pièces** qu’après la première **Ouverture** réussie du filleul.
+_Avoid_: Referral, affiliation, invitation
+
 ## Signalement et qualité des cartes
 
 **Signalement (carte)** :
@@ -119,7 +137,7 @@ Monnaie gagnée en jeu (farming, bonus) et dépensée pour ouvrir des boosters.
 _Avoid_: Crédits, gems, gold
 
 **Journal des pièces** :
-Liste, en ajout seul, de tous les mouvements de pièces d’un compte (farm, achat de booster, ajout de pièces) ; le solde d’un joueur est la somme de son journal. Le joueur lit ses propres lignes.
+Liste, en ajout seul, de tous les mouvements de pièces d’un compte (farm, achat de booster, ajout de pièces, récompenses de **Parrainage**) ; le solde d’un joueur est la somme de son journal. Le joueur lit ses propres lignes.
 _Avoid_: Ledger (libellé métier), historique (réservé aux paramètres), transactions
 
 **Multiplicateur global du farm** :
@@ -155,7 +173,7 @@ Espace où le joueur voit les packs proposés contre des pièces et peut les ouv
 _Avoid_: Catalogue, shop (trop vague)
 
 **Fenêtre boutique** :
-Intervalle de temps global (ex. trois minutes) auquel la vitrine de chaque joueur peut être renouvelée.
+Intervalle de temps global (ex. dix minutes) auquel la vitrine de chaque joueur peut être renouvelée.
 _Avoid_: Rotation (seul), saison
 
 **Offre boutique** :
@@ -169,6 +187,32 @@ _Avoid_: Slot (dans l’UI seulement si besoin)
 **Boutique premium** (futur) :
 Achats en monnaie réelle, séparés de la boutique boosters et du catalogue cartes.
 _Avoid_: IAP shop, store
+
+## Magasin
+
+**Magasin** :
+Espace modulaire où les joueurs achètent et vendent des cartes entre eux en pièces ; distinct de la boutique boosters et de la boutique premium.
+_Avoid_: Shop (trop vague), marketplace (libellé UI)
+
+**Annonce** :
+Offre de vente d’un seul exemplaire d’une espèce, publiée par un joueur avec un prix en pièces et une date de publication ; visible sur l’onglet Achats du magasin.
+_Avoid_: Listing, offre (réservé à l’offre boutique)
+
+**Exemplaire mis en vente** :
+Copie d’une espèce que le vendeur a engagée dans une annonce : elle reste à lui dans le classeur mais ne participe plus au farm jusqu’à vente ou retrait de l’annonce.
+_Avoid_: Réservation (technique), locked
+
+**Transaction (magasin)** :
+Transfert d’un exemplaire et des pièces entre vendeur et acheteur à la suite d’un achat direct au prix affiché ou de l’acceptation d’une offre de négociation ; enregistré dans le journal des pièces des deux comptes et conservé comme fait accompli pour un futur historique des ventes et achats.
+_Avoid_: Échange (réservé au futur échange carte-contre-carte), vente (seul), achat (seul)
+
+**Offre de négociation** :
+Proposition d’un montant en pièces par un acheteur sur une annonce en attente de décision du vendeur ; au plus une offre en attente par annonce et par acheteur.
+_Avoid_: Contre-offre (libellé UI si besoin), bid
+
+**Échange** (futur) :
+Échange de cartes entre joueurs hors simple paiement en pièces sur une annonce ; pas confondu avec une transaction (magasin).
+_Avoid_: Trade (libellé UI), swap
 
 ## Administration (équipe Wildia)
 

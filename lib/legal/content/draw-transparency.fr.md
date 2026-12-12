@@ -4,7 +4,7 @@ Cette page vous explique comment sont tirées les cartes lorsque vous ouvrez un 
 
 ## Fenêtre boutique, offre boutique et emplacements
 
-La boutique boosters fonctionne par fenêtres boutique de 180 secondes, les mêmes pour tous les joueurs. À chaque fenêtre boutique, une nouvelle offre boutique est composée pour vous : c’est une liste d’emplacements boutique, et chaque emplacement reçoit un type de booster tiré au hasard parmi les boosters actifs, chacun selon sa part, indiquée en fin de page. Votre offre boutique reste la même jusqu’à la fenêtre boutique suivante. Vous pouvez ouvrir chaque emplacement une seule fois pendant la fenêtre boutique. Un booster qui n’est plus actif ne peut plus être ouvert.
+La boutique boosters fonctionne par fenêtres boutique de 600 secondes, les mêmes pour tous les joueurs. À chaque fenêtre boutique, une nouvelle offre boutique est composée pour vous : c’est une liste d’emplacements boutique, et chaque emplacement reçoit un type de booster tiré au hasard parmi les boosters actifs, chacun selon sa part, indiquée en fin de page. Votre offre boutique reste la même jusqu’à la fenêtre boutique suivante. Vous pouvez ouvrir chaque emplacement une seule fois pendant la fenêtre boutique. Un booster qui n’est plus actif ne peut plus être ouvert.
 
 ## Les pièces
 
