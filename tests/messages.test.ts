@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { AcceptTermsOutcome } from "@/lib/legal/accept-terms";
 import type { DeleteAccountOutcome } from "@/lib/account/delete-account";
 import type { OAuthErrorCode } from "@/lib/auth/oauth-error";
 import type { BoosterField } from "@/lib/admin/booster-values";

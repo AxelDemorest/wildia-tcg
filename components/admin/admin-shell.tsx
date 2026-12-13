@@ -4,6 +4,7 @@ import {
   AdminGiftIcon,
   AdminHomeIcon,
   AdminImageIcon,
+  AdminPackIcon,
   AdminSettingsIcon,
   AdminUsersIcon,
 } from "@/components/admin/admin-icons";
@@ -41,6 +42,7 @@ export async function AdminShell({ locale, session, children }: Props) {
   const navItems: AdminNavItem[] = [
     { href: "/admin", label: t("nav.home"), icon: <AdminHomeIcon /> },
     { href: "/admin/accounts", label: t("nav.accounts"), icon: <AdminUsersIcon /> },
+    { href: "/admin/boosters", label: t("nav.boosters"), icon: <AdminPackIcon /> },
     // Hidden from the other rôles d’équipe, which the page sends to the admin home.
     ...(session.role === CONTEST_ENTRIES_ROLE
       ? [{ href: "/admin/contest", label: t("nav.contest"), icon: <AdminGiftIcon /> }]

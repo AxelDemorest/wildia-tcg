@@ -125,6 +125,12 @@ describe.each<OwnedTableCase>([
     // Also "un-exhausts" the opened emplacement: a player must not get it back that way.
     update: () => ({ booster_id: inactiveBoosterId, opened_at: null, draw_id: null }),
   },
+  {
+    // The version accepted (CYR-103): recorded by createPlayer, written by the server only.
+    table: "legal_acceptances",
+    insert: () => ({ user_id: owner.id, version: "2026-01-01" }),
+    update: () => ({ version: "2026-01-01" }),
+  },
 ])("$table: a player's own rows", ({ table, insert, update }) => {
   it("are visible to their owner only", async () => {
     const total = await visibleCount(admin, table, "user_id", owner.id);

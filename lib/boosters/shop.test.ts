@@ -57,14 +57,14 @@ describe("parseBoosterShopOffer", () => {
 describe("shopWindowSeconds", () => {
   it("recovers the fenêtre boutique length from the end of window N, (N + 1) × length", () => {
     const windowIndex = 9_876_543;
-    const endsAt = new Date((windowIndex + 1) * 180 * 1000).toISOString();
-    expect(shopWindowSeconds({ windowIndex, endsAt })).toBe(180);
+    const endsAt = new Date((windowIndex + 1) * 600 * 1000).toISOString();
+    expect(shopWindowSeconds({ windowIndex, endsAt })).toBe(600);
   });
 
   it("reads the Postgres timestamp format with an offset", () => {
-    // 2026-11-16T10:03:00Z is the end of window 9_971_240 for 180 s windows.
-    expect(shopWindowSeconds({ windowIndex: 9_971_240, endsAt: "2026-11-16T10:03:00+00:00" })).toBe(
-      180,
+    // 2025-11-16T10:00:00Z is the end of window 2_938_811 for 600 s windows.
+    expect(shopWindowSeconds({ windowIndex: 2_938_811, endsAt: "2025-11-16T10:00:00+00:00" })).toBe(
+      600,
     );
   });
 });

@@ -8,7 +8,7 @@ import { SETTINGS_ROLE } from "@/lib/admin/setting-values";
 import type { TeamRole } from "@/lib/auth/staff-session";
 import { getStaffSession } from "@/server/auth/require-staff";
 
-type StaffPage = "home" | "accounts" | "contest" | "settings" | "cards";
+type StaffPage = "home" | "accounts" | "boosters" | "contest" | "settings" | "cards";
 
 /** The rôle d’équipe a page is reserved to; the others are open to every membre équipe. */
 const PAGE_ROLES: Partial<Record<StaffPage, TeamRole>> = {

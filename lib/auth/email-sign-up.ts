@@ -18,6 +18,11 @@ export type EmailSignUpDeps = {
   deleteUnconfirmedAccount: (email: string) => Promise<void>;
   /** Receives what must not be shown to the visitor. */
   logError: (error: unknown) => void;
+  /**
+   * Records the current CGU and privacy version for the account Supabase just created. Throws
+   * when the write fails.
+   */
+  recordAcceptance: (userId: string) => Promise<void>;
   /** Supabase's sign-up, as auth-js answers it. */
   signUp: (args: {
     email: string;
@@ -26,10 +31,24 @@ export type EmailSignUpDeps = {
     locale: string;
     displayName: string;
   }) => Promise<{
-    data: { user: { id: string } | null; session: unknown };
+    data: { user: { id: string; identities?: unknown[] } | null; session: unknown };
     error: { message: string } | null;
   }>;
 };
+
+/** GoTrue hides an already confirmed address behind a user without identities. */
+function isMaskedUser(user: { identities?: unknown[] }): boolean {
+  return user.identities?.length === 0;
+}
+
+/** A failed recording is logged and never fails the sign-up: the acceptance screen catches the player. */
+async function recordAcceptanceOrLog(userId: string, deps: EmailSignUpDeps): Promise<void> {
+  try {
+    await deps.recordAcceptance(userId);
+  } catch (error) {
+    deps.logError(error);
+  }
+}
 
 export type EmailSignUpResult =
   | { ok: true; state: "check_email"; accountId: string }
@@ -53,9 +72,19 @@ export async function runEmailSignUp(
     email,
     password,
     displayName: sentDisplayName,
-  }: { locale: string; returnTo: string; email: string; password: string; displayName: string },
+    acceptTerms,
+  }: {
+    locale: string;
+    returnTo: string;
+    email: string;
+    password: string;
+    displayName: string;
+    /** The box's value: `"on"` when ticked, `null` otherwise. */
+    acceptTerms: string | null;
+  },
   deps: EmailSignUpDeps,
 ): Promise<EmailSignUpResult> {
+  if (acceptTerms !== "on") return { ok: false, error: "terms_required" };
   if (!(await deps.checkRateLimit())) return { ok: false, error: "rate_limited" };
 
   const locale = knownLocaleOrDefault(sentLocale);
@@ -99,6 +128,7 @@ export async function runEmailSignUp(
     displayName: displayName.data,
   });
   if (error) return { ok: false, error: error.message };
+  if (data.user && !isMaskedUser(data.user)) await recordAcceptanceOrLog(data.user.id, deps);
   if (data.session)
     return { ok: true, state: "signed_in", returnTo: safeReturnTo(returnTo, locale) };
   if (!data.user) return { ok: false, error: "failed" };

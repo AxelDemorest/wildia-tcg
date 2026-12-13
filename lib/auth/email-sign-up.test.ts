@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { runEmailSignUp } from "@/lib/auth/email-sign-up";
 
 // The contract under test:
-//   runEmailSignUp({ locale, returnTo, email, password, displayName }, deps)
+//   runEmailSignUp({ locale, returnTo, email, password, displayName, acceptTerms }, deps)
+//     acceptTerms is the box's value: "on" when ticked, null otherwise.
 //     -> { ok: true, state: "check_email", accountId }
-//      | { ok: false, error: "rate_limited" | "failed" | "display_name_invalid"
+//      | { ok: false, error: "terms_required" | "rate_limited" | "failed" | "display_name_invalid"
 //          | "display_name_reserved" | "display_name_taken" | <Supabase's message, shown as is> }
+//     "terms_required" comes first: no limit is asked, nothing is deleted, signed up nor mailed.
 //      | { ok: true, state: "signed_in", returnTo }   (Supabase answered with a session)
 // deps is an object of named dependencies:
 //   checkRateLimit(): true when the visitor's IP may try another auth attempt;
@@ -19,7 +21,10 @@ import { runEmailSignUp } from "@/lib/auth/email-sign-up";
 //   deleteUnconfirmedAccount(email): Promise<void>, deletes the unconfirmed account holding the
 //     address; asked after the limits and before signUp, throws when the deletion fails;
 //   logError(error): receives what must not be shown to the visitor;
-//   signUp({ email, password, emailRedirectTo, locale, displayName }): auth-js's `{ data: { user, session }, error }`.
+//   signUp({ email, password, emailRedirectTo, locale, displayName }): auth-js's `{ data: { user, session }, error }`;
+//   recordAcceptance(userId): Promise<void>, records the current CGU and privacy version of the
+//     account Supabase just created; not asked for the masked answer to a confirmed address;
+//     when it throws, the error goes to logError and the answer is unchanged.
 
 const ORIGIN = "https://tcg.example";
 const form = {
@@ -28,6 +33,7 @@ const form = {
   email: "lea@x.test",
   password: "secret-pw1",
   displayName: "Léa la loutre",
+  acceptTerms: "on" as string | null,
 };
 
 type SignUpArgs = {
@@ -52,6 +58,7 @@ function deps() {
     ),
     deleteUnconfirmedAccount: vi.fn<(email: string) => Promise<void>>(async () => {}),
     logError: vi.fn<(error: unknown) => void>(() => {}),
+    recordAcceptance: vi.fn<(userId: string) => Promise<void>>(async () => {}),
     signUp: vi.fn<(args: SignUpArgs) => Promise<SignUpReply>>(async () => ({
       data: { user: { id: "new-account", identities: [{ provider: "email" }] }, session: null },
       error: null,
@@ -252,5 +259,53 @@ describe("runEmailSignUp", () => {
     expect(d.logError).toHaveBeenCalledWith(failure);
     expect(d.checkAddressRateLimit).not.toHaveBeenCalled();
     expect(d.signUp).not.toHaveBeenCalled();
+  });
+
+  it("answers terms_required and does nothing else when the box is not ticked", async () => {
+    const d = deps();
+
+    const result = await runEmailSignUp({ ...form, acceptTerms: null }, d);
+
+    expect(result).toEqual({ ok: false, error: "terms_required" });
+    expect(d.checkAddressRateLimit).not.toHaveBeenCalled();
+    expect(d.deleteUnconfirmedAccount).not.toHaveBeenCalled();
+    expect(d.signUp).not.toHaveBeenCalled();
+    expect(d.recordAcceptance).not.toHaveBeenCalled();
+  });
+
+  it("records the acceptance once with the new account's id when Supabase answers with a session", async () => {
+    const d = deps();
+    d.signUp.mockResolvedValue({
+      data: { user: { id: "new-account", identities: [{ provider: "email" }] }, session: {} },
+      error: null,
+    });
+
+    await runEmailSignUp(form, d);
+
+    expect(d.recordAcceptance).toHaveBeenCalledTimes(1);
+    expect(d.recordAcceptance.mock.calls[0][0]).toBe("new-account");
+  });
+
+  it("records no acceptance for the masked answer to an already confirmed address", async () => {
+    const d = deps();
+    d.signUp.mockResolvedValue({
+      data: { user: { id: "masked-account", identities: [] }, session: null },
+      error: null,
+    });
+
+    await runEmailSignUp(form, d);
+
+    expect(d.recordAcceptance).not.toHaveBeenCalled();
+  });
+
+  it("logs the error and still answers check_email when the recording throws", async () => {
+    const d = deps();
+    const failure = new Error("permission denied for table legal_acceptances");
+    d.recordAcceptance.mockRejectedValue(failure);
+
+    const result = await runEmailSignUp(form, d);
+
+    expect(result).toEqual({ ok: true, state: "check_email", accountId: "new-account" });
+    expect(d.logError).toHaveBeenCalledWith(failure);
   });
 });

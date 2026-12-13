@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "./fixtures";
-import { cleanup, createOAuthCode, createProviderAccount } from "../tests/integration/supabase";
+import {
+  acceptedVersionOf,
+  cleanup,
+  createOAuthCode,
+  createProviderAccount,
+} from "../tests/integration/supabase";
 import fr from "../messages/fr.json";
 
 test.afterAll(cleanup);
@@ -10,7 +15,7 @@ const oauthErrorMessages = (fr as unknown as { Auth: { oauthError: Record<string
 // The route announcer of Next is an empty role="alert": only the visible ones count.
 const alertOf = (page: Page) => page.getByRole("alert").filter({ hasText: /\S/ });
 
-test("a visitor signs in with Discord and comes back to the page they asked for", async ({
+test("a new Discord account is held on the acceptance screen, while the legal pages stay reachable", async ({
   page,
 }) => {
   // The authorize endpoint is Supabase's, then Discord's: the test plays Discord's part.
@@ -42,10 +47,26 @@ test("a visitor signs in with Discord and comes back to the page they asked for"
   callback.searchParams.set("code", code);
   await page.goto(callback.toString());
 
-  await expect(page).toHaveURL(/\/fr\/boosters$/, { timeout: 20_000 });
-  // Only the owner opens their settings: a 200 proves the session.
-  const settings = await page.goto(`/fr/players/${account.id}/settings`);
-  expect(settings?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/fr\/acceptance\?returnTo=%2Ffr%2Fboosters$/, {
+    timeout: 20_000,
+  });
+  expect(await acceptedVersionOf(account.id)).toBeNull();
+
+  // Every other page leads back to the screen, with the path asked for kept.
+  await page.goto("/fr/boosters");
+  await expect(page).toHaveURL(/\/fr\/acceptance\?returnTo=%2Ffr%2Fboosters$/);
+  await page.goto(`/fr/players/${account.id}/settings`);
+  await expect(page).toHaveURL(
+    new RegExp(`/fr/acceptance\\?returnTo=%2Ffr%2Fplayers%2F${account.id}%2Fsettings$`),
+  );
+
+  // The texts a player is asked to accept can be read before accepting.
+  const terms = await page.goto("/fr/legal/terms");
+  expect(terms?.status()).toBe(200);
+  expect(new URL(page.url()).pathname).toBe("/fr/legal/terms");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  expect(await acceptedVersionOf(account.id)).toBeNull();
 });
 
 test("a Discord e-mail that needs verification lands on the login with the e-mail message", async ({

@@ -14,6 +14,8 @@ import {
   confirmWithoutClick,
   createProviderAccount,
   createSignedUpAccount,
+  acceptedVersionOf,
+  setAcceptedVersion,
   linkProviderIdentity,
   signUpPublicly,
   sql,
@@ -82,6 +84,30 @@ describe("OAuth identity on an account with a password (R2)", () => {
     linkProviderIdentity(account.id, "google");
 
     expect(identitiesOf(account.id)).toEqual(["email", "google"]);
+  });
+});
+
+describe("legal acceptance when a provider identity is linked to a password account", () => {
+  // B2 (account never confirmed): the address may belong to someone else, who must accept anew.
+  it("deletes the recorded acceptance when a Discord identity is linked to an unconfirmed account", async () => {
+    const account = await createSignedUpAccount({ confirmed: false });
+    await setAcceptedVersion(account.id, "2026-01-01");
+
+    linkProviderIdentity(account.id, "discord");
+
+    expect(identitiesOf(account.id)).toContain("discord");
+    expect(await acceptedVersionOf(account.id)).toBeNull();
+  });
+
+  // Guards the condition: deleting without checking email_confirmed_at turns it red.
+  it("keeps the recorded acceptance when a Google identity is linked to a confirmed account (B1)", async () => {
+    const account = await createSignedUpAccount({ confirmed: true });
+    await setAcceptedVersion(account.id, "2026-01-01");
+
+    linkProviderIdentity(account.id, "google");
+
+    expect(identitiesOf(account.id)).toContain("google");
+    expect(await acceptedVersionOf(account.id)).toBe("2026-01-01");
   });
 });
 

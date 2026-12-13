@@ -14,6 +14,7 @@ import termsEn from "@/lib/legal/content/terms.en.md?raw";
 import termsFr from "@/lib/legal/content/terms.fr.md?raw";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEffectiveDate } from "@/lib/legal/effective-date";
+import { PRIVACY_EFFECTIVE_DATE, TERMS_EFFECTIVE_DATE } from "@/lib/legal/legal-version";
 import { fillPlaceholders } from "@/lib/legal/placeholders";
 
 /** The locale whose text is legally binding; the other translations only inform. */
@@ -37,13 +38,13 @@ const DOCUMENTS = {
     body: { fr: legalNoticeFr, en: legalNoticeEn },
   },
   privacy: {
-    effectiveDate: "2026-12-01",
+    effectiveDate: PRIVACY_EFFECTIVE_DATE,
     title: { fr: "Politique de confidentialité", en: "Privacy policy" },
     footerLabel: { fr: "Confidentialité", en: "Privacy" },
     body: { fr: privacyFr, en: privacyEn },
   },
   terms: {
-    effectiveDate: "2026-12-01",
+    effectiveDate: TERMS_EFFECTIVE_DATE,
     title: { fr: "Conditions générales d’utilisation", en: "Terms of use" },
     footerLabel: { fr: "CGU", en: "Terms" },
     body: { fr: termsFr, en: termsEn },

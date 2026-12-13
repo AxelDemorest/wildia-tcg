@@ -4,11 +4,11 @@ Ces conditions générales d’utilisation encadrent l’usage du jeu édité pa
 
 ## Qui peut jouer
 
-Vous devez avoir 16 ans ou plus pour créer un compte joueur. Un compte est personnel : vous êtes responsable de votre mot de passe et de ce qui se fait depuis votre compte.
+Le jeu est destiné aux personnes de 16 ans et plus. Cette information est donnée à titre indicatif : l’âge n’est pas vérifié. Un compte est personnel : vous êtes responsable de votre mot de passe et de ce qui se fait depuis votre compte.
 
 ## Les accepter
 
-Si vous vous inscrivez par e-mail, vous acceptez ces conditions et la politique de confidentialité en cochant l’unique case du formulaire d’inscription, qui confirme aussi que vous avez 16 ans ou plus. Sans cette case, le compte joueur est refusé.
+Si vous vous inscrivez par e-mail, vous acceptez ces conditions et la politique de confidentialité en cochant l’unique case du formulaire d’inscription. Sans cette case, le compte joueur est refusé.
 
 Si vous vous inscrivez avec Google ou Discord, l’écran d’acceptation vous est montré après votre première connexion, avant de pouvoir jouer. Vous y acceptez les deux textes. Si vous refusez, vous pouvez vous déconnecter ou supprimer votre compte tout de suite.
 

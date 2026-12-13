@@ -4,11 +4,11 @@ These terms of use govern the use of the game published by {{publisher.name}}, w
 
 ## Who can play
 
-You must be 16 or older to create a player account. An account is personal: you are responsible for your password and for what is done from your account.
+The game is intended for people aged 16 and over. This is given for information only: the age is not checked. An account is personal: you are responsible for your password and for what is done from your account.
 
 ## Accepting them
 
-If you sign up by e-mail, you accept these terms and the privacy policy by ticking the single box of the sign-up form, which also confirms that you are 16 or older. Without this box, the player account is refused.
+If you sign up by e-mail, you accept these terms and the privacy policy by ticking the single box of the sign-up form. Without this box, the player account is refused.
 
 If you sign up with Google or Discord, the acceptance screen is shown to you after your first sign-in, before you can play. You accept both texts there. If you refuse, you can sign out or delete your account right away.
 

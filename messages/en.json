@@ -143,6 +143,7 @@
     "resendFailed": "Sending the link failed. Try again in a moment.",
     "errorEmailNotConfirmed": "Your password is right, but the address is not confirmed yet: confirm your address with the link we sent by e-mail.",
     "errorSignUpFailed": "Signing up failed. Try again in a moment.",
+    "errorTermsRequired": "Tick the box to sign up: you must accept the Terms of use and the Privacy policy.",
     "errorRateLimited": "Too many attempts. Wait a minute and try again.",
     "oauthError": {
       "access_denied": "You declined access to your account. Try again or use your e-mail.",
@@ -150,6 +151,21 @@
       "account_refused": "Sign-in refused: your e-mail is not verified with that service, or an account with a password already uses this address. Log in with your e-mail and password.",
       "link_expired": "Log in with your e-mail and password: if the address is still waiting for its confirmation, you can get a new link.",
       "failed": "Signing in failed. Try again."
+    },
+    "acceptTermsAge": "The game is intended for people aged 16 and over.",
+    "acceptTermsHint": "Tick the box to continue.",
+    "acceptTerms": "I accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>",
+    "acceptance": {
+      "title": "Before you play",
+      "newAccount": "Your player account is created. To play, accept the Terms of use and the Privacy policy.",
+      "updated": "The Terms of use or the Privacy policy have changed. The new version applies from {date}. To keep playing, accept both texts.",
+      "submit": "Accept and continue",
+      "error": {
+        "terms_required": "Tick the box to continue: you must accept the Terms of use and the Privacy policy.",
+        "unauthenticated": "Your session has expired. Log in again.",
+        "failed": "Saving failed. Try again in a moment."
+      },
+      "signOut": "Log out"
     }
   },
   "Catalog": {
@@ -268,6 +284,22 @@
       "premium": {
         "name": "Premium booster",
         "short": "Premium"
+      },
+      "elite": {
+        "name": "Elite booster",
+        "short": "Elite"
+      },
+      "prestige": {
+        "name": "Prestige booster",
+        "short": "Prestige"
+      },
+      "apex": {
+        "name": "Apex booster",
+        "short": "Apex"
+      },
+      "relic": {
+        "name": "Relic booster",
+        "short": "Relic"
       }
     },
     "error": {
@@ -457,6 +489,7 @@
     "nav": {
       "home": "Home",
       "accounts": "Account registry",
+      "boosters": "Boosters",
       "contest": "Launch contest",
       "settings": "Settings",
       "cards": "Card art",
@@ -537,6 +570,11 @@
         "confirm": "Add",
         "granted": "{amount} coins added to {name}."
       }
+    },
+    "boosters": {
+      "title": "Booster preview",
+      "subtitle": "Every booster, at rest, on the shop background.",
+      "loadFailed": "Prices could not be loaded. The packs are still shown."
     },
     "cards": {
       "title": "Re-centre card art",
