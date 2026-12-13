@@ -12,10 +12,6 @@
 -- duplicates), the CHECK and the unique index come last, else they would refuse existing rows.
 -- The helpers stay in `private` so they can be tested, and are not callable by the API.
 
--- The profiles are rewritten below: no sign-up may slip a row in between the cleanup and the
--- unique index.
-lock table public.profiles in share row exclusive mode;
-
 -- 1. Existing names taken from the e-mail (every provider) or reserved go back to null, and the
 --    salon rows frozen with such an e-mail-derived name lose it too. A reserved name is public
 --    already: its frozen rows stay.

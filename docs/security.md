@@ -118,7 +118,7 @@ create policy "rows_update_own"
 - Job présent et actif : `select jobid, jobname, schedule, active, username from cron.job where jobname = 'purge-salon-messages';` (une seule ligne, `active` vrai).
 - Dernières exécutions : `select status, return_message, start_time, end_time from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'purge-salon-messages') order by start_time desc limit 24;` (`status` `succeeded`).
 - Croissance de l'historique : `cron.job_run_details` reçoit une ligne par exécution (24 par jour) et n'est jamais purgée par `pg_cron`. Surveiller `select count(*) from cron.job_run_details;` et supprimer les lignes anciennes au besoin (`delete from cron.job_run_details where end_time < now() - interval '30 days';`, en `postgres`).
-- Sur un projet hébergé, `pg_cron` doit être disponible (activé par la migration, ou dans Dashboard > Integrations > Cron). Sans lui la migration échoue en entier (elle s'applique en une transaction) : ni fenêtre de lecture ni purge, le fil reste lisible sans limite de temps. Activer `pg_cron` (Dashboard > Integrations > Cron, ou `create extension pg_cron with schema pg_catalog`) puis rejouer la migration.
+- Sur un projet hébergé, `pg_cron` doit être disponible (activé par la migration, ou dans Dashboard > Integrations > Cron). Sans lui la migration s'arrête dès sa première instruction (`create extension`) et rien d'autre n'est appliqué : ni fenêtre de lecture ni purge, le fil reste lisible sans limite de temps. Activer `pg_cron` (Dashboard > Integrations > Cron, ou `create extension pg_cron with schema pg_catalog`) puis rejouer la migration.
 
 ## Migrations
 
