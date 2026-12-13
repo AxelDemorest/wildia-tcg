@@ -79,6 +79,31 @@ alter table public.profiles
 create unique index profiles_display_name_unique_idx
   on public.profiles (lower(btrim(display_name)));
 
+-- 2b. A player who has a pseudo can change it but not clear it (null or blank, blank being refused
+--    by the length CHECK already). Only the Data API roles are held to it: the cleanups above, the
+--    sign-up and the service role still write null.
+create or replace function private.require_display_name()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_user in ('authenticated', 'anon')
+    and old.display_name is not null
+    and new.display_name is null then
+    raise exception 'display_name_required' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function private.require_display_name()
+  from public, anon, authenticated;
+
+create trigger profiles_display_name_required
+  before update of display_name on public.profiles
+  for each row execute function private.require_display_name();
+
 -- 3. A signup never fails because of the pseudo: no pseudo, a reserved one, or one already taken
 --    (a Google or Discord name, say) gives a profile without pseudo. Provider name and avatar
 --    rules are those of 20261126120000, minus the e-mail fallback.

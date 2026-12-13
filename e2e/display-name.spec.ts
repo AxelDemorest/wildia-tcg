@@ -45,6 +45,7 @@ async function submitSignUp(page: Page, pseudo: string) {
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Pseudo", { exact: true }).fill(pseudo);
   await page.getByLabel("Mot de passe").fill(randomUUID());
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "S'inscrire" }).click();
   return email;
 }
@@ -178,18 +179,38 @@ test("a signed-in player without a pseudo is called Joueur everywhere and gets t
   });
 });
 
-test("a player who empties their pseudo is called Joueur again and gets the banner back", async ({
+test("a player who has a pseudo cannot empty it in their settings, and keeps it", async ({
   page,
 }) => {
-  const player = await createPlayer({ display_name: uniqueName("Vide E2E") });
+  const pseudo = uniqueName("Vide E2E");
+  const player = await createPlayer({ display_name: pseudo });
   await signIn(page, player);
   await expect(banner(page)).toHaveCount(0);
 
   await page.goto(`/fr/players/${player.id}/settings`);
   await page.getByLabel("Pseudo affiché").fill("");
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Profil enregistré.")).toBeVisible();
 
+  await expect(alertOf(page)).toContainText(/ne peut pas être vide/i);
+  await expect(page.getByText("Profil enregistré.")).toHaveCount(0);
+  expect(await displayNameOf(player.id)).toBe(pseudo);
+  await page.goto("/fr");
+  await expect(page.getByRole("button", { name: pseudo, exact: true })).toBeVisible();
+  await expect(banner(page)).toHaveCount(0);
+});
+
+test("a player without a pseudo saves their bio with the pseudo field left empty, and stays Joueur with the banner", async ({
+  page,
+}) => {
+  const player = await createPlayer();
+  await signIn(page, player);
+
+  await page.goto(`/fr/players/${player.id}/settings`);
+  await page.getByLabel("Pseudo affiché").fill("");
+  await page.getByLabel("Bio").fill("Fan de loutres");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+
+  await expect(page.getByText("Profil enregistré.")).toBeVisible();
   expect(await displayNameOf(player.id)).toBeNull();
   await page.goto("/fr");
   await expect(page.getByRole("button", { name: "Joueur", exact: true })).toBeVisible();

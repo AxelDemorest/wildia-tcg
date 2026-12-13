@@ -135,7 +135,26 @@ describe("a display name written through the API", () => {
     expect(await displayNameOf(player.id)).toBe(name.toUpperCase());
   });
 
-  it("is free again once its holder empties it", async () => {
+  it("is free again once its holder changes it", async () => {
+    const name = uniqueName("Ada");
+    const holder = await createPlayer({ display_name: name });
+    const other = await createPlayer();
+    const { error: renameError } = await holder.client
+      .from("profiles")
+      .update({ display_name: `${name} 2` })
+      .eq("id", holder.id);
+    expect(renameError).toBeNull();
+
+    const { error } = await other.client
+      .from("profiles")
+      .update({ display_name: name })
+      .eq("id", other.id);
+
+    expect(error).toBeNull();
+    expect(await displayNameOf(other.id)).toBe(name);
+  });
+
+  it("is free again once the service role empties it", async () => {
     const name = uniqueName("Ada");
     const holder = await createPlayer({ display_name: name });
     const other = await createPlayer();
@@ -175,6 +194,73 @@ describe("a display name written through the API", () => {
       .eq("id", player.id);
 
     expect(error).toBeNull();
+  });
+});
+
+describe("a player who has a pseudo cannot empty it through the API", () => {
+  it("is refused with 23514 display_name_required when the pseudo is set to null, and the row is unchanged", async () => {
+    const name = uniqueName("Ada");
+    const player = await createPlayer({ display_name: name });
+
+    const { error } = await player.client
+      .from("profiles")
+      .update({ display_name: null })
+      .eq("id", player.id);
+
+    expect(error?.code).toBe("23514");
+    expect(error?.message).toContain("display_name_required");
+    expect(await displayNameOf(player.id)).toBe(name);
+  });
+
+  it("is refused when the pseudo is set to blank spaces, and the row is unchanged", async () => {
+    const name = uniqueName("Ada");
+    const player = await createPlayer({ display_name: name });
+
+    const { error } = await player.client
+      .from("profiles")
+      .update({ display_name: "   " })
+      .eq("id", player.id);
+
+    expect(error?.code).toBe("23514");
+    expect(await displayNameOf(player.id)).toBe(name);
+  });
+
+  it("still lets them change it to another pseudo", async () => {
+    const player = await createPlayer({ display_name: uniqueName("Ada") });
+    const next = uniqueName("Ada Bis");
+
+    const { error } = await player.client
+      .from("profiles")
+      .update({ display_name: next })
+      .eq("id", player.id);
+
+    expect(error).toBeNull();
+    expect(await displayNameOf(player.id)).toBe(next);
+  });
+
+  it("lets the service role set it to null (the guard is for players)", async () => {
+    const player = await createPlayer({ display_name: uniqueName("Ada") });
+
+    await setDisplayName(player.id, null);
+
+    expect(await displayNameOf(player.id)).toBeNull();
+  });
+});
+
+describe("a player without a pseudo", () => {
+  it("can update their bio through the API, and the pseudo stays null", async () => {
+    const player = await createPlayer();
+    expect(await displayNameOf(player.id)).toBeNull();
+
+    const { error } = await player.client
+      .from("profiles")
+      .update({ bio: "Fan de loutres", display_name: null })
+      .eq("id", player.id);
+
+    expect(error).toBeNull();
+    const { data } = await admin.from("profiles").select("bio").eq("id", player.id).single();
+    expect(data?.bio).toBe("Fan de loutres");
+    expect(await displayNameOf(player.id)).toBeNull();
   });
 });
 

@@ -42,6 +42,9 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
 
   if (error) {
     if (error.code === "23505") throw new Error("display_name_taken");
+    if (error.code === "23514" && error.message.includes("display_name_required")) {
+      throw new Error("display_name_required");
+    }
     throw new Error(error.message);
   }
 

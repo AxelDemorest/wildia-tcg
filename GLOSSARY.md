@@ -83,7 +83,7 @@ Identité affichée d’un compte (nom, bio, bannière, carte vitrine) ; peut ê
 _Avoid_: Page user, profil compte
 
 **Pseudo** :
-Nom public qu’un joueur choisit lui-même (1 à 40 caractères), unique sans tenir compte de la casse, jamais tiré de son e-mail ; « Joueur » et « Player » sont réservés. Un joueur sans pseudo est affiché « Joueur » (« Player » en anglais) et un bandeau, sur tout le site, l’invite à en choisir un.
+Nom public qu’un joueur choisit lui-même (1 à 40 caractères), unique sans tenir compte de la casse, jamais tiré de son e-mail ; « Joueur » et « Player » sont réservés. Un joueur qui en a un peut le changer mais pas le vider. Un joueur sans pseudo est affiché « Joueur » (« Player » en anglais) et un bandeau, sur tout le site, l’invite à en choisir un.
 _Avoid_: Nom d’utilisateur, display name
 
 **Visibilité du classeur (autres joueurs)** :

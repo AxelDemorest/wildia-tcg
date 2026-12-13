@@ -3,6 +3,7 @@ import {
   BIO_MAX,
   DISPLAY_NAME_MAX,
   displayNameSchema,
+  isDisplayNameCleared,
   parseProfileForm,
 } from "@/lib/profiles/profile-form";
 
@@ -126,5 +127,33 @@ describe("displayNameSchema", () => {
 describe("parseProfileForm with a reserved display name", () => {
   it.each(["Joueur", "player", " PLAYER "])("refuses %j", (name) => {
     expect(parseProfileForm(form({ displayName: name, ...emptyShowcaseFields() }))).toBeNull();
+  });
+});
+
+// The contract (CYR-121, no clearing): `isDisplayNameCleared(submitted, current)` is true when the
+// profile already has a pseudo and the submitted field is empty, blank or missing. The settings
+// action refuses it with `display_name_required`.
+describe("isDisplayNameCleared", () => {
+  it.each(["", "   ", null, undefined])(
+    "is true when the field is %j and the profile has a pseudo",
+    (submitted) => {
+      expect(isDisplayNameCleared(submitted, "Nohan")).toBe(true);
+    },
+  );
+
+  it.each(["", "   ", null, undefined])(
+    "is false when the field is %j and the profile has no pseudo",
+    (submitted) => {
+      expect(isDisplayNameCleared(submitted, null)).toBe(false);
+    },
+  );
+
+  it("is false when the profile has a pseudo and the field holds a name, the same or another", () => {
+    expect(isDisplayNameCleared("Nohan", "Nohan")).toBe(false);
+    expect(isDisplayNameCleared(" Léa ", "Nohan")).toBe(false);
+  });
+
+  it("is false when the profile has no pseudo and the field holds one", () => {
+    expect(isDisplayNameCleared("Léa", null)).toBe(false);
   });
 });

@@ -30,6 +30,17 @@ export const displayNameSchema = z
   .max(DISPLAY_NAME_MAX)
   .refine((name) => !isReservedDisplayName(name));
 
+/**
+ * True when the settings form would clear a pseudo the player already has (a player without pseudo
+ * may leave the field empty). The database refuses it too (display_name_required).
+ */
+export function isDisplayNameCleared(
+  submitted: string | null | undefined,
+  current: string | null | undefined,
+): boolean {
+  return Boolean(current?.trim()) && !submitted?.trim();
+}
+
 const uuidOrEmpty = z.string().uuid().or(z.literal(""));
 
 export const updateProfileInputSchema = z.object({

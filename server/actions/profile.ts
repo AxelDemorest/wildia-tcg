@@ -2,15 +2,25 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { isReservedDisplayName, parseProfileForm } from "@/lib/profiles/profile-form";
+import {
+  isDisplayNameCleared,
+  isReservedDisplayName,
+  parseProfileForm,
+} from "@/lib/profiles/profile-form";
 import { getUser, requireUser } from "@/server/auth/require-user";
+import { getOwnProfile } from "@/server/profiles/queries";
 import { updateUserProfile } from "@/server/profiles/update-profile";
 import { uploadProfileBanner } from "@/server/profiles/upload-banner";
 
 export type ProfileActionState = {
   ok: boolean;
   message?:
-    "invalid" | "display_name_taken" | "display_name_reserved" | "showcase_not_owned" | "failed";
+    | "invalid"
+    | "display_name_taken"
+    | "display_name_reserved"
+    | "display_name_required"
+    | "showcase_not_owned"
+    | "failed";
 };
 
 function revalidatePlayerProfile(locale: string, userId: string) {
@@ -37,6 +47,10 @@ export async function saveProfileSettings(
   if (!localeField.success || !input) {
     return { ok: false, message: "invalid" };
   }
+  const profile = await getOwnProfile(user.id);
+  if (isDisplayNameCleared(input.displayName, profile?.display_name)) {
+    return { ok: false, message: "display_name_required" };
+  }
   const locale = localeField.data;
 
   try {
@@ -47,7 +61,9 @@ export async function saveProfileSettings(
   } catch (e) {
     if (
       e instanceof Error &&
-      (e.message === "showcase_not_owned" || e.message === "display_name_taken")
+      (e.message === "showcase_not_owned" ||
+        e.message === "display_name_taken" ||
+        e.message === "display_name_required")
     ) {
       return { ok: false, message: e.message };
     }

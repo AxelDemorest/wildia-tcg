@@ -415,6 +415,7 @@ describe("Display name messages", () => {
     "Auth.errorDisplayNameTaken",
     "Profile.error.display_name_taken",
     "Profile.error.display_name_reserved",
+    "Profile.error.display_name_required",
     "Profile.pseudoBanner.title",
     "Profile.pseudoBanner.message",
     "Profile.pseudoBanner.cta",
