@@ -17,6 +17,7 @@ import {
   createPlayer,
   setBoosterDefinition,
   sql,
+  uniqueName,
   withOnlyShopBooster,
   type Player,
 } from "./supabase";
@@ -72,7 +73,7 @@ function setBooster(
 }
 
 async function superAdmin(): Promise<Player> {
-  const member = await createPlayer({ display_name: "Chef test" });
+  const member = await createPlayer({ display_name: uniqueName("Chef test") });
   await addTeamMember(member.id, "super_admin");
   return member;
 }

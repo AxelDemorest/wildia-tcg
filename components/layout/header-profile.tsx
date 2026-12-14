@@ -8,15 +8,14 @@ import { getOwnProfile } from "@/server/profiles/queries";
 type Props = {
   userId: string;
   locale: string;
-  email?: string | null;
 };
 
-export async function HeaderProfile({ userId, locale, email }: Props) {
+export async function HeaderProfile({ userId, locale }: Props) {
   const tProfile = await getTranslations("Profile");
   const tHome = await getTranslations("Home");
 
   const profile = await getOwnProfile(userId).catch(() => null);
-  const label = displayLabel(profile?.display_name, email, tProfile("anonymousName"));
+  const label = displayLabel(profile?.display_name, tProfile("anonymousName"));
   const avatarUrl = resolveProfileAvatarUrl(profile?.avatar_url) ?? MOCK_AVATAR_PATH;
 
   return (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { getUser } from "@/server/auth/require-user";
 import { getPublicProfileForViewer } from "@/server/profiles/queries";
@@ -10,14 +10,14 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  if (!PLAYER_ID_RE.test(id)) return { title: "Player" };
+  const { locale, id } = await params;
+  const anonymousName = (await getTranslations({ locale, namespace: "Profile" }))("anonymousName");
+  if (!PLAYER_ID_RE.test(id)) return { title: anonymousName };
   const viewer = await getUser();
   const profile = await getPublicProfileForViewer(id, viewer?.id ?? null).catch(() => null);
-  if (!profile) return { title: "Player" };
-  const name = profile.display_name ?? "Player";
+  if (!profile) return { title: anonymousName };
   return {
-    title: name,
+    title: profile.display_name ?? anonymousName,
     description: profile.bio ?? undefined,
   };
 }

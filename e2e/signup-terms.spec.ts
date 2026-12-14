@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "./fixtures";
 import { waitForConfirmLink } from "../tests/integration/mailpit";
-import { acceptedVersionOf, adoptUserByEmail, cleanup } from "../tests/integration/supabase";
+import {
+  acceptedVersionOf,
+  adoptUserByEmail,
+  cleanup,
+  uniqueName,
+} from "../tests/integration/supabase";
 import { CURRENT_LEGAL_VERSION } from "../lib/legal/legal-version";
 import fr from "../messages/fr.json";
 
@@ -73,6 +78,7 @@ test("the sign-up form refuses to submit without the box, and once ticked it sig
   const email = `test-${randomUUID().slice(0, 8)}@example.test`;
   await page.goto("/fr/signup");
   await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Pseudo", { exact: true }).fill(uniqueName("Testeur CGU"));
   await page.getByLabel("Mot de passe").fill(randomUUID());
   const box = page.getByRole("checkbox");
 
@@ -119,6 +125,7 @@ test("a forged sign-up without the box gets the server's refusal and creates no 
   const email = `test-${randomUUID().slice(0, 8)}@example.test`;
   await page.goto("/fr/signup");
   await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Pseudo", { exact: true }).fill(uniqueName("Testeur CGU"));
   await page.getByLabel("Mot de passe").fill(randomUUID());
   // The browser's own check is out of the way: only the server stands.
   await page.getByRole("checkbox").evaluate((input: HTMLInputElement) => {

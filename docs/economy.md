@@ -18,7 +18,7 @@ Le solde affiché est **toujours** `SUM(currency_ledger.amount)` pour l’utilis
 5. Si `accrued > 0`, insert ledger `farm_accrual` + metadata (`delta_seconds`, `farm_rate_per_sec`).
 6. Met `last_economy_sync_at = now()`.
 
-Pas de cron par joueur : le farm offline est rattrapé au prochain sync.
+Pas de cron par joueur : le farm offline est rattrapé au prochain sync. Le seul cron est la purge horaire du salon (`pg_cron`, CYR-110), qui ne touche ni pièces ni farm.
 
 Le multiplicateur est lu à chaque sync et s’applique à tout `Δt`, le temps écoulé depuis la dernière synchronisation du joueur : un changement vaut donc aussi pour le temps d’avant le changement. Un joueur absent trois jours reçoit ces trois jours au multiplicateur en vigueur à son retour (choix accepté, CYR-117).
 
@@ -54,6 +54,7 @@ Le ledger est **append-only** (triggers bloquent UPDATE/DELETE). Seule exception
 - Ouvrir un emplacement débite le prix **courant** du booster (pas celui du moment où l’offre a été tirée) et l’emplacement reste **épuisé** jusqu’à la fin de la fenêtre.
 - Refus, sans rien débiter : `window_closed`, `slot_not_found`, `slot_exhausted`, `booster_unavailable` (définition désactivée, y compris après le tirage de l’offre : l’emplacement reste affiché jusqu’à la fin de sa fenêtre), `insufficient_balance`.
 - `open_booster_pack` n’est plus appelable par un joueur : la vitrine est la seule entrée, et la fonction reste pour le serveur (service role).
+- Annonces de tirages mythiques (CYR-109) : `open_booster_shop_slot` et `open_booster_pack` reçoivent `p_salon_locale` (`fr` ou `en`, `null` par défaut). Avec une langue, l’ouverture écrit dans la même transaction une annonce `mythic_pull` dans le salon de cette langue **par espèce mythique distincte** du tirage ; `pull_count` dit combien de fois elle est sortie (le bloc affiche « ×N » et le farm total au-delà de 1). Sans langue, aucune annonce ; une langue inconnue est refusée (`invalid_locale`) avant tout débit. Legendary et epic ne sont pas annoncées.
 - Les poids de rareté *dans* chaque définition (`rarity_weights`) n’ont pas été recalibrés par la boutique : voir la note de l’ADR [`0001-booster-shop-rotation`](adr/0001-booster-shop-rotation.md). Ils sont relatifs (une rareté à 55 sur un total de 100 sort 55 fois sur 100) ; une rareté absente vaut 0 (les boosters semés n’ont pas de clé `mythic`).
 
 ### Parcours manuel : fenêtre, ouverture, reset, offre persistante

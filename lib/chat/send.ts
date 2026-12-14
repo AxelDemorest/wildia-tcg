@@ -1,8 +1,5 @@
-import { z } from "zod";
 import { salonMessageSchema } from "@/lib/chat/message-schema";
-import type { SalonLocale } from "@/lib/chat/salon";
-
-const localeSchema = z.enum(["fr", "en"]);
+import { salonLocaleSchema, type SalonLocale } from "@/lib/chat/salon";
 
 export type SendSalonMessageDeps<T> = {
   getUserId: () => Promise<string | null>;
@@ -40,7 +37,7 @@ export async function runSendSalonMessage<T>(
     return { ok: false, error: isSchemaCode(code) ? code : "invalid" };
   }
 
-  const locale = localeSchema.safeParse(input.locale);
+  const locale = salonLocaleSchema.safeParse(input.locale);
   if (!locale.success) return { ok: false, error: "invalid" };
 
   const userId = await deps.getUserId();

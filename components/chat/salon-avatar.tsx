@@ -15,7 +15,9 @@ const AVATAR_GRADIENTS = [
 ];
 
 const AVATAR_CLASS =
-  "grid size-8 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-bold text-white shadow-[0_0_0_1px_rgb(79_214_156_/_0.35),0_4px_10px_-4px_rgb(0_0_0_/_0.8)]";
+  "grid shrink-0 place-items-center overflow-hidden rounded-full font-bold text-white shadow-[0_0_0_1px_rgb(79_214_156_/_0.35),0_4px_10px_-4px_rgb(0_0_0_/_0.8)]";
+
+const AVATAR_SIZES = { md: "size-8 text-xs", sm: "size-5 text-[10px]" };
 
 /** A gradient chosen from the author id, so the same player keeps the same colour. */
 function gradientOf(authorId: string): string {
@@ -23,16 +25,22 @@ function gradientOf(authorId: string): string {
   return AVATAR_GRADIENTS[sum % AVATAR_GRADIENTS.length];
 }
 
-type Props = { authorId: string; name: string; avatarUrl: string | null };
+type Props = {
+  authorId: string;
+  name: string;
+  avatarUrl: string | null;
+  size?: keyof typeof AVATAR_SIZES;
+};
 
 /** The photo frozen with the message when it is usable and loads, else the initials on a gradient. */
-export function SalonAvatar({ authorId, name, avatarUrl }: Props) {
+export function SalonAvatar({ authorId, name, avatarUrl, size = "md" }: Props) {
+  const className = `${AVATAR_CLASS} ${AVATAR_SIZES[size]}`;
   const [failed, setFailed] = useState(false);
   const src = resolveProfileAvatarUrl(avatarUrl);
 
   if (src && !failed) {
     return (
-      <span aria-hidden className={AVATAR_CLASS}>
+      <span aria-hidden className={className}>
         <Image
           src={src}
           alt=""
@@ -46,7 +54,7 @@ export function SalonAvatar({ authorId, name, avatarUrl }: Props) {
   }
 
   return (
-    <span aria-hidden className={`${AVATAR_CLASS} bg-gradient-to-br ${gradientOf(authorId)}`}>
+    <span aria-hidden className={`${className} bg-gradient-to-br ${gradientOf(authorId)}`}>
       {initials(name)}
     </span>
   );

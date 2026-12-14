@@ -1,11 +1,27 @@
 import { SalonAvatar } from "@/components/chat/salon-avatar";
+import { SalonPullEntry, type SalonPullLabels } from "@/components/chat/salon-pull-entry";
 import { Link } from "@/i18n/navigation";
-import type { SalonEntry } from "@/lib/chat/salon";
+import type { SalonEntry, SalonLocale } from "@/lib/chat/salon";
 
-type Props = { entry: SalonEntry; anonymousName: string };
+type Props = {
+  entry: SalonEntry;
+  locale: SalonLocale;
+  anonymousName: string;
+  pullLabels: SalonPullLabels;
+};
 
-/** One text message of the salon: the avatar and the name of its author (a link to their page) over the body. */
-export function SalonEntryRow({ entry, anonymousName }: Props) {
+/** One entry of the salon: a text (the author, a link to their page, over the body) or a mythic pull announcement. */
+export function SalonEntryRow({ entry, locale, anonymousName, pullLabels }: Props) {
+  if (entry.kind === "mythic_pull")
+    return (
+      <SalonPullEntry
+        entry={entry}
+        locale={locale}
+        anonymousName={anonymousName}
+        labels={pullLabels}
+      />
+    );
+
   const name = entry.authorName ?? anonymousName;
 
   return (

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import type { PublicProfile } from "@/lib/profiles/types";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +31,8 @@ async function mapProfile(row: ProfileRow): Promise<PublicProfile> {
   };
 }
 
-export async function getOwnProfile(userId: string): Promise<PublicProfile | null> {
+/** Read once per request: the header and the pseudo banner share it. */
+export const getOwnProfile = cache(async (userId: string): Promise<PublicProfile | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
@@ -41,7 +43,7 @@ export async function getOwnProfile(userId: string): Promise<PublicProfile | nul
   if (error) throw new Error(error.message);
   if (!data) return null;
   return mapProfile(data as ProfileRow);
-}
+});
 
 /** Public page: returns null if profile missing or not visible to viewer. */
 export async function getPublicProfileForViewer(

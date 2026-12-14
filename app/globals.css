@@ -1176,6 +1176,7 @@ body:has([data-opening-screen]) {
   overflow: hidden;
 }
 body:has([data-opening-screen]) header.sticky,
+body:has([data-opening-screen]) [data-pseudo-banner],
 body:has([data-opening-screen]) footer.mt-auto {
   display: none;
 }

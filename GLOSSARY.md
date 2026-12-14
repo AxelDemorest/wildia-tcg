@@ -82,6 +82,10 @@ _Avoid_: Collection (comme nom d’écran), binder
 Identité affichée d’un compte (nom, bio, bannière, carte vitrine) ; peut être rendu visible aux autres ou gardé privé par le titulaire.
 _Avoid_: Page user, profil compte
 
+**Pseudo** :
+Nom public qu’un joueur choisit lui-même (1 à 40 caractères), unique sans tenir compte de la casse, jamais tiré de son e-mail ; « Joueur » et « Player » sont réservés. Un joueur qui en a un peut le changer mais pas le vider. Un joueur sans pseudo est affiché « Joueur » (« Player » en anglais) et un bandeau, sur tout le site, l’invite à en choisir un.
+_Avoid_: Nom d’utilisateur, display name
+
 **Visibilité du classeur (autres joueurs)** :
 Un visiteur ne peut parcourir le classeur d’un autre joueur (y compris en vitrine 3D) que si le profil de ce titulaire est **public** ; le titulaire accède toujours à son propre classeur, même profil privé.
 _Avoid_: Partage collection, toggle classeur
@@ -253,6 +257,14 @@ _Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces
 **Salon joueur** :
 Fil de messages public de l’accueil, un par langue d’interface (`fr` et `en`) : tout visiteur le lit, seul un joueur connecté y écrit. Un message garde le pseudo et l’avatar que son auteur avait à l’envoi, et un joueur en envoie au plus 10 par minute.
 _Avoid_: Chat (pour le fil lui-même), forum, messagerie privée
+
+**Annonce de tirage mythique** :
+Entrée du salon écrite par l’ouverture d’un booster, dans le salon de la langue de l’interface du joueur, pour chaque espèce mythique tirée (« ×N » si elle est sortie N fois dans le même tirage). Elle ne se crée pas à la main, ne compte pas dans la limite de messages et garde le pseudo et l’avatar du joueur au moment du tirage.
+_Avoid_: Notification, message système
+
+**Rétention du salon** :
+Durée de conservation du fil du salon : 24 heures. Passé ce délai, une entrée (message ou annonce) n’est plus lisible par personne sauf le serveur, et une purge horaire la supprime définitivement.
+_Avoid_: Archivage, historique du salon
 
 ## Pages légales et concours
 

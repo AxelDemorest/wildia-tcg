@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   openShopSlotErrorCode,
   openShopSlotInputSchema,
+  openShopSlotRpcArgs,
   pathsRevalidatedAfterOpening,
   runOpenShopSlot,
 } from "@/lib/boosters/open-shop-slot";
@@ -188,9 +189,50 @@ describe("runOpenShopSlot", () => {
     const result = await runOpenShopSlot(input, deps);
 
     expect(result).toEqual({ ok: true, result: { drawId: "draw-1" }, locale: "fr" });
-    expect(deps.openSlot).toHaveBeenCalledWith(42, 1);
+    expect(deps.openSlot).toHaveBeenCalledWith(42, 1, expect.anything());
     expect(deps.revalidate).toHaveBeenCalledWith("fr", "user-1");
     expect(calls).toEqual(["getUserId", "checkRateLimit", "openSlot", "revalidate"]);
+  });
+});
+
+describe("runOpenShopSlot, the salon locale", () => {
+  const input = { locale: "en", windowIndex: "42", slotIndex: "1" };
+
+  function makeDeps() {
+    return {
+      getUserId: vi.fn(async () => "user-1" as string | null),
+      checkRateLimit: vi.fn(async () => true),
+      openSlot: vi.fn(async () => ({ drawId: "draw-1" }) as unknown),
+      revalidate: vi.fn(),
+    };
+  }
+
+  it("hands the locale of the interface to the opening, so the pulls are announced in that salon", async () => {
+    const deps = makeDeps();
+
+    await runOpenShopSlot(input, deps);
+
+    expect(deps.openSlot).toHaveBeenCalledWith(42, 1, "en");
+  });
+
+  it("answers invalid, without rate limit nor RPC, for a locale the salon does not have", async () => {
+    const deps = makeDeps();
+
+    const result = await runOpenShopSlot({ ...input, locale: "de" }, deps);
+
+    expect(result).toEqual({ ok: false, error: "invalid" });
+    expect(deps.checkRateLimit).not.toHaveBeenCalled();
+    expect(deps.openSlot).not.toHaveBeenCalled();
+  });
+});
+
+describe("openShopSlotRpcArgs", () => {
+  it("names the window, the slot and the salon locale as the open_booster_shop_slot parameters", () => {
+    expect(openShopSlotRpcArgs(42, 1, "en")).toEqual({
+      p_window_index: 42,
+      p_slot_index: 1,
+      p_salon_locale: "en",
+    });
   });
 });
 

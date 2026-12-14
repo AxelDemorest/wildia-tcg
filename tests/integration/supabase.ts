@@ -56,6 +56,15 @@ export function sql<Row = Record<string, unknown>>(statement: string): Row[] {
   return Array.isArray(parsed) ? parsed : parsed.rows;
 }
 
+/**
+ * A display name no other test shares: display names are unique (case-insensitive), so a fixed
+ * name created twice, in one file or in two, would make the second creation lose its name.
+ * `base` stays short: the whole name must fit in 40 characters.
+ */
+export function uniqueName(base: string): string {
+  return `${base} ${randomUUID().slice(0, 8)}`;
+}
+
 export type Player = { id: string; email: string; password: string; client: SupabaseClient };
 
 const createdUsers: string[] = [];

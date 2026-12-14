@@ -17,6 +17,8 @@ import { assertAuthRateLimit, assertSignUpAddressRateLimit } from "@/server/rate
 
 export type AuthActionState = {
   error?: string;
+  /** Set with a sign-up error: what was typed, so the form keeps it (never the password). */
+  typed?: { email: string; displayName: string };
   /** Set after an e-mail sign-up: the address typed, and the account the sign-up created. */
   checkEmail?: { email: string; accountId: string };
   /** Set when a password sign-in failed because the address is not confirmed yet. */
@@ -45,6 +47,7 @@ export async function signUp(
   const locale = knownLocaleOrDefault(sentLocale);
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
+  const displayName = String(formData.get("displayName") ?? "");
   const returnTo = String(formData.get("returnTo") ?? "");
   const acceptTerms = formData.get("acceptTerms");
   const supabase = await createClient();
@@ -54,12 +57,22 @@ export async function signUp(
       returnTo,
       email,
       password,
+      displayName,
       acceptTerms: typeof acceptTerms === "string" ? acceptTerms : null,
     },
     {
       checkRateLimit: assertAuthRateLimit,
       checkAddressRateLimit: assertSignUpAddressRateLimit,
       getOrigin: requestOrigin,
+      // Service role: the answer tells which display names exist.
+      isDisplayNameTaken: async (name, address) => {
+        const { data, error } = await createServiceClient().rpc("display_name_taken", {
+          p_name: name,
+          p_email: address,
+        });
+        if (error) throw new Error(error.message);
+        return data === true;
+      },
       // Service role: nobody else may delete an account.
       deleteUnconfirmedAccount: async (address) => {
         const { error } = await createServiceClient().rpc("delete_unconfirmed_account", {
@@ -69,15 +82,15 @@ export async function signUp(
       },
       logError: (error) => console.error("E-mail sign-up failed.", error),
       recordAcceptance: (userId) => recordAcceptedVersion(userId, CURRENT_LEGAL_VERSION),
-      // handle_new_user stores the locale as the profile's locale.
-      signUp: ({ emailRedirectTo, locale: signUpLocale, ...credentials }) =>
+      // handle_new_user stores the locale and the display name in the profile.
+      signUp: ({ emailRedirectTo, locale: signUpLocale, displayName: name, ...credentials }) =>
         supabase.auth.signUp({
           ...credentials,
-          options: { emailRedirectTo, data: { locale: signUpLocale } },
+          options: { emailRedirectTo, data: { locale: signUpLocale, display_name: name } },
         }),
     },
   );
-  if (!result.ok) return { error: result.error };
+  if (!result.ok) return { error: result.error, typed: { email, displayName } };
   if (result.state === "signed_in") {
     revalidatePath(`/${locale}`, "layout");
     redirect(result.returnTo);

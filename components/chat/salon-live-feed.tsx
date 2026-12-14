@@ -3,13 +3,9 @@
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { SalonComposer } from "@/components/chat/salon-composer";
 import { SalonEntryRow } from "@/components/chat/salon-entry";
-import { entriesAfterSend, fetchLatestSalonEntries } from "@/lib/chat/feed";
-import {
-  mergeSalonEntries,
-  parseSalonEntry,
-  type SalonEntry,
-  type SalonLocale,
-} from "@/lib/chat/salon";
+import type { SalonPullLabels } from "@/components/chat/salon-pull-entry";
+import { entriesAfterSend, fetchLatestSalonEntries, realtimeInsertAction } from "@/lib/chat/feed";
+import { mergeSalonEntries, type SalonEntry, type SalonLocale } from "@/lib/chat/salon";
 import type { SalonSendErrorCode } from "@/lib/chat/send";
 import { createClient } from "@/lib/supabase/client";
 import { sendSalonMessageAction, type SendSalonMessageState } from "@/server/actions/chat";
@@ -22,6 +18,7 @@ type Props = {
   initialEntries: SalonEntry[];
   anonymousName: string;
   feedLabel: string;
+  pullLabels: SalonPullLabels;
   /** The field to write with, for a signed-in player; else `children` (the invitation to sign in) shows. */
   composer: {
     placeholder: string;
@@ -41,6 +38,7 @@ export function SalonLiveFeed({
   initialEntries,
   anonymousName,
   feedLabel,
+  pullLabels,
   composer,
   children,
 }: Props) {
@@ -61,6 +59,28 @@ export function SalonLiveFeed({
 
   useEffect(() => {
     const supabase = createClient();
+    let reading = false;
+    let readAgain = false;
+    // One read at a time: a request made while one runs triggers exactly one more when it ends.
+    const catchUp = async () => {
+      if (reading) {
+        readAgain = true;
+        return;
+      }
+      reading = true;
+      try {
+        do {
+          readAgain = false;
+          const latest = await fetchLatestSalonEntries(supabase, locale);
+          setEntries((current) => mergeSalonEntries(current, latest));
+        } while (readAgain);
+      } catch {
+        // The feed keeps what it has; the next message arrives by Realtime.
+      } finally {
+        reading = false;
+      }
+    };
+
     // A topic of its own per mount: a channel still closing is never taken back.
     const channel = supabase
       .channel(`salon:${locale}:${crypto.randomUUID()}`)
@@ -73,16 +93,19 @@ export function SalonLiveFeed({
           filter: `salon_locale=eq.${locale}`,
         },
         (payload) => {
-          const entry = parseSalonEntry(payload.new, locale);
-          if (entry) setEntries((current) => mergeSalonEntries(current, [entry]));
+          const insert = realtimeInsertAction(payload.new, locale);
+          if (insert.action === "add") {
+            setEntries((current) => mergeSalonEntries(current, [insert.entry]));
+          } else if (insert.action === "refetch") {
+            // A pull arrives without its card: reading the latest entries brings it embedded.
+            void catchUp();
+          }
         },
       )
       .subscribe((status) => {
         if (status !== "SUBSCRIBED") return;
         // Catches up on what was sent while the page was stale or the socket was opening.
-        fetchLatestSalonEntries(supabase, locale)
-          .then((latest) => setEntries((current) => mergeSalonEntries(current, latest)))
-          .catch(() => undefined); // The feed keeps what it has; the next message arrives by Realtime.
+        void catchUp();
       });
 
     return () => {
@@ -113,7 +136,13 @@ export function SalonLiveFeed({
       >
         <ul className="flex flex-col gap-4">
           {entries.map((entry) => (
-            <SalonEntryRow key={entry.id} entry={entry} anonymousName={anonymousName} />
+            <SalonEntryRow
+              key={entry.id}
+              entry={entry}
+              locale={locale}
+              anonymousName={anonymousName}
+              pullLabels={pullLabels}
+            />
           ))}
         </ul>
       </div>

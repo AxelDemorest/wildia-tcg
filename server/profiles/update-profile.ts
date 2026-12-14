@@ -40,7 +40,13 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
     })
     .eq("id", userId);
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (error.code === "23505") throw new Error("display_name_taken");
+    if (error.code === "23514" && error.message.includes("display_name_required")) {
+      throw new Error("display_name_required");
+    }
+    throw new Error(error.message);
+  }
 
   for (let slot = 1; slot <= SHOWCASE_SLOT_COUNT; slot++) {
     await setShowcaseSlot(userId, slot, parsed.showcaseSlots[slot - 1] ?? null);

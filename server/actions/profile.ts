@@ -2,14 +2,25 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { parseProfileForm } from "@/lib/profiles/profile-form";
+import {
+  isDisplayNameCleared,
+  isReservedDisplayName,
+  parseProfileForm,
+} from "@/lib/profiles/profile-form";
 import { getUser, requireUser } from "@/server/auth/require-user";
+import { getOwnProfile } from "@/server/profiles/queries";
 import { updateUserProfile } from "@/server/profiles/update-profile";
 import { uploadProfileBanner } from "@/server/profiles/upload-banner";
 
 export type ProfileActionState = {
   ok: boolean;
-  message?: "invalid" | "showcase_not_owned" | "failed";
+  message?:
+    | "invalid"
+    | "display_name_taken"
+    | "display_name_reserved"
+    | "display_name_required"
+    | "showcase_not_owned"
+    | "failed";
 };
 
 function revalidatePlayerProfile(locale: string, userId: string) {
@@ -30,18 +41,31 @@ export async function saveProfileSettings(
 
   const localeField = z.string().safeParse(formData.get("locale"));
   const input = parseProfileForm(formData);
+  if (isReservedDisplayName(String(formData.get("displayName") ?? ""))) {
+    return { ok: false, message: "display_name_reserved" };
+  }
   if (!localeField.success || !input) {
     return { ok: false, message: "invalid" };
+  }
+  const profile = await getOwnProfile(user.id);
+  if (isDisplayNameCleared(input.displayName, profile?.display_name)) {
+    return { ok: false, message: "display_name_required" };
   }
   const locale = localeField.data;
 
   try {
     await updateUserProfile(user.id, input);
-    revalidatePlayerProfile(locale, user.id);
+    // The header, the pseudo banner and the player pages all show the display name.
+    revalidatePath(`/${locale}`, "layout");
     return { ok: true };
   } catch (e) {
-    if (e instanceof Error && e.message === "showcase_not_owned") {
-      return { ok: false, message: "showcase_not_owned" };
+    if (
+      e instanceof Error &&
+      (e.message === "showcase_not_owned" ||
+        e.message === "display_name_taken" ||
+        e.message === "display_name_required")
+    ) {
+      return { ok: false, message: e.message };
     }
     return { ok: false, message: "failed" };
   }

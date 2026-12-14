@@ -5,6 +5,7 @@ import {
   cleanup,
   createPlayer,
   type Player,
+  uniqueName,
 } from "../tests/integration/supabase";
 
 // The admin home: three read-only indicators counted on the server, a card linking to the
@@ -56,10 +57,10 @@ const numberIn = async (kpi: Locator) =>
 test("a viewer sees the three indicators, on one row on desktop and stacked on a phone", async ({
   page,
 }) => {
-  const viewer = await createPlayer({ display_name: "Lecteur E2E" });
+  const viewer = await createPlayer({ display_name: uniqueName("Lecteur E2E") });
   await addTeamMember(viewer.id, "viewer");
   // A player who signed up 8 days ago: counted in the total, but outside the 7-day window.
-  const old = await createPlayer({ display_name: "Ancien E2E" });
+  const old = await createPlayer({ display_name: uniqueName("Ancien E2E") });
   const { error } = await admin
     .from("profiles")
     .update({ created_at: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString() })
@@ -125,7 +126,7 @@ test("a viewer sees the three indicators, on one row on desktop and stacked on a
 });
 
 test("a moderator sees the registry card and their own role", async ({ page }) => {
-  const member = await createPlayer({ display_name: "Modo E2E" });
+  const member = await createPlayer({ display_name: uniqueName("Modo E2E") });
   await addTeamMember(member.id, "moderator");
   await signIn(page, member);
 
@@ -153,7 +154,7 @@ test("a moderator sees the registry card and their own role", async ({ page }) =
 });
 
 test("a super administrator sees the home in English", async ({ page }) => {
-  const member = await createPlayer({ display_name: "Super E2E" });
+  const member = await createPlayer({ display_name: uniqueName("Super E2E") });
   await addTeamMember(member.id, "super_admin");
   await signIn(page, member);
 
