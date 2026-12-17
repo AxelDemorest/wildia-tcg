@@ -343,7 +343,11 @@
     "advantage": "Votre ami saisit ce code à son inscription. Après sa première ouverture de booster, vous recevez 100 pièces et lui 150.",
     "copy": "Copier le code",
     "copied": "Code copié",
-    "copyFailed": "Impossible de copier le code : sélectionnez-le et copiez-le à la main."
+    "copyFailed": "Impossible de copier le code : sélectionnez-le et copiez-le à la main.",
+    "referrerPendingLabel": "Filleuls en attente",
+    "referrerRewardedLabel": "Filleuls récompensés",
+    "refereeStatusPending": "Le code de parrainage saisi à votre inscription est pris en compte : vous recevrez 150 pièces à votre première ouverture de booster.",
+    "refereeStatusSettled": "Vous avez reçu les 150 pièces de votre parrainage."
   },
   "AccountDeletion": {
     "title": "Supprimer mon compte",

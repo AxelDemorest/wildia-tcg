@@ -343,7 +343,11 @@
     "advantage": "Your friend enters this code when signing up. After their first opening of a booster, you get 100 coins and they get 150.",
     "copy": "Copy code",
     "copied": "Code copied",
-    "copyFailed": "Could not copy the code: select it and copy it by hand."
+    "copyFailed": "Could not copy the code: select it and copy it by hand.",
+    "referrerPendingLabel": "Pending friends",
+    "referrerRewardedLabel": "Rewarded friends",
+    "refereeStatusPending": "The referral code you entered when signing up is taken into account: you will get 150 coins at your first opening of a booster.",
+    "refereeStatusSettled": "You received the 150 coins of your referral."
   },
   "AccountDeletion": {
     "title": "Delete my player account",

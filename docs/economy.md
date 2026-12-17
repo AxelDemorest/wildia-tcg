@@ -43,8 +43,17 @@ Le multiplicateur est lu à chaque sync et s’applique à tout `Δt`, le temps 
 | `booster_purchase` | − achat booster (Sprint 5) |
 | `stripe_purchase` | + achat réel (Sprint 8) |
 | `admin_adjust` | + ajout de pièces par le super administrateur (`admin_grant_coins`, voir `docs/admin.md`) ; `reference_id` = la ligne d’`admin_coin_grants`, `metadata` vide |
+| `referral_reward` | + récompense de **Parrainage** (CYR-125, voir plus bas) : 150 au filleul, 100 au parrain ; `reference_id` = la ligne de `referrals` (jamais l’identifiant de l’autre compte), `metadata` vide |
 
 Le ledger est **append-only** (triggers bloquent UPDATE/DELETE). Seule exception : la suppression d’un compte efface ses lignes, en cascade.
+
+## Récompenses du Parrainage (ADR 0006)
+
+- La première **Ouverture** réussie d’un filleul règle son Parrainage, dans la transaction de l’ouverture (`private.open_booster_for`, donc par `open_booster_shop_slot` comme par `open_booster_pack`) et après son débit : `referrals.rewarded_at` est posé s’il est encore vide, puis une ligne `referral_reward` de +150 pour le filleul et une de +100 pour le parrain. Le solde que renvoie l’ouverture compte les 150.
+- Une seule fois par Parrainage : les ouvertures suivantes ne versent rien. Un parrain reçoit 100 pour chacun de ses filleuls, sans plafond en v1.
+- Une ouverture refusée (`insufficient_balance` ou un autre refus) ne verse rien ; une ligne de récompense qui ne peut pas s’écrire fait échouer l’ouverture.
+- Parrain supprimé avant le versement (`referrer_id` vide) : seul le filleul est payé.
+- Montants fixes, constantes de la fonction (`c_referee_reward`, `c_referrer_reward`) : ils ne se règlent pas dans les Paramètres du jeu. Le filleul paie sa première ouverture sans le bonus.
 
 ## Boutique boosters
 
@@ -72,4 +81,4 @@ Chaque étape est couverte par des tests automatisés.
 
 - `sync_user_economy` : uniquement pour `auth.uid() = p_user_id` (ou service role).
 - `profiles.last_economy_sync_at` n’est pas modifiable par le joueur (droits par colonne) : la reculer créditerait le temps écoulé depuis cette date.
-- Écritures ledger hors farm : Server Actions + service role (Sprint 5+). Un ajout de pièces passe par `admin_grant_coins`, exécutable par le service role seul, après que `grantCoins` a relu la session et vérifié le rôle `super_admin` ; l’auteur et le motif restent dans `admin_coin_grants`, que le joueur ne lit pas (voir `docs/security.md`).
+- Écritures ledger hors farm : Server Actions + service role (Sprint 5+). Les récompenses de Parrainage ne sont écrites que par `private.open_booster_for`, qu’aucun rôle de l’API n’exécute. Un ajout de pièces passe par `admin_grant_coins`, exécutable par le service role seul, après que `grantCoins` a relu la session et vérifié le rôle `super_admin` ; l’auteur et le motif restent dans `admin_coin_grants`, que le joueur ne lit pas (voir `docs/security.md`).
