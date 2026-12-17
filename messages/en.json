@@ -86,7 +86,18 @@
     "faq": "FAQ",
     "rules": "How to play",
     "language": "Language",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "close": "Close",
+    "notificationsMenu": {
+      "tabs": {
+        "all": "All",
+        "following": "Following",
+        "archive": "Archive"
+      },
+      "markAllRead": "Mark all as read",
+      "viewAll": "View all notifications",
+      "empty": "No notifications yet."
+    }
   },
   "Chat": {
     "title": "English chat",
@@ -203,6 +214,46 @@
       "EX": "Extinct",
       "DD": "Data Deficient",
       "NE": "Not Evaluated"
+    },
+    "report": {
+      "open": "Report",
+      "title": "Report",
+      "intro": "Tell us what is wrong with this card's content.",
+      "section": "Report",
+      "reasonsLabel": "Reasons",
+      "reasons": {
+        "image_framing": "Badly framed image",
+        "wrong_animal": "Wrong animal",
+        "false_description": "Wrong description",
+        "other": "Other"
+      },
+      "reasonHint": {
+        "image_framing": "The illustration is cropped or off-centre",
+        "wrong_animal": "The photo does not show this species",
+        "false_description": "The text does not match the animal",
+        "other": "A problem outside the other reasons"
+      },
+      "commentLabel": "Comment",
+      "commentOptional": "Optional",
+      "commentRequired": "Required for “Other”",
+      "commentPlaceholder": "What you noticed",
+      "cancel": "Cancel",
+      "submit": "Send report",
+      "pending": "Sending…",
+      "thanksTitle": "Thank you",
+      "thanks": "Your report was sent. The team has been told.",
+      "close": "Close",
+      "alreadyOpen": "You already have an open report on this card.",
+      "loginCta": "Sign in to report a content problem.",
+      "loginAction": "Sign in",
+      "error": {
+        "unauthorized": "Sign in to send a report.",
+        "rate_limited": "You have reached the report limit. Try again in 24 hours.",
+        "already_open": "You already have an open report on this card.",
+        "not_found": "This card is no longer in the catalogue.",
+        "validation_error": "Choose at least one reason. A comment is required for “Other” and cannot exceed 500 characters.",
+        "failed": "The report could not be sent. Try again in a moment."
+      }
     }
   },
   "Collection": {
@@ -637,7 +688,7 @@
         "slotShare": "{share} of the slots",
         "chances": "Odds by rarity",
         "chancesTotal": "Total odds: {total}",
-        "chanceOutOfRange": "Odds must be whole numbers between 0 and 1,000.",
+        "chanceOutOfRange": "Each weight must be a number from 0 to 1,000 (use a dot or comma for decimals, up to 4 fractional digits).",
         "noPositiveChance": "At least one rarity must have odds above 0.",
         "noAvailableBooster": "At least one booster must stay active, with a shop weight above 0.",
         "fields": {

@@ -6,6 +6,8 @@ import type { BoosterField } from "@/lib/admin/booster-values";
 import type { TeamRole } from "@/lib/auth/staff-session";
 import type { OpenShopSlotOutcome } from "@/lib/boosters/open-shop-slot";
 import type { SendSalonMessageOutcome } from "@/lib/chat/send";
+import type { SubmitCardReportError } from "@/lib/cards/submit-card-report";
+import { CARD_REPORT_REASONS } from "@/lib/cards/card-report";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 
@@ -433,5 +435,39 @@ describe("Display name messages", () => {
 
   it.each(keys)("has a %s message that differs between fr and en", (key) => {
     expect(messageAt(fr, key)).not.toBe(messageAt(en, key));
+  });
+});
+
+describe("Catalog card report messages", () => {
+  const reportErrors: Record<SubmitCardReportError, true> = {
+    unauthorized: true,
+    rate_limited: true,
+    already_open: true,
+    not_found: true,
+    validation_error: true,
+    failed: true,
+  };
+
+  it("has the same report keys in fr and en", () => {
+    expect(flatKeys(en.Catalog.report).sort()).toEqual(flatKeys(fr.Catalog.report).sort());
+  });
+
+  it.each(
+    Object.keys(reportErrors).flatMap((code) => [
+      ["fr", code],
+      ["en", code],
+    ]),
+  )("has a non-empty %s message for report error %s", (locale, code) => {
+    const text = messageAt(locale === "fr" ? fr : en, `Catalog.report.error.${code}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it.each(CARD_REPORT_REASONS)("has a non-empty reason label in fr and en for %s", (reason) => {
+    for (const messages of [fr, en]) {
+      const label = messageAt(messages, `Catalog.report.reasons.${reason}`);
+      const hint = messageAt(messages, `Catalog.report.reasonHint.${reason}`);
+      expect(typeof label === "string" && label.trim().length > 0).toBe(true);
+      expect(typeof hint === "string" && hint.trim().length > 0).toBe(true);
+    }
   });
 });
