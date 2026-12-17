@@ -86,18 +86,7 @@
     "faq": "FAQ",
     "rules": "How to play",
     "language": "Language",
-    "notifications": "Notifications",
-    "close": "Close",
-    "notificationsMenu": {
-      "tabs": {
-        "all": "All",
-        "following": "Following",
-        "archive": "Archive"
-      },
-      "markAllRead": "Mark all as read",
-      "viewAll": "View all notifications",
-      "empty": "No notifications yet."
-    }
+    "notifications": "Notifications"
   },
   "Chat": {
     "title": "English chat",
@@ -688,7 +677,7 @@
         "slotShare": "{share} of the slots",
         "chances": "Odds by rarity",
         "chancesTotal": "Total odds: {total}",
-        "chanceOutOfRange": "Each weight must be a number from 0 to 1,000 (use a dot or comma for decimals, up to 4 fractional digits).",
+        "chanceOutOfRange": "Odds must be whole numbers between 0 and 1,000.",
         "noPositiveChance": "At least one rarity must have odds above 0.",
         "noAvailableBooster": "At least one booster must stay active, with a shop weight above 0.",
         "fields": {

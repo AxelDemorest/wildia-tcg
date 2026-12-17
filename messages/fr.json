@@ -86,18 +86,7 @@
     "faq": "FAQ",
     "rules": "Règles du jeu",
     "language": "Langue",
-    "notifications": "Notifications",
-    "close": "Fermer",
-    "notificationsMenu": {
-      "tabs": {
-        "all": "Toutes",
-        "following": "Abonnements",
-        "archive": "Archives"
-      },
-      "markAllRead": "Tout marquer comme lu",
-      "viewAll": "Voir toutes les notifications",
-      "empty": "Aucune notification pour le moment."
-    }
+    "notifications": "Notifications"
   },
   "Chat": {
     "title": "Salon francophone",
@@ -688,7 +677,7 @@
         "slotShare": "{share} des emplacements",
         "chances": "Chances par rareté",
         "chancesTotal": "Total des chances : {total}",
-        "chanceOutOfRange": "Chaque chance doit être un nombre compris entre 0 et 1 000 (point ou virgule pour les décimales, 4 chiffres max après la virgule).",
+        "chanceOutOfRange": "Chaque chance doit être un entier compris entre 0 et 1 000.",
         "noPositiveChance": "Au moins une chance doit être supérieure à 0.",
         "noAvailableBooster": "Au moins un booster doit rester actif, avec un poids boutique supérieur à 0.",
         "fields": {

@@ -45,7 +45,7 @@ export function CardReportDialog(props: Props) {
     }
   }, [open]);
 
-  if (props.hasOpenReport) {
+  if (props.hasOpenReport && !open) {
     return (
       <div className="flex flex-col gap-2">
         <button
