@@ -328,6 +328,24 @@ describe("Referral messages", () => {
   });
 });
 
+describe("Referral rewards messages", () => {
+  // The Parrain's two counters and the Filleul's two statuses (CYR-125).
+  const keys = [
+    "Referral.referrerPendingLabel",
+    "Referral.referrerRewardedLabel",
+    "Referral.refereeStatusPending",
+    "Referral.refereeStatusSettled",
+  ];
+
+  it.each(keys)("%s is non-empty in fr and en, and differs between the languages", (key) => {
+    const french = messageAt(fr, key);
+    const english = messageAt(en, key);
+    expect(typeof french === "string" && french.trim().length > 0).toBe(true);
+    expect(typeof english === "string" && english.trim().length > 0).toBe(true);
+    expect(french).not.toEqual(english);
+  });
+});
+
 describe("Legal messages", () => {
   it("has the same keys in fr and en, none empty (the failure message included)", () => {
     const section = (messages: unknown) => (messages as Record<string, unknown>).Legal;

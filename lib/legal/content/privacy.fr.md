@@ -11,7 +11,7 @@ Seules les données utiles au jeu sont collectées.
 - **Votre compte joueur** : si vous vous inscrivez par e-mail, votre adresse e-mail et votre mot de passe, que nous ne gardons que sous forme d’empreinte chiffrée. Si vous choisissez Google ou Discord, l’identité que ce fournisseur nous renvoie : à la création du compte, nous reprenons une seule fois votre adresse e-mail, votre nom et votre avatar, et nous ne les mettons pas à jour ensuite.
 - **Votre profil joueur** : votre nom affiché, votre bio, votre bannière, l’adresse de votre avatar, votre langue et le choix de rendre votre profil public ou privé. Un profil est public tant que vous ne le passez pas en privé. Votre bannière est un fichier stocké dans un espace de stockage lisible par tous.
 - **Vos données de jeu** : votre classeur, les cartes de la vitrine de votre profil, votre journal des pièces (chaque mouvement de pièces, en ajout seul), l’enregistrement de chaque ouverture de booster (les cartes obtenues et la graine du tirage) et les emplacements de votre boutique boosters.
-- **Votre parrainage** : si vous saisissez le code de parrainage d’un autre joueur à votre inscription, nous gardons le lien entre vous (le filleul) et ce joueur (le parrain). Le code que vous saisissez n’est utilisé que pour créer ce lien ; sans code, ou avec un code inconnu, aucun lien n’est créé.
+- **Votre parrainage** : si vous saisissez le code de parrainage d’un autre joueur à votre inscription, nous gardons le lien entre vous (le filleul) et ce joueur (le parrain). Le code que vous saisissez n’est utilisé que pour créer ce lien ; sans code, ou avec un code inconnu, aucun lien n’est créé. À la première ouverture de booster du filleul, nous notons la date du versement des pièces du parrainage, inscrites au journal des pièces du filleul et à celui du parrain.
 - **Vos messages du salon** : les messages que vous envoyez dans le salon du site, avec votre nom affiché et votre avatar du jour, et l’annonce d’une carte mythique obtenue à l’ouverture d’un booster (la carte, votre nom affiché et votre avatar). Le salon est public : tout visiteur le lit. Il ne garde que les dernières 24 heures : au-delà, messages et annonces sont masqués, puis supprimés de la base.
 - **Les traces techniques** : voir plus bas.
 
@@ -26,7 +26,7 @@ Nous ne mesurons pas l’audience du site, nous n’affichons pas de publicité 
 
 ## Ce que voient les autres joueurs
 
-Si votre profil est public, tout visiteur voit votre nom affiché, votre bio, votre bannière, vos cartes de vitrine et votre classeur. Votre adresse e-mail n’est jamais montrée aux autres joueurs. Votre parrainage n’est montré à personne : ni le parrain à son filleul, ni l’inverse, ni aux autres visiteurs. Si vous passez votre profil en privé, ces éléments ne sont plus visibles que de vous.
+Si votre profil est public, tout visiteur voit votre nom affiché, votre bio, votre bannière, vos cartes de vitrine et votre classeur. Votre adresse e-mail n’est jamais montrée aux autres joueurs. Votre parrainage n’est montré à personne : ni le parrain à son filleul, ni l’inverse, ni aux autres visiteurs ; un parrain voit seulement combien de ses filleuls attendent leur récompense et combien l’ont reçue, sans savoir qui ils sont. Si vous passez votre profil en privé, ces éléments ne sont plus visibles que de vous.
 
 L’avatar repris de Google ou de Discord s’affiche dans l’en-tête du site : votre navigateur le charge par l’intermédiaire de notre site, grâce à un service de redimensionnement d’images (`/_next/image`).
 
