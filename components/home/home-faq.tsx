@@ -19,7 +19,7 @@ export async function HomeFaq() {
           <p className="mx-auto mt-4 max-w-md text-pretty text-base text-muted lg:mx-0">{t("faqSubtitle")}</p>
         </header>
 
-        <div className="divide-y divide-border border-y border-border">
+        <div className="overflow-hidden rounded-lg bg-white/[0.04] divide-y divide-white/[0.06]">
           {QUESTIONS.map((key) => (
             <details
               key={key}

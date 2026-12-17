@@ -8,16 +8,7 @@ export async function HomeCta() {
 
   return (
     <section>
-      <div className="relative overflow-hidden rounded-lg border border-white/[0.06] bg-[linear-gradient(115deg,#04211a_0%,#0b4a33_38%,#17684a_72%,#0a2a1f_100%)] px-6 py-14 text-center sm:px-12 sm:py-16">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand/30 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-[#2fa876]/30 blur-3xl"
-        />
-
+      <div className="relative overflow-hidden rounded-lg bg-white/[0.04] px-6 py-14 text-center sm:px-12 sm:py-16">
         <div className="relative mx-auto max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wider text-secondary sm:text-sm">{t("ctaKicker")}</p>
           <h2 className="mt-3 text-balance text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl md:text-4xl md:leading-[1.1]">

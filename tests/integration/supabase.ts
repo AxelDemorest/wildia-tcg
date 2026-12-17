@@ -10,6 +10,12 @@ import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 // A relative path: Playwright loads this file too and does not resolve the "@" alias.
+import {
+  PRODUCT_BOOSTER_SLUGS,
+  PRODUCT_RARITY_WEIGHTS,
+  type ProductBoosterSlug,
+} from "../../lib/boosters/product-rarity-weights";
+import { CARD_RARITIES } from "../../lib/cards/types";
 import { CURRENT_LEGAL_VERSION } from "../../lib/legal/legal-version";
 
 if (!process.env.NEXT_PUBLIC_SUPABASE_URL && existsSync(".env.local")) {
@@ -524,6 +530,46 @@ export async function economyConfigValue(key: string): Promise<number> {
     .single();
   if (error) throw error;
   return Number(data.value);
+}
+
+/** Default coin price per product booster (migrations). */
+export const PRODUCT_BOOSTER_COST: Record<ProductBoosterSlug, number> = {
+  standard: 150,
+  premium: 500,
+  elite: 1500,
+  prestige: 4000,
+  apex: 10000,
+  relic: 25000,
+};
+
+/** Default shop_weight per product booster (migrations). */
+export const PRODUCT_BOOSTER_SHOP_WEIGHT: Record<ProductBoosterSlug, number> = {
+  standard: 550,
+  premium: 250,
+  elite: 100,
+  prestige: 20,
+  apex: 5,
+  relic: 1,
+};
+
+/** Writes every product booster's default price, shop weight, and rarity_weights (no history). */
+export async function setProductBoosterDefinitions(): Promise<void> {
+  await Promise.all(
+    PRODUCT_BOOSTER_SLUGS.map((slug) =>
+      setBoosterDefinition(slug, {
+        costCoins: PRODUCT_BOOSTER_COST[slug],
+        slots: 5,
+        shopWeight: PRODUCT_BOOSTER_SHOP_WEIGHT[slug],
+        isActive: true,
+        rarityWeights: { ...PRODUCT_RARITY_WEIGHTS[slug] },
+      }),
+    ),
+  );
+}
+
+/** Rarity weights as an array from common to mythic (labels and spinbuttons use this order). */
+export function rarityWeightsList(weights: Record<string, number>): number[] {
+  return CARD_RARITIES.map((rarity) => weights[rarity] ?? 0);
 }
 
 /** Sets an economy_config key directly (service role, no history row), to arrange or restore it. */

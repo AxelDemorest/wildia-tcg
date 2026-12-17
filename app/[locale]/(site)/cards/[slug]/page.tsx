@@ -51,17 +51,8 @@ export default async function CardDetailPage({ params }: Props) {
         <span aria-hidden>←</span> {t("backToCatalog")}
       </Link>
 
-      <section className="relative isolate overflow-hidden rounded-lg border border-border bg-surface p-5 sm:p-8">
-        <div
-          aria-hidden
-          className="absolute -left-20 -top-20 size-80 rounded-full bg-brand/15 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-32 right-0 size-80 rounded-full bg-[#2fa876]/15 blur-3xl"
-        />
-
-        <div className="relative grid gap-8 md:grid-cols-[minmax(0,280px)_1fr]">
+      <section className="rounded-lg bg-white/[0.04] p-5 sm:p-8">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,280px)_1fr]">
           <div className="mx-auto w-full max-w-[280px] md:mx-0">
             <TradingCard card={card} priorityImage />
           </div>
@@ -90,16 +81,7 @@ export default async function CardDetailPage({ params }: Props) {
             )}
             <p className="leading-relaxed text-white/85">{card.description}</p>
             {user ? (
-              <CardReportDialog
-                cardId={card.id}
-                slug={card.slug}
-                name={card.name}
-                imagePath={card.image_path}
-                imageFocusX={card.image_focus_x}
-                imageFocusY={card.image_focus_y}
-                locale={locale}
-                hasOpenReport={hasOpenReport}
-              />
+              <CardReportDialog card={card} locale={locale} hasOpenReport={hasOpenReport} />
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
                 <p className="text-sm text-white/75">{t("report.loginCta")}</p>
@@ -114,7 +96,7 @@ export default async function CardDetailPage({ params }: Props) {
                 </Link>
               </div>
             )}
-            <div className="rounded-md border border-border bg-background/60 p-4">
+            <div className="rounded-md bg-white/[0.04] p-4">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
                 {t("stats")}
               </h2>
@@ -134,7 +116,7 @@ export default async function CardDetailPage({ params }: Props) {
               </dl>
             </div>
             {!owns && (
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-brand/25 bg-brand/[0.06] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-md bg-white/[0.04] p-4">
                 <p className="text-sm text-white/75">{t("notOwnedHint")}</p>
                 <div className="flex flex-wrap gap-2">
                   <Link

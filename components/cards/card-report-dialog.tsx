@@ -1,28 +1,27 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { CardImage } from "@/components/cards/card-image";
+import { TradingCard } from "@/components/cards/trading-card";
 import {
   CARD_REPORT_REASONS,
   cardReportInputSchema,
   type CardReportReason,
 } from "@/lib/cards/card-report";
+import type { CatalogCard } from "@/lib/cards/types";
 import { submitCardReport, type CardReportActionState } from "@/server/actions/card-report";
 
 type Props = {
-  cardId: string;
-  slug: string;
-  name: string;
-  imagePath: string | null;
-  imageFocusX: number;
-  imageFocusY: number;
+  card: CatalogCard;
   locale: string;
   hasOpenReport: boolean;
 };
 
 const initial: CardReportActionState = null;
+
+/** A little longer than the CSS exit, in case `transitionend` never fires. */
+const CLOSE_FALLBACK_MS = 260;
 
 /**
  * Report dialog on a catalogue card. The shell follows a two-pane settings panel
@@ -31,9 +30,57 @@ const initial: CardReportActionState = null;
 export function CardReportDialog(props: Props) {
   const t = useTranslations("Catalog");
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelCloseRef = useRef<(() => void) | null>(null);
   const titleId = "card-report-title";
   const [open, setOpen] = useState(false);
+  /** Stays true through the exit transition, so the panel does not vanish on the first frame. */
+  const [present, setPresent] = useState(false);
   const [openCount, setOpenCount] = useState(0);
+
+  function cancelClose() {
+    cancelCloseRef.current?.();
+    cancelCloseRef.current = null;
+  }
+
+  function openDialog() {
+    cancelClose();
+    setOpenCount((count) => count + 1);
+    setPresent(true);
+    setOpen(true);
+  }
+
+  function releaseAfterClose() {
+    cancelClose();
+    const dialog = dialogRef.current;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!dialog || reduce) {
+      setPresent(false);
+      return;
+    }
+
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      dialog.removeEventListener("transitionend", onEnd);
+      window.clearTimeout(timer);
+      if (cancelCloseRef.current === cancel) cancelCloseRef.current = null;
+      setPresent(false);
+    };
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== dialog || event.propertyName !== "opacity") return;
+      finish();
+    };
+    const cancel = () => {
+      settled = true;
+      dialog.removeEventListener("transitionend", onEnd);
+      window.clearTimeout(timer);
+      if (cancelCloseRef.current === cancel) cancelCloseRef.current = null;
+    };
+    const timer = window.setTimeout(finish, CLOSE_FALLBACK_MS);
+    dialog.addEventListener("transitionend", onEnd);
+    cancelCloseRef.current = cancel;
+  }
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -45,7 +92,13 @@ export function CardReportDialog(props: Props) {
     }
   }, [open]);
 
-  if (props.hasOpenReport && !open) {
+  useEffect(() => {
+    return () => {
+      cancelCloseRef.current?.();
+    };
+  }, []);
+
+  if (props.hasOpenReport && !open && !present) {
     return (
       <div className="flex flex-col gap-2">
         <button
@@ -65,10 +118,7 @@ export function CardReportDialog(props: Props) {
     <>
       <button
         type="button"
-        onClick={() => {
-          setOpenCount((count) => count + 1);
-          setOpen(true);
-        }}
+        onClick={openDialog}
         className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-border bg-white/[0.04] px-4 text-sm font-medium text-foreground transition hover:border-border-strong hover:bg-white/[0.07]"
       >
         <FlagIcon />
@@ -77,10 +127,13 @@ export function CardReportDialog(props: Props) {
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
-        onClose={() => setOpen(false)}
-        className="m-auto w-[min(52rem,calc(100%-1.5rem))] max-w-[calc(100%-1.5rem)] rounded-3xl border border-white/10 bg-panel p-0 text-left text-foreground shadow-[0_32px_80px_-24px_rgb(0_0_0/0.65)] backdrop:bg-black/70"
+        onClose={() => {
+          setOpen(false);
+          releaseAfterClose();
+        }}
+        className="card-report-dialog m-auto w-[min(52rem,calc(100%-1.5rem))] max-w-[calc(100%-1.5rem)] rounded-3xl border border-white/10 bg-panel p-0 text-left text-foreground shadow-[0_32px_80px_-24px_rgb(0_0_0/0.65)]"
       >
-        {open ? (
+        {present ? (
           <ReportForm key={openCount} {...props} titleId={titleId} close={() => setOpen(false)} />
         ) : null}
       </dialog>
@@ -89,12 +142,7 @@ export function CardReportDialog(props: Props) {
 }
 
 function ReportForm({
-  cardId,
-  slug,
-  name,
-  imagePath,
-  imageFocusX,
-  imageFocusY,
+  card,
   locale,
   titleId,
   close,
@@ -105,7 +153,7 @@ function ReportForm({
   const [comment, setComment] = useState("");
 
   const parsed = cardReportInputSchema.safeParse({
-    cardId,
+    cardId: card.id,
     locale,
     reasons: selected,
     comment,
@@ -125,51 +173,41 @@ function ReportForm({
   }
 
   return (
-    <div className="grid max-h-[calc(100dvh-1.5rem)] md:grid-cols-[15.5rem_1fr]">
-      <aside className="flex flex-col gap-4 border-b border-white/10 bg-surface px-5 py-4 md:justify-between md:border-r md:border-b-0 md:py-6">
-        <div className="flex min-w-0 flex-row items-center gap-4 md:flex-col">
-          <div className="relative aspect-[2/3] w-16 shrink-0 overflow-hidden rounded-xl bg-background md:mx-auto md:w-28">
-            <CardImage
-              slug={slug}
-              name={name}
-              imagePath={imagePath}
-              focusX={imageFocusX}
-              focusY={imageFocusY}
-            />
-          </div>
-          <p className="truncate text-sm font-semibold text-foreground md:text-center md:whitespace-normal">
-            {name}
-          </p>
+    <div className="grid max-h-[calc(100dvh-1.5rem)] md:grid-cols-[18rem_1fr]">
+      <aside className="flex flex-col items-center justify-center gap-4 border-b border-white/10 bg-surface px-4 py-5 md:border-r md:border-b-0 md:py-6">
+        <div className="w-36 md:w-44">
+          <TradingCard card={card} />
         </div>
         <p className="w-fit rounded-xl bg-white/[0.06] px-3 py-2 text-sm font-medium">
           {t("report.section")}
         </p>
       </aside>
 
-      <div className="flex min-h-0 flex-col">
-        <div className="border-b border-white/10 px-5 py-5 sm:px-6">
+      {state?.ok ? (
+        <div className="flex min-h-[18rem] flex-col items-center justify-center px-6 py-10 text-center md:min-h-[32rem]">
           <h2 id={titleId} className="text-xl font-semibold tracking-tight">
-            {state?.ok ? t("report.thanksTitle") : t("report.title")}
+            {t("report.thanksTitle")}
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            {state?.ok ? t("report.thanks") : t("report.intro")}
-          </p>
+          <p className="mt-2 max-w-sm text-sm text-muted">{t("report.thanks")}</p>
+          <button
+            type="button"
+            onClick={close}
+            autoFocus
+            className="mt-6 min-h-11 rounded-full bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-strong"
+          >
+            {t("report.close")}
+          </button>
         </div>
-
-        {state?.ok ? (
-          <div className="flex justify-end px-5 py-4 sm:px-6">
-            <button
-              type="button"
-              onClick={close}
-              autoFocus
-              className="min-h-11 rounded-full bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-strong"
-            >
-              {t("report.close")}
-            </button>
+      ) : (
+        <div className="flex min-h-0 flex-col">
+          <div className="border-b border-white/10 px-5 py-5 sm:px-6">
+            <h2 id={titleId} className="text-xl font-semibold tracking-tight">
+              {t("report.title")}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t("report.intro")}</p>
           </div>
-        ) : (
           <form action={action} className="flex min-h-0 flex-1 flex-col">
-            <input type="hidden" name="cardId" value={cardId} />
+            <input type="hidden" name="cardId" value={card.id} />
             <input type="hidden" name="locale" value={locale} />
             <fieldset className="min-h-0 overflow-y-auto">
               <legend className="sr-only">{t("report.reasonsLabel")}</legend>
@@ -258,8 +296,8 @@ function ReportForm({
               </button>
             </div>
           </form>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

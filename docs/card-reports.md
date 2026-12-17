@@ -2,7 +2,7 @@
 
 Vocabulaire : `GLOSSARY.md` (**Signalement (carte)**, **Motif de signalement**, **État du signalement**, **Note interne (signalement)**).
 
-Un joueur connecté envoie un signalement depuis la fiche d’une carte du catalogue. Il n’y a pas d’écran d’administration dans le produit : l’équipe lit et clôture dans Supabase (rôle service, éditeur SQL). Rien n’écrit dans `work.json`, rien ne crée d’issue Linear, rien n’envoie d’e-mail ni de webhook.
+Un joueur connecté envoie un signalement depuis la fiche d’une carte du catalogue. L’équipe les voit dans l’espace administration, `/{locale}/admin/reports` : la liste, puis une fiche, puis **Marquer comme traité** (`status = resolved`, note interne facultative). Tout membre équipe y a accès. Le rejet reste en SQL. Rien n’écrit dans `work.json`, rien ne crée d’issue Linear, rien n’envoie d’e-mail ni de webhook.
 
 ## États
 

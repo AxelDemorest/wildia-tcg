@@ -320,7 +320,8 @@ export function BoosterSettingsCard({
                     }
                     min={RARITY_CHANCE.min}
                     max={RARITY_CHANCE.max}
-                    step={1}
+                    step="any"
+                    inputMode="decimal"
                     aria-invalid={invalid ? true : undefined}
                     aria-describedby={invalid ? `${chancesErrorId} ${shareId}` : shareId}
                     className={`h-9 w-[72px] shrink-0 rounded-[8px] border bg-white px-3 text-admin-ink tabular-nums ${

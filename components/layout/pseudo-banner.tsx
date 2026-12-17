@@ -18,7 +18,7 @@ export async function PseudoBanner() {
     <section
       data-pseudo-banner
       aria-label={t("title")}
-      className="mx-3 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-secondary/30 bg-secondary/10 px-4 py-2.5 text-sm sm:mx-5"
+      className="mx-3 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md bg-white/[0.04] px-4 py-2.5 text-sm sm:mx-5"
     >
       <p className="text-white/85">
         <strong className="font-semibold text-white">{t("title")}</strong> · {t("message")}

@@ -13,6 +13,22 @@ export function compareRarity(a: CardRarity, b: CardRarity): number {
   return RARITY_ORDER[a] - RARITY_ORDER[b];
 }
 
+/** How many cards sit in each rarity. A rarity with none stays at 0. */
+export function countByRarity(
+  cards: readonly { rarity: CardRarity }[],
+): Record<CardRarity, number> {
+  const counts: Record<CardRarity, number> = {
+    common: 0,
+    uncommon: 0,
+    rare: 0,
+    epic: 0,
+    legendary: 0,
+    mythic: 0,
+  };
+  for (const card of cards) counts[card.rarity] += 1;
+  return counts;
+}
+
 export function rarityAccentClass(rarity: CardRarity): string {
   switch (rarity) {
     case "common":

@@ -1,10 +1,15 @@
 import { expect, test, type Page } from "./fixtures";
 import {
+  PRODUCT_BOOSTER_SLUGS,
+  PRODUCT_RARITY_WEIGHTS,
+} from "../lib/boosters/product-rarity-weights";
+import {
   boosterBySlug,
   cleanup,
   createPlayer,
   economyConfigValue,
   setBoosterDefinition,
+  setProductBoosterDefinitions,
   type Player,
 } from "../tests/integration/supabase";
 
@@ -30,15 +35,6 @@ const EN_RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
 
 type BoosterSnapshot = Awaited<ReturnType<typeof boosterBySlug>>;
 
-const PRODUCT_BOOSTER_SLUGS = [
-  "standard",
-  "premium",
-  "elite",
-  "prestige",
-  "apex",
-  "relic",
-] as const;
-
 async function snapshotBoosters() {
   const entries = await Promise.all(
     PRODUCT_BOOSTER_SLUGS.map(async (slug) => [slug, await boosterBySlug(slug)] as const),
@@ -62,58 +58,9 @@ async function putAllBoostersBack(
   await Promise.all(PRODUCT_BOOSTER_SLUGS.map((slug) => putBoosterBack(slug, original[slug])));
 }
 
-/** Seeded product values (weights sum to 100). */
+/** Product booster defaults from migrations (weights sum to 100). */
 async function setSeededValues(): Promise<void> {
-  const premiumWeights = {
-    common: 35,
-    uncommon: 30,
-    rare: 20,
-    epic: 10,
-    legendary: 5,
-    mythic: 0,
-  };
-  await setBoosterDefinition("standard", {
-    costCoins: 150,
-    slots: 5,
-    shopWeight: 550,
-    isActive: true,
-    rarityWeights: { common: 55, uncommon: 28, rare: 12, epic: 4, legendary: 1, mythic: 0 },
-  });
-  await setBoosterDefinition("premium", {
-    costCoins: 500,
-    slots: 5,
-    shopWeight: 250,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
-  await setBoosterDefinition("elite", {
-    costCoins: 1500,
-    slots: 5,
-    shopWeight: 100,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
-  await setBoosterDefinition("prestige", {
-    costCoins: 4000,
-    slots: 5,
-    shopWeight: 20,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
-  await setBoosterDefinition("apex", {
-    costCoins: 10000,
-    slots: 5,
-    shopWeight: 5,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
-  await setBoosterDefinition("relic", {
-    costCoins: 25000,
-    slots: 5,
-    shopWeight: 1,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
+  await setProductBoosterDefinitions();
 }
 
 /** The block of a booster in the dynamic section, named by its h3. */
@@ -275,7 +222,11 @@ test("the English page has the binding note above the body and the values in Eng
     const standard = boosterBlock(page, "Standard");
     await expect(standard).toContainText("150 coins");
     await expect(standard).toContainText("5 cards");
-    await expectChances(standard, EN_RARITIES.slice(0, 1), ["55%"]);
+    await expectChances(standard, EN_RARITIES.slice(0, 1), [
+      new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 }).format(
+        PRODUCT_RARITY_WEIGHTS.standard.common / 100,
+      ),
+    ]);
     await expect(standard).toContainText(
       new RegExp(
         `${new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 })

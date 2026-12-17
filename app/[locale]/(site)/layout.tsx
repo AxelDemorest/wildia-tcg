@@ -40,7 +40,7 @@ export default async function SiteLayout({ children, params }: Props) {
           <Suspense
             fallback={
               <div
-                className="h-full bg-[linear-gradient(180deg,rgb(14_26_22_/_0.5)_0%,rgb(8_14_12_/_0.28)_100%)]"
+                className="h-full bg-white/[0.04]"
                 aria-hidden
               />
             }

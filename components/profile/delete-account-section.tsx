@@ -18,7 +18,7 @@ export function DeleteAccountSection({ locale }: Props) {
   const [typed, setTyped] = useState("");
 
   return (
-    <Surface className="border-red-400/30 p-6">
+    <Surface className="p-6">
       <section aria-labelledby="delete-account-title">
         <h2 id="delete-account-title" className="text-lg font-bold text-red-300">
           {t("title")}

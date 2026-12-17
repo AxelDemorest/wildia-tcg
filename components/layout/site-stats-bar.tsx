@@ -44,7 +44,10 @@ export async function SiteStatsBar() {
 
 export function SiteStatsBarShell({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="flex h-8 shrink-0 items-center overflow-hidden border-b border-border bg-background px-4 text-[11px] text-muted sm:px-6">
+    <div
+      data-site-stats
+      className="flex h-8 shrink-0 items-center overflow-hidden border-b border-border bg-background px-4 text-[11px] text-muted sm:px-6"
+    >
       {children}
     </div>
   );

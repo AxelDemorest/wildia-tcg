@@ -3,47 +3,56 @@
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { chipClass } from "@/components/ui/chip";
+import { FilterGroup, FilterRow } from "@/components/cards/filter-sidebar";
 import { CARD_RARITIES, type CardRarity } from "@/lib/cards/types";
 
-export function CatalogFilters() {
+/** Rarest first, as the sidebar reads from the top. */
+const RARITIES_DESC = [...CARD_RARITIES].reverse();
+
+const DIAMOND: Record<CardRarity, string> = {
+  mythic: "bg-fuchsia-300",
+  legendary: "bg-amber-300",
+  epic: "bg-violet-400",
+  rare: "bg-sky-400",
+  uncommon: "bg-emerald-400",
+  common: "bg-zinc-400",
+};
+
+type Props = {
+  counts: Record<CardRarity, number>;
+};
+
+/** The rarity filter of a card list: one row per rarity, with how many cards it holds. */
+export function CatalogFilters({ counts }: Props) {
   const t = useTranslations("Catalog");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const current = searchParams.get("rarity") as CardRarity | null;
 
-  function setRarity(value: string | null) {
+  function setRarity(value: CardRarity) {
     const params = new URLSearchParams(searchParams.toString());
-    if (!value) {
-      params.delete("rarity");
-    } else {
-      params.set("rarity", value);
-    }
+    params.delete("page");
+    if (current === value) params.delete("rarity");
+    else params.set("rarity", value);
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm font-medium text-muted">{t("filterLabel")}</span>
-      <button
-        type="button"
-        onClick={() => setRarity(null)}
-        className={chipClass(!current)}
-      >
-        {t("filterAll")}
-      </button>
-      {CARD_RARITIES.map((rarity) => (
-        <button
+    <FilterGroup title={t("filterLabel")}>
+      {RARITIES_DESC.map((rarity) => (
+        <FilterRow
           key={rarity}
-          type="button"
+          active={current === rarity}
           onClick={() => setRarity(rarity)}
-          className={`capitalize ${chipClass(current === rarity)}`}
-        >
-          {t(`rarity.${rarity}`)}
-        </button>
+          label={t(`rarity.${rarity}`)}
+          count={counts[rarity]}
+          marker={
+            <span aria-hidden className={`size-2 shrink-0 rotate-45 rounded-[1px] ${DIAMOND[rarity]}`} />
+          }
+        />
       ))}
-    </div>
+    </FilterGroup>
   );
 }

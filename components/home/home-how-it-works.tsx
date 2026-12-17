@@ -45,7 +45,7 @@ function StepCard({
   return (
     <div className="relative w-full max-w-[17.5rem] transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform hover:z-20 hover:-translate-y-3 lg:max-w-[18rem] lg:flex-1">
       <article
-        className={`relative flex w-full flex-col overflow-hidden rounded-lg border border-white/[0.07] bg-[linear-gradient(160deg,#18261f_0%,#131a16_55%,#101412_100%)] px-5 pb-6 pt-6 text-left transition-[translate,rotate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 sm:pb-7 sm:pt-7 ${tiltClass}`}
+        className={`relative flex w-full flex-col overflow-hidden rounded-lg bg-white/[0.04] px-5 pb-6 pt-6 text-left transition-[translate,rotate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 sm:pb-7 sm:pt-7 ${tiltClass}`}
       >
         <div className="relative w-fit">
           <span className="font-display text-[2.25rem] font-bold leading-none tracking-tight text-secondary sm:text-[2.5rem]">
@@ -89,7 +89,7 @@ function SignupIllustration() {
 function BoosterIllustration() {
   return (
     <div className="relative flex items-end gap-3">
-      <div className="relative h-28 w-[4.5rem] -rotate-6 rounded-xl bg-gradient-to-b from-brand to-[#3fb985]">
+      <div className="relative h-28 w-[4.5rem] -rotate-6 rounded-xl bg-white/[0.08]">
         <div className="absolute inset-x-2.5 top-4 h-1 rounded-full bg-white/35" />
         <div className="absolute inset-x-1.5 bottom-2.5 top-10 rounded-lg bg-black/40" />
       </div>
@@ -113,9 +113,9 @@ function BoosterIllustration() {
 function FarmCollectIllustration() {
   return (
     <div className="w-full max-w-[12rem] overflow-hidden rounded-lg bg-white/5">
-      <div className="h-9 bg-gradient-to-r from-secondary via-brand to-[#3fb985]" />
+      <div className="h-9 bg-white/[0.08]" />
       <div className="-mt-5 flex flex-col items-center px-3 pb-3.5">
-        <div className="h-11 w-11 rounded-full bg-gradient-to-br from-brand to-[#3fb985]" />
+        <div className="h-11 w-11 rounded-full bg-white/[0.12]" />
         <div className="mt-2.5 h-2 w-20 rounded-full bg-white/25" />
         <div className="mt-3 flex w-full items-center justify-between rounded-lg bg-black/25 px-2.5 py-1.5 text-[0.65rem]">
           <span className="text-white/60">Solde</span>

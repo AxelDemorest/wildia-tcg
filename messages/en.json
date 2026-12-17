@@ -86,7 +86,18 @@
     "faq": "FAQ",
     "rules": "How to play",
     "language": "Language",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "close": "Close",
+    "notificationsMenu": {
+      "tabs": {
+        "all": "All",
+        "following": "Following",
+        "archive": "Archive"
+      },
+      "markAllRead": "Mark all as read",
+      "viewAll": "View all notifications",
+      "empty": "No notifications yet."
+    }
   },
   "Chat": {
     "title": "English chat",
@@ -534,6 +545,7 @@
       "contest": "Launch contest",
       "settings": "Settings",
       "cards": "Card art",
+      "reports": "Reports",
       "backToSite": "Back to site",
       "signOut": "Log out"
     },
@@ -677,7 +689,7 @@
         "slotShare": "{share} of the slots",
         "chances": "Odds by rarity",
         "chancesTotal": "Total odds: {total}",
-        "chanceOutOfRange": "Odds must be whole numbers between 0 and 1,000.",
+        "chanceOutOfRange": "Each weight must be a number from 0 to 1,000 (use a dot or comma for decimals, up to 4 fractional digits).",
         "noPositiveChance": "At least one rarity must have odds above 0.",
         "noAvailableBooster": "At least one booster must stay active, with a shop weight above 0.",
         "fields": {
@@ -754,6 +766,60 @@
         "title": "Restore this value?",
         "cancel": "Cancel",
         "confirm": "Restore"
+      }
+    },
+    "reports": {
+      "title": "Card reports",
+      "subtitle": "{count, plural, one {{total} report} other {{total} reports}}",
+      "loadFailed": "Reports could not be loaded. Try again in a moment.",
+      "status": {
+        "open": "Open",
+        "resolved": "Resolved",
+        "rejected": "Rejected"
+      },
+      "table": {
+        "caption": "Reports, newest first",
+        "card": "Card",
+        "player": "Player",
+        "reasons": "Reasons",
+        "status": "Status",
+        "createdAt": "Reported",
+        "empty": "No reports.",
+        "noPlayer": "No display name"
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} of {total} report} other {{from}–{to} of {total} reports}}",
+        "page": "Page {page} of {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} of {total} report} other {{from}–{to} of {total} reports}} · page {page} of {pageCount}",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "detail": {
+        "back": "All reports",
+        "notFound": "This report does not exist.",
+        "player": "Player",
+        "locale": "Language",
+        "createdAt": "Reported",
+        "card": "Card page",
+        "openCard": "Open the card",
+        "missingCard": "Card not found",
+        "reasons": "Reasons",
+        "comment": "Comment",
+        "noComment": "No comment.",
+        "note": "Internal note",
+        "notePlaceholder": "What was done, visible to the team only",
+        "noNote": "No note.",
+        "resolve": "Mark as resolved",
+        "pending": "Saving…",
+        "resolved": "This report is resolved.",
+        "rejected": "This report is rejected.",
+        "error": {
+          "forbidden": "Team members only.",
+          "invalid": "The note is too long.",
+          "not_found": "This report no longer exists.",
+          "already_closed": "This report is already closed.",
+          "failed": "The report could not be updated. Try again."
+        }
       }
     }
   }

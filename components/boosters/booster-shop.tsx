@@ -91,7 +91,7 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
       />
       {notice && !pending && (
         <p
-          className="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-foreground"
+          className="rounded-xl bg-white/[0.04] px-4 py-3 text-sm text-foreground"
           role="status"
         >
           {t(`notice.${notice}`)}

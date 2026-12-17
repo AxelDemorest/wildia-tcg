@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import {
   AdminArrowLeftIcon,
+  AdminFlagIcon,
   AdminGiftIcon,
   AdminHomeIcon,
   AdminImageIcon,
@@ -42,6 +43,7 @@ export async function AdminShell({ locale, session, children }: Props) {
   const navItems: AdminNavItem[] = [
     { href: "/admin", label: t("nav.home"), icon: <AdminHomeIcon /> },
     { href: "/admin/accounts", label: t("nav.accounts"), icon: <AdminUsersIcon /> },
+    { href: "/admin/reports", label: t("nav.reports"), icon: <AdminFlagIcon /> },
     { href: "/admin/boosters", label: t("nav.boosters"), icon: <AdminPackIcon /> },
     // Hidden from the other rôles d’équipe, which the page sends to the admin home.
     ...(session.role === CONTEST_ENTRIES_ROLE

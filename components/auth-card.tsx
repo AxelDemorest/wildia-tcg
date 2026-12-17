@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import { AuthForm } from "@/components/auth-form";
 import { OAuthSignInForm } from "@/components/oauth-sign-in-form";
@@ -30,11 +32,7 @@ export function AuthCard({ locale, mode, emailAction, oauthAction, returnTo, oau
   const query = returnTo === `/${locale}` ? undefined : { returnTo };
 
   return (
-    <Surface className="relative isolate flex w-full max-w-sm flex-col gap-4 overflow-hidden p-6 sm:p-8">
-      <div
-        aria-hidden
-        className="absolute -right-16 -top-20 -z-10 size-56 rounded-full bg-brand/15 blur-3xl"
-      />
+    <Surface className="flex w-full max-w-sm flex-col gap-4 p-6 sm:p-8">
       <h1 className="text-2xl font-extrabold uppercase tracking-tight">
         {mode === "login" ? t("loginTitle") : t("signupTitle")}
       </h1>
