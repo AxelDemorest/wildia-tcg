@@ -334,6 +334,13 @@
     "title": "Chrome des cartes",
     "subtitle": "Une carte par rareté, face et dos. Réservé au développement local."
   },
+  "Referral": {
+    "title": "Votre code de parrainage",
+    "advantage": "Votre ami saisit ce code à son inscription. Après sa première ouverture de booster, vous recevez 100 pièces et lui 150.",
+    "copy": "Copier le code",
+    "copied": "Code copié",
+    "copyFailed": "Impossible de copier le code : sélectionnez-le et copiez-le à la main."
+  },
   "AccountDeletion": {
     "title": "Supprimer mon compte",
     "warning": "La suppression de votre compte est immédiate et irréversible : vous perdez vos pièces, votre classeur, la liste de vos ouvertures et votre profil, sans aucune compensation.",
@@ -409,6 +416,7 @@
         "collection": "Collection",
         "showcase": "Vitrine",
         "stats": "Statistiques",
+        "referral": "Parrainage",
         "settings": "Paramètres"
       }
     },

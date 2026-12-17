@@ -16,6 +16,7 @@ import {
   createPlayer,
   giveCoins,
   grantCard,
+  referralCodeOf,
   visitor,
   waitForShopWindowMargin,
   setShopSlot,
@@ -244,6 +245,66 @@ describe("profiles", () => {
     await visitor.from("profiles").delete().eq("id", owner.id);
 
     expect(await snapshot("profiles", "id", owner.id)).toBe(before);
+  });
+});
+
+describe("referral_codes", () => {
+  it("shows the Code de parrainage of a public-profile holder to the holder only, and keeps it out of the public profile row", async () => {
+    const code = await referralCodeOf(publicPlayer.id);
+    expect(code).toBeTruthy();
+
+    const own = await publicPlayer.client
+      .from("referral_codes")
+      .select("*")
+      .eq("user_id", publicPlayer.id);
+    expect(own.error).toBeNull();
+    expect(own.data).toHaveLength(1);
+    expect(own.data![0].code).toBe(code);
+
+    const asOther = await other.client
+      .from("referral_codes")
+      .select("*")
+      .eq("user_id", publicPlayer.id);
+    expect(asOther.error).toBeNull();
+    expect(asOther.data).toHaveLength(0);
+
+    const asVisitor = await visitor
+      .from("referral_codes")
+      .select("*")
+      .eq("user_id", publicPlayer.id);
+    expect(asVisitor.error?.code).toBe("42501");
+
+    for (const client of [visitor, other.client]) {
+      const { data, error } = await client.from("profiles").select("*").eq("id", publicPlayer.id);
+      expect(error).toBeNull();
+      expect(data).toHaveLength(1);
+      expect(Object.values(data![0])).not.toContain(code);
+    }
+  });
+
+  it("cannot be added, changed or deleted through the API, even by the holder", async () => {
+    const code = await referralCodeOf(publicPlayer.id);
+    const before = await snapshot("referral_codes", "user_id", publicPlayer.id);
+
+    for (const client of [publicPlayer.client, other.client, visitor]) {
+      const inserted = await client
+        .from("referral_codes")
+        .insert({ user_id: publicPlayer.id, code: "AAAAAAAA" });
+      expect(inserted.error?.code).toBe("42501");
+    }
+    const updated = await publicPlayer.client
+      .from("referral_codes")
+      .update({ code: "BBBBBBBB" })
+      .eq("user_id", publicPlayer.id);
+    expect(updated.error?.code).toBe("42501");
+    const deleted = await publicPlayer.client
+      .from("referral_codes")
+      .delete()
+      .eq("user_id", publicPlayer.id);
+    expect(deleted.error?.code).toBe("42501");
+
+    expect(await snapshot("referral_codes", "user_id", publicPlayer.id)).toBe(before);
+    expect(await referralCodeOf(publicPlayer.id)).toBe(code);
   });
 });
 

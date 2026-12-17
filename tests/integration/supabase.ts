@@ -57,6 +57,36 @@ export function sql<Row = Record<string, unknown>>(statement: string): Row[] {
 }
 
 /**
+ * Runs a PL/pgSQL block as postgres and rolls everything back: the block ends by raising
+ * `rolled_back_after_checks` (spelled in two pieces in the statement: the CLI echoes the
+ * statement in its error, which must not look like the sentinel). A check of the block fails by
+ * raising a message that starts with `CHECK`, which this function lets through as the test's
+ * failure.
+ */
+export function runRolledBack(declarations: string, body: string) {
+  const statement = `do $block$ declare ${declarations} begin ${body} raise exception '%', 'rolled_back_' || 'after_checks'; end $block$`;
+  try {
+    sql(statement);
+  } catch (error) {
+    const text = `${(error as Error).message}\n${(error as { stderr?: string }).stderr ?? ""}`;
+    if (text.includes("rolled_back_after_checks")) return;
+    throw error;
+  }
+  throw new Error("The block did not roll back");
+}
+
+/** The Code de parrainage of an account (service role), or `null` when it has none. */
+export async function referralCodeOf(userId: string): Promise<string | null> {
+  const { data, error } = await admin
+    .from("referral_codes")
+    .select("code")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.code ?? null;
+}
+
+/**
  * A display name no other test shares: display names are unique (case-insensitive), so a fixed
  * name created twice, in one file or in two, would make the second creation lose its name.
  * `base` stays short: the whole name must fit in 40 characters.

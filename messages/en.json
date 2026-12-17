@@ -334,6 +334,13 @@
     "title": "Card chrome",
     "subtitle": "One card per rarity, front and back. Local development only."
   },
+  "Referral": {
+    "title": "Your referral code",
+    "advantage": "Your friend enters this code when signing up. After their first opening of a booster, you get 100 coins and they get 150.",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "copyFailed": "Could not copy the code: select it and copy it by hand."
+  },
   "AccountDeletion": {
     "title": "Delete my player account",
     "warning": "Deleting your player account is immediate and irreversible: you lose your coins, your binder, the list of your openings and your profile, with no compensation.",
@@ -409,6 +416,7 @@
         "collection": "Collection",
         "showcase": "Showcase",
         "stats": "Stats",
+        "referral": "Referral",
         "settings": "Settings"
       }
     },
