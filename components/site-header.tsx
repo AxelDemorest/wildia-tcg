@@ -9,7 +9,8 @@ import { HeaderProfile } from "@/components/layout/header-profile";
 import { HeaderProfileSkeleton } from "@/components/layout/header-profile-skeleton";
 import { SiteNavPills, type SiteNavItem } from "@/components/layout/site-nav-pills";
 import { LocaleSelect } from "@/components/locale-switcher";
-import { BellIcon, BoosterIcon, CatalogIcon, HomeIcon, ProfileIcon } from "@/components/ui/icons";
+import { HeaderNotifications } from "@/components/layout/header-notifications";
+import { BoosterIcon, CatalogIcon, HomeIcon, ProfileIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { getRequestUser } from "@/server/auth/require-user";
 
@@ -68,13 +69,7 @@ export async function SiteHeader({ locale }: Props) {
               <Suspense fallback={<HeaderCurrencyOrbSkeleton />}>
                 <HeaderCurrencyOrb userId={user.id} />
               </Suspense>
-              <span
-                title={tLayout("notifications")}
-                aria-hidden
-                className="hidden size-9 place-items-center rounded-md border border-border text-muted sm:grid"
-              >
-                <BellIcon />
-              </span>
+              <HeaderNotifications />
               <Suspense fallback={<HeaderProfileSkeleton />}>
                 <HeaderProfile userId={user.id} locale={locale} />
               </Suspense>

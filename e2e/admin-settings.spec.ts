@@ -1,13 +1,21 @@
 import { expect, test, type Page } from "./fixtures";
 import {
+  PRODUCT_BOOSTER_SLUGS,
+  PRODUCT_RARITY_WEIGHTS,
+} from "../lib/boosters/product-rarity-weights";
+import {
   addTeamMember,
   admin,
   boosterBySlug,
   cleanup,
   createPlayer,
   economyConfigValue,
+  PRODUCT_BOOSTER_COST,
+  PRODUCT_BOOSTER_SHOP_WEIGHT,
+  rarityWeightsList,
   setBoosterDefinition,
   setEconomyConfigValue,
+  setProductBoosterDefinitions,
   type Player,
   uniqueName,
 } from "../tests/integration/supabase";
@@ -55,15 +63,6 @@ const EN_RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
 
 type BoosterSnapshot = Awaited<ReturnType<typeof boosterBySlug>>;
 
-const PRODUCT_BOOSTER_SLUGS = [
-  "standard",
-  "premium",
-  "elite",
-  "prestige",
-  "apex",
-  "relic",
-] as const;
-
 /** Every value of the product boosters, to put them back (they are global to the database). */
 async function snapshotBoosters() {
   const entries = await Promise.all(
@@ -88,58 +87,9 @@ async function putAllBoostersBack(
   await Promise.all(PRODUCT_BOOSTER_SLUGS.map((slug) => putBoosterBack(slug, original[slug])));
 }
 
-/** Seeded product values (weights sum to 100). */
+/** Product booster defaults from migrations (weights sum to 100). */
 async function setMockupValues(): Promise<void> {
-  const premiumWeights = {
-    common: 35,
-    uncommon: 30,
-    rare: 20,
-    epic: 10,
-    legendary: 5,
-    mythic: 0,
-  };
-  await setBoosterDefinition("standard", {
-    costCoins: 150,
-    slots: 5,
-    shopWeight: 550,
-    isActive: true,
-    rarityWeights: { common: 55, uncommon: 28, rare: 12, epic: 4, legendary: 1, mythic: 0 },
-  });
-  await setBoosterDefinition("premium", {
-    costCoins: 500,
-    slots: 5,
-    shopWeight: 250,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
-  await setBoosterDefinition("elite", {
-    costCoins: 1500,
-    slots: 5,
-    shopWeight: 100,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
-  await setBoosterDefinition("prestige", {
-    costCoins: 4000,
-    slots: 5,
-    shopWeight: 20,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
-  await setBoosterDefinition("apex", {
-    costCoins: 10000,
-    slots: 5,
-    shopWeight: 5,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
-  await setBoosterDefinition("relic", {
-    costCoins: 25000,
-    slots: 5,
-    shopWeight: 1,
-    isActive: true,
-    rarityWeights: premiumWeights,
-  });
+  await setProductBoosterDefinitions();
 }
 
 /** How many history rows an author wrote: a refused change writes none. */
@@ -514,51 +464,30 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
 
     const standard = boosterCard(page, "Standard");
     const premium = boosterCard(page, "Premium");
-    const shopWeightTotal = 550 + 250 + 100 + 20 + 5 + 1;
-    const mockup = [
-      {
-        card: standard,
-        price: "150",
-        weight: "550",
-        chances: [55, 28, 12, 4, 1, 0],
-        share: frShare(550, shopWeightTotal),
-      },
-      {
-        card: premium,
-        price: "500",
-        weight: "250",
-        chances: [35, 30, 20, 10, 5, 0],
-        share: frShare(250, shopWeightTotal),
-      },
-      {
-        card: boosterCard(page, "Élite"),
-        price: "1500",
-        weight: "100",
-        chances: [35, 30, 20, 10, 5, 0],
-        share: frShare(100, shopWeightTotal),
-      },
-      {
-        card: boosterCard(page, "Prestige"),
-        price: "4000",
-        weight: "20",
-        chances: [35, 30, 20, 10, 5, 0],
-        share: frShare(20, shopWeightTotal),
-      },
-      {
-        card: boosterCard(page, "Apex"),
-        price: "10000",
-        weight: "5",
-        chances: [35, 30, 20, 10, 5, 0],
-        share: frShare(5, shopWeightTotal),
-      },
-      {
-        card: boosterCard(page, "Relique"),
-        price: "25000",
-        weight: "1",
-        chances: [35, 30, 20, 10, 5, 0],
-        share: frShare(1, shopWeightTotal),
-      },
-    ];
+    const shopWeightTotal = PRODUCT_BOOSTER_SLUGS.reduce(
+      (sum, slug) => sum + PRODUCT_BOOSTER_SHOP_WEIGHT[slug],
+      0,
+    );
+    const boosterTitles: Record<(typeof PRODUCT_BOOSTER_SLUGS)[number], string> = {
+      standard: "Standard",
+      premium: "Premium",
+      elite: "Élite",
+      prestige: "Prestige",
+      apex: "Apex",
+      relic: "Relique",
+    };
+    const mockup = PRODUCT_BOOSTER_SLUGS.map((slug) => ({
+      card:
+        slug === "standard"
+          ? standard
+          : slug === "premium"
+            ? premium
+            : boosterCard(page, boosterTitles[slug]),
+      price: String(PRODUCT_BOOSTER_COST[slug]),
+      weight: String(PRODUCT_BOOSTER_SHOP_WEIGHT[slug]),
+      chances: rarityWeightsList(PRODUCT_RARITY_WEIGHTS[slug]),
+      share: frShare(PRODUCT_BOOSTER_SHOP_WEIGHT[slug], shopWeightTotal),
+    }));
     for (const { card: booster, price, weight, chances, share } of mockup) {
       await expect(booster.getByRole("switch", { name: "Actif" })).toHaveAttribute(
         "aria-checked",
@@ -582,7 +511,7 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
       await expect(booster.getByText("Total des chances : 100")).toBeVisible();
     }
 
-    // Standard: 6 cards, Rare 12 -> 20, switched off.
+    // Standard: 6 cards, Rare 9 -> 20, switched off.
     await standard.getByRole("spinbutton", { name: "Cartes par booster" }).fill("6");
     await standard.getByRole("spinbutton", { name: "Rare", exact: true }).fill("20");
     await standard.getByRole("switch", { name: "Actif" }).click();
@@ -596,14 +525,14 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
         isActive: false,
         rarityWeights: { rare: 20 },
       });
-    // The total and the percentages follow the values saved: 55 + 28 + 20 + 4 + 1 = 108.
-    await expect(standard.getByText("Total des chances : 108")).toBeVisible({ timeout: 20_000 });
+    // The total and the percentages follow the values saved: 63 + 27.5 + 20 + 0.4 + 0.08 + 0.02 = 111.
+    await expect(standard.getByText("Total des chances : 111")).toBeVisible({ timeout: 20_000 });
     await expect(
       standard.getByRole("spinbutton", { name: "Rare", exact: true }),
-    ).toHaveAccessibleDescription(frShare(20, 108));
+    ).toHaveAccessibleDescription(frShare(20, 111));
     await expect(
       standard.getByRole("spinbutton", { name: "Commune", exact: true }),
-    ).toHaveAccessibleDescription(frShare(55, 108));
+    ).toHaveAccessibleDescription(frShare(63, 111));
     await expect(standard.getByRole("switch", { name: "Actif" })).toHaveAttribute(
       "aria-checked",
       "false",
@@ -618,7 +547,7 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
     const cells = (label: string) => rowOf(label).first().locator("td, th");
     await expect(cells("Standard · cartes").nth(3)).toHaveText("5", { timeout: 20_000 });
     await expect(cells("Standard · cartes").nth(4)).toHaveText("6");
-    await expect(cells("Standard · chances Rare").nth(3)).toHaveText("12");
+    await expect(cells("Standard · chances Rare").nth(3)).toHaveText("9");
     await expect(cells("Standard · chances Rare").nth(4)).toHaveText("20");
     await expect(cells("Standard · actif").nth(3)).toHaveText("Oui");
     await expect(cells("Standard · actif").nth(4)).toHaveText("Non");

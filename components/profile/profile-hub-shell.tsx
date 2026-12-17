@@ -31,22 +31,24 @@ export async function ProfileHubShell({ profile, isOwn, stats, children }: Props
 
   return (
     <div className="relative isolate flex w-full flex-col">
-      <div
-        aria-hidden
-        className="absolute -top-5 -left-3 -z-10 h-56 w-[calc(100%+1.5rem)] overflow-hidden sm:-left-5 sm:h-72 sm:w-[calc(100%+2.5rem)]"
-      >
+      {bannerUrl && (
         <div
-          className={`absolute inset-0 bg-[linear-gradient(115deg,#04211a_0%,#0b4a33_38%,#17684a_72%,#0a2a1f_100%)] opacity-40 ${bannerUrl ? "bg-cover bg-center" : ""}`}
-          style={bannerUrl ? { backgroundImage: `url(${bannerUrl})` } : undefined}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-background/50 to-background" />
-      </div>
+          aria-hidden
+          className="absolute -top-5 -left-3 -z-10 h-56 w-[calc(100%+1.5rem)] overflow-hidden sm:-left-5 sm:h-72 sm:w-[calc(100%+2.5rem)]"
+        >
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${bannerUrl})` }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-background/50 to-background" />
+        </div>
+      )}
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 pt-24 sm:px-4 sm:pt-36 lg:px-8">
-        <header className="flex flex-col gap-6 rounded-lg border border-white/[0.07] bg-surface/80 p-5 backdrop-blur-md sm:p-6">
+        <header className="flex flex-col gap-6 rounded-lg bg-white/[0.04] p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 items-center gap-4">
-              <span className="relative size-16 shrink-0 overflow-hidden rounded-md bg-surface ring-1 ring-white/10 sm:size-[72px]">
+              <span className="relative size-16 shrink-0 overflow-hidden rounded-md bg-white/[0.04] sm:size-[72px]">
                 <Image
                   src={MOCK_AVATAR_PATH}
                   alt=""

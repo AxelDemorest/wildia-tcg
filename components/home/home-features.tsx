@@ -112,29 +112,18 @@ function FeatureCard({
   description: string;
 }) {
   const Icon = ICONS[featureKey];
-  const highlighted = featureKey === "farm";
 
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden p-6 transition-colors duration-300 sm:p-7 ${
-        highlighted
-          ? "bg-[linear-gradient(135deg,#0b4a33_0%,#17684a_100%)] text-white"
-          : "bg-background text-foreground hover:bg-surface"
-      } ${SPANS[featureKey]}`}
+      className={`group relative flex flex-col overflow-hidden bg-white/[0.04] p-6 text-foreground transition-colors duration-300 hover:bg-white/[0.06] sm:p-7 ${SPANS[featureKey]}`}
     >
-      <span
-        className={`flex h-11 w-11 items-center justify-center rounded-md ${
-          highlighted ? "bg-white/12 text-accent" : "bg-brand/10 text-secondary ring-1 ring-inset ring-brand/25"
-        }`}
-      >
+      <span className="flex h-11 w-11 items-center justify-center rounded-md bg-brand/10 text-secondary ring-1 ring-inset ring-brand/25">
         <Icon className="h-6 w-6" />
       </span>
 
       <h3 className="mt-5 text-lg font-bold tracking-tight sm:text-xl">{title}</h3>
       <p
-        className={`mt-2 max-w-md text-pretty text-sm leading-relaxed sm:text-[0.95rem] ${
-          highlighted ? "text-white/70" : "text-muted"
-        }`}
+        className="mt-2 max-w-md text-pretty text-sm leading-relaxed text-muted sm:text-[0.95rem]"
       >
         {description}
       </p>
@@ -174,7 +163,7 @@ export async function HomeFeatures() {
           </p>
         </header>
 
-        <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-3 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((key) => (
             <FeatureCard
               key={key}

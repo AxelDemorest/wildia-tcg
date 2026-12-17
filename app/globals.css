@@ -56,6 +56,120 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+/* Tailwind's preflight sets `cursor: default` on buttons. Every enabled control gets a pointer. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@keyframes header-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.header-dropdown-in {
+  transform-origin: top right;
+  animation: header-dropdown-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes header-profile-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.45rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes header-profile-menu-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.35rem) scale(0.98);
+  }
+}
+
+.header-profile-menu {
+  transform-origin: top right;
+}
+
+.header-profile-menu[data-state="open"] {
+  animation: header-profile-menu-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-profile-menu[data-state="closed"] {
+  animation: header-profile-menu-out 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* Report dialog: fade and rise on open, the reverse on close. `allow-discrete` keeps the
+   top layer up until the exit transition ends; @starting-style is the first frame of the open. */
+.card-report-dialog {
+  transform-origin: center;
+  opacity: 0;
+  transform: translateY(0.6rem) scale(0.98);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 200ms cubic-bezier(0.22, 1, 0.36, 1) allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.card-report-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .card-report-dialog[open] {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.98);
+  }
+}
+
+.card-report-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0);
+  transition:
+    background-color 200ms ease,
+    overlay 200ms ease allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.card-report-dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.7);
+}
+
+@starting-style {
+  .card-report-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-dropdown-in,
+  .header-profile-menu[data-state="open"],
+  .header-profile-menu[data-state="closed"] {
+    animation: none;
+  }
+
+  .card-report-dialog,
+  .card-report-dialog::backdrop {
+    transition: none;
+  }
+}
+
 h1,
 h2,
 h3,
@@ -228,8 +342,14 @@ h6 {
       rgb(232 121 249 / 0.24) 66%,
       transparent 74%
     );
-  background-size: 230% 230%, 170% 170%, 200% 200%;
-  background-position: 0 28%, 100% 0, 40% 100%;
+  background-size:
+    230% 230%,
+    170% 170%,
+    200% 200%;
+  background-position:
+    0 28%,
+    100% 0,
+    40% 100%;
   mix-blend-mode: screen;
   opacity: 0.92;
 }
@@ -341,13 +461,33 @@ h6 {
   --rim-mid: var(--sweet-rim);
   --rim-ink: #22140f;
   --bubbles-near:
-    radial-gradient(2.4cqw circle at 18% 72%, rgb(220 240 255 / 0.1) 50%, rgb(220 240 255 / 0.65) 75%, transparent 100%),
-    radial-gradient(1.6cqw circle at 64% 40%, rgb(220 240 255 / 0.1) 50%, rgb(220 240 255 / 0.6) 75%, transparent 100%),
-    radial-gradient(3.2cqw circle at 86% 88%, rgb(220 240 255 / 0.08) 50%, rgb(220 240 255 / 0.55) 75%, transparent 100%),
+    radial-gradient(
+      2.4cqw circle at 18% 72%,
+      rgb(220 240 255 / 0.1) 50%,
+      rgb(220 240 255 / 0.65) 75%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1.6cqw circle at 64% 40%,
+      rgb(220 240 255 / 0.1) 50%,
+      rgb(220 240 255 / 0.6) 75%,
+      transparent 100%
+    ),
+    radial-gradient(
+      3.2cqw circle at 86% 88%,
+      rgb(220 240 255 / 0.08) 50%,
+      rgb(220 240 255 / 0.55) 75%,
+      transparent 100%
+    ),
     radial-gradient(1.2cqw circle at 40% 12%, rgb(220 240 255 / 0.6) 40%, transparent 100%);
   --bubbles-far:
     radial-gradient(1cqw circle at 30% 30%, rgb(200 225 255 / 0.45) 40%, transparent 100%),
-    radial-gradient(1.6cqw circle at 76% 62%, rgb(200 225 255 / 0.06) 50%, rgb(200 225 255 / 0.4) 75%, transparent 100%),
+    radial-gradient(
+      1.6cqw circle at 76% 62%,
+      rgb(200 225 255 / 0.06) 50%,
+      rgb(200 225 255 / 0.4) 75%,
+      transparent 100%
+    ),
     radial-gradient(0.8cqw circle at 8% 90%, rgb(200 225 255 / 0.5) 40%, transparent 100%),
     radial-gradient(1.2cqw circle at 52% 78%, rgb(200 225 255 / 0.4) 40%, transparent 100%);
   background-color: var(--card-base);
@@ -363,8 +503,14 @@ h6 {
   pointer-events: none;
   background-image: var(--bubbles-near), var(--bubbles-far);
   background-size:
-    50cqw 60cqw, 50cqw 60cqw, 50cqw 60cqw, 50cqw 60cqw,
-    34cqw 40cqw, 34cqw 40cqw, 34cqw 40cqw, 34cqw 40cqw;
+    50cqw 60cqw,
+    50cqw 60cqw,
+    50cqw 60cqw,
+    50cqw 60cqw,
+    34cqw 40cqw,
+    34cqw 40cqw,
+    34cqw 40cqw,
+    34cqw 40cqw;
   background-position: 0 0;
 }
 
@@ -372,8 +518,14 @@ h6 {
 @keyframes sweetlips-bubbles {
   to {
     background-position:
-      0 -60cqw, 0 -60cqw, 0 -60cqw, 0 -60cqw,
-      0 -40cqw, 0 -40cqw, 0 -40cqw, 0 -40cqw;
+      0 -60cqw,
+      0 -60cqw,
+      0 -60cqw,
+      0 -60cqw,
+      0 -40cqw,
+      0 -40cqw,
+      0 -40cqw,
+      0 -40cqw;
   }
 }
 
@@ -625,7 +777,8 @@ h6 {
     0 1cqw 2cqw rgb(0 0 0 / 0.4);
 }
 .tcg-card[data-rarity="legendary"] .tcg-card-shine {
-  background: linear-gradient(
+  background:
+    linear-gradient(
       125deg,
       transparent 10%,
       rgb(255 244 210 / 0.28) 22%,
@@ -822,7 +975,10 @@ h6 {
 
 @keyframes tcg-legend-foil-drift {
   to {
-    background-position: 88% 8%, 0 48%, 75% 20%;
+    background-position:
+      88% 8%,
+      0 48%,
+      75% 20%;
   }
 }
 
@@ -896,9 +1052,9 @@ h6 {
   initial-value: 0deg;
 }
 /*
- * The scene of the pack, then of the pile it opens onto: the same place on the same glow, the
- * pile at the pack's centre. It clips what the burst throws sideways, so the page never scrolls
- * sideways; up and down, the burst only spills out for a moment.
+ * The scene of the pack, then of the pile it opens onto, at the pack's centre. Nothing clips it:
+ * the flash and the sparks spill out over the whole screen, which the ouverture keeps from
+ * scrolling (see `.opening-stage`).
  */
 .reveal-scene {
   /* Bigger than in the shop; the pile keeps its 15rem cards (CardPile's `max-w-60`). */
@@ -906,7 +1062,6 @@ h6 {
   position: relative;
   isolation: isolate;
   width: 100%;
-  overflow-x: clip;
 }
 /* The glow behind the pack and the pile, as tall as the pack's scene in both phases. */
 .reveal-scene::before {
@@ -1069,6 +1224,27 @@ h6 {
     animation: reveal-pack-spark calc(var(--pack-burst) * 0.55) cubic-bezier(0.1, 0.7, 0.3, 1)
       calc(var(--pack-burst) * 0.04) both;
   }
+  /* The pack's glow and the Passer button die down as it bursts: only the pile is left to glide
+     on into the révélation. */
+  .reveal-scene::before,
+  .reveal-pack-skip {
+    transition:
+      opacity calc(var(--pack-burst) * 0.6) ease,
+      visibility 0s linear calc(var(--pack-burst) * 0.6);
+  }
+  .reveal-pack[data-step="bursting"] .reveal-scene::before,
+  .reveal-pack[data-step="bursting"] .reveal-pack-skip {
+    opacity: 0;
+  }
+  .reveal-pack[data-step="bursting"] .reveal-pack-skip {
+    visibility: hidden;
+  }
+  /* A set-aside card leaves the top of the pile: each card under it rises one depth. */
+  .reveal-pile .card-pile-card {
+    transition:
+      translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      rotate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   /* Grows in, then stays dimmed behind the révélation's pile. */
   .reveal-pack-pile .card-pile-halo {
     animation: reveal-pack-halo calc(var(--pack-burst) * 0.8) ease-out calc(var(--pack-burst) * 0.1)
@@ -1168,8 +1344,9 @@ h6 {
 
 /*
  * Ouverture, plein écran: the navbar and the footer step aside, and the page does not scroll.
- * The drawn pile sits left of the pile still to draw. A set-aside card glides across
- * (.opening-drawn-card-slide); once every card is drawn, the recap fades in as a fan.
+ * The pile still to draw sits at the centre, the drawn pile left of it. Every card that changes
+ * place glides there itself (OpeningCeremony animates it from where it showed): the pile from the
+ * burst, each set-aside card into the drawn pile, then every card out into the recap's fan.
  */
 body:has([data-opening-screen]) {
   height: 100dvh;
@@ -1191,6 +1368,41 @@ body:has([data-opening-screen]) [data-site-frame] {
   padding-bottom: 0;
 }
 
+/*
+ * Connexion et inscription, plein écran: the navbar, the stats bar and the footer step aside.
+ * The form fills the left half; the coming-soon card wall fills the right (AuthSplit).
+ */
+body:has([data-auth-screen]) {
+  height: 100dvh;
+  overflow: hidden;
+}
+body:has([data-auth-screen]) header.sticky,
+body:has([data-auth-screen]) [data-site-stats],
+body:has([data-auth-screen]) [data-pseudo-banner],
+body:has([data-auth-screen]) footer.mt-auto {
+  display: none;
+}
+body:has([data-auth-screen]) [data-site-frame],
+body:has([data-auth-screen]) [data-site-frame] > div,
+body:has([data-auth-screen]) main {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+body:has([data-auth-screen]) [data-site-frame] {
+  padding: 0;
+  gap: 0;
+}
+body:has([data-auth-screen]) [data-site-frame] > div {
+  gap: 0;
+}
+.auth-screen {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
 .opening-screen {
   display: flex;
   min-height: 0;
@@ -1198,6 +1410,7 @@ body:has([data-opening-screen]) [data-site-frame] {
   flex-direction: column;
   overflow: hidden;
 }
+/* The piles and the fan are sized on its width (cqw): the chat column may stand beside it. */
 .opening-stage {
   display: flex;
   min-height: 0;
@@ -1206,6 +1419,7 @@ body:has([data-opening-screen]) [data-site-frame] {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  container-type: inline-size;
 }
 /* The pack fits the screen that no longer scrolls. */
 [data-opening-screen] .reveal-scene-pack {
@@ -1214,13 +1428,16 @@ body:has([data-opening-screen]) [data-site-frame] {
   margin-bottom: 0.5rem;
 }
 
+/* The pile still to draw is centred, as wide as the burst lays it out where the screen allows; the
+   drawn pile hangs left of it, out of the flow, so it never pushes the pile off centre. */
 .opening-piles {
+  --pile-w: min(34cqw, 15rem, calc(50dvh * 9 / 16));
+  --piles-gap: clamp(0.75rem, 3cqw, 4.5rem);
+  position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: flex-start;
   justify-content: center;
-  gap: clamp(1.25rem, 5vw, 4.5rem);
   width: 100%;
-  padding-inline: 1rem;
 }
 .opening-drawn,
 .opening-fan {
@@ -1229,8 +1446,10 @@ body:has([data-opening-screen]) [data-site-frame] {
   list-style: none;
 }
 .opening-drawn {
-  position: relative;
-  width: min(34vw, 12.5rem);
+  position: absolute;
+  top: 0;
+  right: calc(50% + var(--pile-w) / 2 + var(--piles-gap));
+  width: calc(var(--pile-w) * 0.8);
   aspect-ratio: 2 / 3;
 }
 .opening-drawn-slot {
@@ -1241,46 +1460,78 @@ body:has([data-opening-screen]) [data-site-frame] {
 }
 .opening-draw {
   display: flex;
-  width: min(40vw, 15rem);
+  width: var(--pile-w);
   flex-direction: column;
   align-items: center;
   gap: 1rem;
 }
 .opening-draw-slot {
+  position: relative;
   width: 100%;
   aspect-ratio: 2 / 3;
 }
-.opening-flight {
-  position: fixed;
-  z-index: 60;
-  pointer-events: none;
+/* Two lines of text-sm and their gap, kept once the pile is empty. */
+.opening-caption {
+  min-height: 2.75rem;
+}
+.opening-halo-out {
+  opacity: 0;
 }
 
+/*
+ * The recap's fan, across the whole stage: each card is `--t` places from the middle one, shifted
+ * by `--step`, turned by `--tilt` and dropped along an arc. The cards overlap only when the stage
+ * is too narrow for them side by side.
+ */
 .opening-recap {
-  gap: 1.25rem;
-  padding-inline: 1rem;
+  gap: 1.5rem;
 }
 .opening-fan {
+  --card-w: min(15rem, 34dvh, 40cqw);
+  /* Room on each side for the outer cards' turned corners. */
+  --fan-w: min(100cqw - 3rem, 84rem);
+  --half: calc((var(--count) - 1) / 2);
+  --step: min(
+    calc(var(--card-w) * 0.96),
+    calc((var(--fan-w) - var(--card-w)) / max(var(--count) - 1, 1))
+  );
+  --tilt: min(4deg, calc(24deg / max(var(--count) - 1, 1)));
+  --arc: calc(var(--card-w) * 0.1 / max(var(--half) * var(--half), 1));
   position: relative;
-  width: min(94vw, 48rem);
-  height: min(42dvh, 19rem);
+  width: var(--fan-w);
+  height: calc(var(--card-w) * 1.6 + 1rem);
 }
 .opening-fan > li {
+  --t: calc(var(--i) - var(--half));
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 50%;
-  width: min(16vw, 8.25rem);
-  transform-origin: center 125%;
-  transform: translateX(-50%)
-    rotate(calc((var(--i) - (var(--count) - 1) / 2) * min(9deg, 64deg / var(--count))));
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  translate: calc(var(--t) * var(--step)) calc(var(--t) * var(--t) * var(--arc));
+  rotate: calc(var(--t) * var(--tilt));
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .opening-drawn-card-slide {
-    transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  .opening-caption {
+    animation: opening-caption-fade 0.4s ease 0.2s both;
   }
-  .opening-recap {
-    animation: opening-recap-fade 0.6s ease both;
+  .opening-halo-out {
+    animation: opening-halo-fade 0.5s ease;
+  }
+  .opening-recap-fade {
+    animation: opening-recap-fade 0.5s ease 0.35s both;
+  }
+}
+@keyframes opening-caption-fade {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes opening-halo-fade {
+  from {
+    opacity: 0.6;
   }
 }
 @keyframes opening-recap-fade {
@@ -2578,7 +2829,13 @@ body:has([data-opening-screen]) [data-site-frame] {
 }
 
 .coming-soon-card-column {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
   mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
 }
 

@@ -22,12 +22,8 @@ export function SalonPullEntry({ entry, locale, anonymousName, labels }: Props) 
   const farm = formatFarmPerHour(card.farmPerHour, quantity, locale);
 
   return (
-    <li className="relative shrink-0 overflow-hidden rounded-md border border-amber-200/15 bg-[linear-gradient(120deg,#3b2205_0%,#7a4308_55%,#c47a12_100%)] p-3">
-      <div
-        aria-hidden
-        className="absolute -right-6 -top-6 size-24 rounded-full bg-amber-300/30 blur-2xl"
-      />
-      <div className="relative flex items-center gap-3">
+    <li className="shrink-0 overflow-hidden rounded-md bg-white/[0.04] p-3">
+      <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-white">
             <SalonAvatar

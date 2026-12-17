@@ -53,7 +53,7 @@ export async function LegalDocument({ document, locale, children }: Props) {
       {locale !== BINDING_LOCALE && (
         <p
           role="note"
-          className="rounded-md border border-border bg-white/[0.03] p-4 text-sm text-muted"
+          className="rounded-md bg-white/[0.04] p-4 text-sm text-muted"
         >
           {t("bindingNotice")}
         </p>

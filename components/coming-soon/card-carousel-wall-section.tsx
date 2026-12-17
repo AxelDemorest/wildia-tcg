@@ -1,6 +1,12 @@
 import { CardCarouselWall } from "@/components/coming-soon/card-carousel-wall";
 import type { CatalogCard } from "@/lib/cards/types";
-import { buildCarouselColumns } from "@/lib/coming-soon/column-deck";
+import {
+  buildCarouselColumns,
+  catalogWallSeed,
+  COMING_SOON_COLUMN_COUNT,
+  COMING_SOON_COLUMN_MIN_ITEMS,
+  seededRandom,
+} from "@/lib/coming-soon/column-deck";
 import { listCatalogCards } from "@/server/cards/queries";
 
 type Props = { locale: string };
@@ -14,7 +20,12 @@ type Props = { locale: string };
  */
 export async function CardCarouselWallSection({ locale }: Props) {
   const cards = await loadCatalog(locale);
-  const columns = buildCarouselColumns(cards);
+  const columns = buildCarouselColumns(
+    cards,
+    COMING_SOON_COLUMN_COUNT,
+    COMING_SOON_COLUMN_MIN_ITEMS,
+    seededRandom(catalogWallSeed(cards)),
+  );
 
   return (
     <section aria-hidden className="relative min-h-0 min-w-0 flex-1 overflow-hidden max-md:hidden">

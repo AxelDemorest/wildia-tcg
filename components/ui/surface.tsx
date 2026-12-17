@@ -9,7 +9,7 @@ type Props = {
 export function Surface({ children, className = "" }: Props) {
   return (
     <div
-      className={`rounded-lg border border-border bg-surface ${className}`}
+      className={`rounded-lg bg-white/[0.04] ${className}`}
     >
       {children}
     </div>

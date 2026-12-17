@@ -135,6 +135,11 @@ describe("runRestoreSetting", () => {
       { id: 43, booster: { slug: "premium", field: "rarity_weights.rare" }, before: 10 },
       { rarity_weights: { rare: 10 } },
     ],
+    [
+      "a decimal rarity chance",
+      { id: 43, booster: { slug: "premium", field: "rarity_weights.epic" }, before: 0.5 },
+      { rarity_weights: { epic: 0.5 } },
+    ],
   ] as [string, ChangeToRestore, Record<string, unknown>][])(
     "writes only the booster field of a row about %s, pointing at that row, then refreshes",
     async (_name, row, changes) => {
@@ -160,7 +165,6 @@ describe("runRestoreSetting", () => {
     ["a price of 0", "cost_coins", 0],
     ["a shop weight of 1001", "shop_weight", 1001],
     ["a Rare chance of 1001", "rarity_weights.rare", 1001],
-    ["a half chance", "rarity_weights.epic", 0.5],
   ] as [string, BoosterField, number][])(
     "refuses a booster row whose Avant is %s as out of range, writing nothing",
     async (_name, field, before) => {

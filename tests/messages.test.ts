@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { AcceptTermsOutcome } from "@/lib/legal/accept-terms";
 import type { DeleteAccountOutcome } from "@/lib/account/delete-account";
 import type { OAuthErrorCode } from "@/lib/auth/oauth-error";
 import type { BoosterField } from "@/lib/admin/booster-values";
 import type { TeamRole } from "@/lib/auth/staff-session";
 import type { OpenShopSlotOutcome } from "@/lib/boosters/open-shop-slot";
 import type { SendSalonMessageOutcome } from "@/lib/chat/send";
+import type { SubmitCardReportError } from "@/lib/cards/submit-card-report";
+import { CARD_REPORT_REASONS } from "@/lib/cards/card-report";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 

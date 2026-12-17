@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useReducer,
@@ -17,10 +18,13 @@ import { TradingCard } from "@/components/cards/trading-card";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import type { RevealedCard } from "@/lib/boosters/enrich-drawn-cards";
+import { glideTransform, type CardGeometry } from "@/lib/boosters/glide";
 import { consumePendingReveal, isRevealPending } from "@/lib/boosters/pending-reveal";
 import {
   ceremonyReducer,
   createCeremony,
+  type Ceremony,
+  type CeremonyAction,
   type CeremonyCard,
 } from "@/lib/boosters/reveal-ceremony";
 import { shopNoticeHref } from "@/lib/boosters/shop-notice";
@@ -29,6 +33,12 @@ import type { CatalogCard } from "@/lib/cards/types";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 /** How long a drawn card glides from the pile still to draw into the pile already drawn. */
 const SLIDE_MS = 680;
+/** How long the pile glides from where the burst laid it out to its place beside the drawn pile. */
+const HANDOFF_MS = 560;
+/** How long each card glides from the drawn pile into the recap's fan, one a little after the other. */
+const FAN_MS = 820;
+const FAN_STAGGER_MS = 55;
+const GLIDE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 function subscribeToReducedMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCED_MOTION);
@@ -36,13 +46,53 @@ function subscribeToReducedMotion(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-type Flight = {
-  key: string;
-  from: DOMRect;
-  card: CeremonyCard;
+/** How far the CSS `rotate` property turns a node, in degrees. */
+function rotationOf(node: Element | null): number {
+  if (!node) return 0;
+  const value = getComputedStyle(node).rotate;
+  return value && value !== "none" ? parseFloat(value) || 0 : 0;
+}
+
+/** Where a card shows on screen, for a card turned only by its parent (by `rotate`). */
+function measure(node: HTMLElement, rotate = rotationOf(node.parentElement)): CardGeometry {
+  const rect = node.getBoundingClientRect();
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+    // A turned box is wider than its card: its own width then, as nothing scales it.
+    width: rotate === 0 ? rect.width : node.offsetWidth,
+    rotate,
+  };
+}
+
+/** Glides a card just laid out from where it showed into its place. */
+function glide(node: HTMLElement, from: CardGeometry, duration: number, delay = 0) {
+  return node.animate([{ transform: glideTransform(from, measure(node)) }, { transform: "none" }], {
+    duration,
+    delay,
+    easing: GLIDE_EASING,
+    fill: "backwards",
+  });
+}
+
+type Flight = { key: string; from: CardGeometry };
+
+type FanSpot = {
+  card: RevealedCard & { quantity: number };
+  /** The species' last card set aside, the one on top of the drawn pile: it carries the quantity. */
+  main: CeremonyCard;
+  /** Its other copies, which glide under it into the same place, then go. */
+  copies: CeremonyCard[];
 };
 
-type Ghost = Flight & { to: DOMRect };
+/** Each card of the recap's fan, with the drawn cards that glide into its place. */
+function fanOf(ceremony: Ceremony): FanSpot[] {
+  if (ceremony.phase !== "recap") return [];
+  return ceremony.recap.map((card) => {
+    const entries = ceremony.setAside.filter((entry) => entry.card.cardId === card.cardId);
+    return { card, main: entries[entries.length - 1], copies: entries.slice(0, -1) };
+  });
+}
 
 type Props = {
   drawId: string;
@@ -73,17 +123,34 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
   // révélation would leave for the shop halfway through.
   const [shopJustOpenedIt] = useState(() => isRevealPending(drawId));
   const [ceremony, dispatch] = useReducer(ceremonyReducer, cards, createCeremony);
-  const [ghost, setGhost] = useState<Ghost | null>(null);
-  // The recap waits out the last card's glide, then fades in. Reduced motion shows it at once.
-  // Derived, not set inside an effect: `recap` is the last phase, so only the moment the recap may
-  // show needs a state, and once it has shown it stays (see the effect below).
+  // The recap waits out the last card's glide, then the cards glide out into its fan. Reduced
+  // motion shows it at once. Derived, not set inside an effect: `recap` is the last phase, so only
+  // the moment the recap may show needs a state, and once it has shown it stays (see below).
   const [glideDone, setGlideDone] = useState(false);
   const recapReady = ceremony.phase === "recap" && (reducedMotion || glideDone);
+  const [copiesMerged, setCopiesMerged] = useState(false);
   const topCardRef = useRef<HTMLButtonElement>(null);
   const recapHeadingRef = useRef<HTMLHeadingElement>(null);
+  const packPileRef = useRef<HTMLDivElement>(null);
+  const pileRef = useRef<HTMLDivElement>(null);
+  // Where the pack's pile lay when the pack gave way: null when it gave way before its burst,
+  // undefined once the révélation's pile has taken over.
+  const handoff = useRef<CardGeometry | null | undefined>(undefined);
   const pendingFlight = useRef<Flight | null>(null);
+  const lastFlight = useRef<Animation | null>(null);
   const drawnNodes = useRef(new Map<string, HTMLDivElement>());
-  const ghostRef = useRef<HTMLDivElement>(null);
+  const fanNodes = useRef(new Map<string, HTMLDivElement>());
+  // Where each drawn card lay in the drawn pile, by its key, for the fan to take it from there.
+  const fanSources = useRef(new Map<string, CardGeometry>());
+
+  // Stable: the pack's timers and its Échap listener follow it.
+  const dispatchFromPack = useCallback((action: CeremonyAction) => {
+    if (action.type === "burst-done" || action.type === "skip") {
+      const pile = packPileRef.current;
+      handoff.current = pile ? measure(pile, 0) : null;
+    }
+    dispatch(action);
+  }, []);
 
   useEffect(() => {
     consumePendingReveal(drawId);
@@ -94,83 +161,114 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
     topCardRef.current?.focus();
   }, [ceremony.phase]);
 
-  // Reduced motion already shows the recap (derived above); the next tick also records it, so the
-  // recap stays if reduced motion is turned off afterwards. Otherwise it waits out the glide.
-  useEffect(() => {
-    if (ceremony.phase !== "recap") return;
-    const timeout = setTimeout(() => setGlideDone(true), reducedMotion ? 0 : SLIDE_MS);
-    return () => clearTimeout(timeout);
+  // The pile takes over from the burst's pile and glides from there to its place; when the pack
+  // gave way before its burst, the pile rises where the pack stood.
+  useLayoutEffect(() => {
+    if (ceremony.phase !== "stack") return;
+    const from = handoff.current;
+    handoff.current = undefined;
+    const pile = pileRef.current;
+    if (from === undefined || !pile || reducedMotion) return;
+    if (from) {
+      glide(pile, from, HANDOFF_MS);
+    } else {
+      pile.animate(
+        [
+          { opacity: 0, transform: "scale(0.9)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 360, easing: GLIDE_EASING },
+      );
+    }
   }, [ceremony.phase, reducedMotion]);
 
-  // The heading is only there once the recap replaces the piles.
-  useEffect(() => {
-    if (recapReady) recapHeadingRef.current?.focus();
-  }, [recapReady]);
-
-  // The card just set aside is in the left pile: measure where it landed and glide a copy there.
+  // The card just set aside is in the drawn pile: it glides there itself from the top of the pile.
   useLayoutEffect(() => {
     const flight = pendingFlight.current;
     if (!flight) return;
     const node = drawnNodes.current.get(flight.key);
     if (!node) return;
     pendingFlight.current = null;
-    if (reducedMotion) return;
-    const to = node.getBoundingClientRect();
-    if (to.width === 0) return;
-    node.style.opacity = "0";
-    setGhost({ ...flight, to });
-  }, [ceremony, reducedMotion]);
+    lastFlight.current = glide(node, flight.from, SLIDE_MS);
+  }, [ceremony]);
 
-  useLayoutEffect(() => {
-    const node = ghostRef.current;
-    if (!node || !ghost) return;
-    const dx = ghost.from.left - ghost.to.left;
-    const dy = ghost.from.top - ghost.to.top;
-    const sx = ghost.from.width / Math.max(ghost.to.width, 1);
-    const sy = ghost.from.height / Math.max(ghost.to.height, 1);
-    node.style.transformOrigin = "top left";
-    node.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        node.classList.add("opening-drawn-card-slide");
-        node.style.transform = "translate(0px, 0px) scale(1, 1)";
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [ghost]);
-
+  // Reduced motion already shows the recap (derived above); the next tick also records it, so the
+  // recap stays if reduced motion is turned off afterwards. Otherwise it waits for the last card to
+  // land, then notes where each drawn card lies before the fan replaces the piles.
   useEffect(() => {
-    if (!ghost) return;
-    const node = ghostRef.current;
-    const finish = (event?: TransitionEvent) => {
-      if (event && (event.target !== node || event.propertyName !== "transform")) return;
-      const card = drawnNodes.current.get(ghost.key);
-      if (card) card.style.opacity = "";
-      setGhost(null);
-    };
-    node?.addEventListener("transitionend", finish);
-    const timeout = setTimeout(finish, SLIDE_MS + 80);
+    if (ceremony.phase !== "recap") return;
+    if (reducedMotion) {
+      const timeout = setTimeout(() => setGlideDone(true), 0);
+      return () => clearTimeout(timeout);
+    }
+    let live = true;
+    (lastFlight.current?.finished ?? Promise.resolve())
+      .catch(() => undefined)
+      .then(() => {
+        if (!live) return;
+        for (const [key, node] of drawnNodes.current) fanSources.current.set(key, measure(node));
+        setGlideDone(true);
+      });
     return () => {
-      node?.removeEventListener("transitionend", finish);
-      clearTimeout(timeout);
+      live = false;
     };
-  }, [ghost]);
+  }, [ceremony.phase, reducedMotion]);
+
+  // Each card leaves the drawn pile for its place in the fan; the copies of a species merge under it.
+  useLayoutEffect(() => {
+    if (!recapReady || reducedMotion || fanSources.current.size === 0) return;
+    const glides: Animation[] = [];
+    fanOf(ceremony).forEach((spot, index) => {
+      for (const entry of [...spot.copies, spot.main]) {
+        const node = fanNodes.current.get(entry.key);
+        const from = fanSources.current.get(entry.key);
+        if (node && from) glides.push(glide(node, from, FAN_MS, index * FAN_STAGGER_MS));
+      }
+    });
+    let live = true;
+    Promise.allSettled(glides.map((animation) => animation.finished)).then(() => {
+      if (!live) return;
+      fanSources.current.clear();
+      setCopiesMerged(true);
+    });
+    return () => {
+      live = false;
+      for (const animation of glides) animation.cancel();
+    };
+  }, [recapReady, reducedMotion, ceremony]);
+
+  // The heading is only there once the recap replaces the piles.
+  useEffect(() => {
+    if (recapReady) recapHeadingRef.current?.focus();
+  }, [recapReady]);
 
   // A refresh, a direct link, a new tab or a Forward: the cards are in the collection already. On
   // a full load this runs on the server, which redirects before sending the page.
   if (!shopJustOpenedIt) redirect(shopNoticeHref(locale, "already-opened"));
 
   if (ceremony.phase === "pack") {
-    return <OpeningPack ceremony={ceremony} dispatch={dispatch} slug={boosterSlug} />;
+    return (
+      <OpeningPack
+        ceremony={ceremony}
+        dispatch={dispatchFromPack}
+        slug={boosterSlug}
+        pileRef={packPileRef}
+      />
+    );
   }
 
   if (ceremony.phase === "recap" && recapReady) {
+    const showCopies = !reducedMotion && !copiesMerged;
+    const fanRef = (key: string) => (node: HTMLDivElement | null) => {
+      if (node) fanNodes.current.set(key, node);
+      else fanNodes.current.delete(key);
+    };
     return (
       <section className="opening-stage opening-recap">
         <h2
           ref={recapHeadingRef}
           tabIndex={-1}
-          className="text-lg font-bold uppercase tracking-tight outline-none"
+          className="opening-recap-fade text-lg font-bold uppercase tracking-tight outline-none"
         >
           {t("recapTitle")}
         </h2>
@@ -178,13 +276,23 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
           className="opening-fan"
           style={{ "--count": ceremony.recap.length } as CSSProperties}
         >
-          {ceremony.recap.map((card, index) => (
+          {fanOf(ceremony).map(({ card, main, copies }, index) => (
             <li key={card.cardId} style={{ "--i": index } as CSSProperties}>
-              <TradingCard card={faceOf(card)} quantity={card.quantity} />
+              {showCopies &&
+                copies.map((entry) => (
+                  <div key={entry.key} ref={fanRef(entry.key)} aria-hidden className="absolute inset-0">
+                    <TradingCard card={faceOf(entry.card)} priorityImage />
+                  </div>
+                ))}
+              <div ref={fanRef(main.key)} className="relative">
+                <TradingCard card={faceOf(card)} quantity={card.quantity} priorityImage />
+              </div>
             </li>
           ))}
         </ul>
-        <Button onClick={() => router.back()}>{t("continue")}</Button>
+        <Button className="opening-recap-fade" onClick={() => router.back()}>
+          {t("continue")}
+        </Button>
       </section>
     );
   }
@@ -197,9 +305,9 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
 
   function drawTopCard() {
     if (!top) return;
-    if (top.faceUp && topCardRef.current && !reducedMotion) {
-      const from = topCardRef.current.getBoundingClientRect();
-      if (from.width > 0) pendingFlight.current = { key: top.key, from, card: top };
+    const node = topCardRef.current;
+    if (top.faceUp && node && !reducedMotion) {
+      pendingFlight.current = { key: top.key, from: measure(node, 0) };
     }
     dispatch({ type: "click" });
   }
@@ -226,14 +334,14 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
                   else drawnNodes.current.delete(entry.key);
                 }}
               >
-                <TradingCard card={faceOf(entry.card)} />
+                <TradingCard card={faceOf(entry.card)} priorityImage />
               </div>
             </li>
           ))}
         </ul>
         <div className="opening-draw">
           {top ? (
-            <CardPile under={stack.length - 1} className="reveal-pile">
+            <CardPile ref={pileRef} under={stack.length - 1} className="reveal-pile">
               <button
                 ref={topCardRef}
                 type="button"
@@ -259,32 +367,26 @@ export function OpeningCeremony({ drawId, boosterSlug, cards }: Props) {
               </button>
             </CardPile>
           ) : (
-            <div className="opening-draw-slot" aria-hidden />
-          )}
-          {top && (
-            <div aria-hidden className="space-y-1 text-center">
-              <p className="text-sm font-semibold tabular-nums text-foreground">
-                {t("cardCounter", { position, total })}
-              </p>
-              <p className="text-sm text-muted">{top.faceUp ? t("setAsideHint") : t("turnHint")}</p>
+            // The last card is on its way to the drawn pile: the pile's halo dies down behind it.
+            <div className="opening-draw-slot" aria-hidden>
+              <div className="card-pile-halo opening-halo-out" />
             </div>
           )}
+          {/* Keeps its height once the pile is empty, so nothing moves while the last card glides. */}
+          <div aria-hidden className="opening-caption space-y-1 text-center">
+            {top && (
+              <>
+                <p className="text-sm font-semibold tabular-nums text-foreground">
+                  {t("cardCounter", { position, total })}
+                </p>
+                <p className="text-sm text-muted">
+                  {top.faceUp ? t("setAsideHint") : t("turnHint")}
+                </p>
+              </>
+            )}
+          </div>
         </div>
       </div>
-      {ghost && (
-        <div ref={ghostRef} aria-hidden className="opening-flight" style={ghostBox(ghost.to)}>
-          <TradingCard card={faceOf(ghost.card.card)} priorityImage />
-        </div>
-      )}
     </div>
   );
-}
-
-function ghostBox(to: DOMRect): CSSProperties {
-  return {
-    left: to.left,
-    top: to.top,
-    width: to.width,
-    height: to.height,
-  };
 }

@@ -86,7 +86,18 @@
     "faq": "FAQ",
     "rules": "Règles du jeu",
     "language": "Langue",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "close": "Fermer",
+    "notificationsMenu": {
+      "tabs": {
+        "all": "Toutes",
+        "following": "Abonnements",
+        "archive": "Archives"
+      },
+      "markAllRead": "Tout marquer comme lu",
+      "viewAll": "Voir toutes les notifications",
+      "empty": "Aucune notification pour le moment."
+    }
   },
   "Chat": {
     "title": "Salon francophone",
@@ -207,6 +218,46 @@
       "EX": "Éteint",
       "DD": "Données insuffisantes",
       "NE": "Non évalué"
+    },
+    "report": {
+      "open": "Signaler",
+      "title": "Signaler",
+      "intro": "Dites-nous ce qui ne va pas dans le contenu de cette carte.",
+      "section": "Signalement",
+      "reasonsLabel": "Motifs",
+      "reasons": {
+        "image_framing": "Image mal cadrée",
+        "wrong_animal": "Mauvais animal",
+        "false_description": "Description fausse",
+        "other": "Autre"
+      },
+      "reasonHint": {
+        "image_framing": "L'illustration est coupée ou mal centrée",
+        "wrong_animal": "La photo ne montre pas cette espèce",
+        "false_description": "Le texte ne correspond pas à l'animal",
+        "other": "Un problème hors des autres motifs"
+      },
+      "commentLabel": "Commentaire",
+      "commentOptional": "Facultatif",
+      "commentRequired": "Obligatoire pour « Autre »",
+      "commentPlaceholder": "Ce que vous avez vu",
+      "cancel": "Annuler",
+      "submit": "Envoyer le signalement",
+      "pending": "Envoi…",
+      "thanksTitle": "Merci",
+      "thanks": "Votre signalement a bien été envoyé. L'équipe en a été informée.",
+      "close": "Fermer",
+      "alreadyOpen": "Vous avez déjà un signalement ouvert sur cette carte.",
+      "loginCta": "Connectez-vous pour signaler un problème de contenu.",
+      "loginAction": "Se connecter",
+      "error": {
+        "unauthorized": "Connectez-vous pour envoyer un signalement.",
+        "rate_limited": "Vous avez atteint la limite de signalements. Réessayez dans 24 heures.",
+        "already_open": "Vous avez déjà un signalement ouvert sur cette carte.",
+        "not_found": "Cette carte n'est plus dans le catalogue.",
+        "validation_error": "Choisissez au moins un motif. Le commentaire est obligatoire pour « Autre » et ne dépasse pas 500 caractères.",
+        "failed": "L'envoi n'a pas abouti. Réessayez dans un moment."
+      }
     }
   },
   "Collection": {
@@ -510,6 +561,7 @@
       "contest": "Concours d'ouverture",
       "settings": "Paramètres",
       "cards": "Illustrations",
+      "reports": "Signalements",
       "backToSite": "Retour au site",
       "signOut": "Se déconnecter"
     },
@@ -653,7 +705,7 @@
         "slotShare": "{share} des emplacements",
         "chances": "Chances par rareté",
         "chancesTotal": "Total des chances : {total}",
-        "chanceOutOfRange": "Chaque chance doit être un entier compris entre 0 et 1 000.",
+        "chanceOutOfRange": "Chaque chance doit être un nombre compris entre 0 et 1 000 (point ou virgule pour les décimales, 4 chiffres max après la virgule).",
         "noPositiveChance": "Au moins une chance doit être supérieure à 0.",
         "noAvailableBooster": "Au moins un booster doit rester actif, avec un poids boutique supérieur à 0.",
         "fields": {
@@ -730,6 +782,60 @@
         "title": "Restaurer cette valeur ?",
         "cancel": "Annuler",
         "confirm": "Restaurer"
+      }
+    },
+    "reports": {
+      "title": "Signalements de cartes",
+      "subtitle": "{count, plural, one {{total} signalement} other {{total} signalements}}",
+      "loadFailed": "Les signalements n’ont pas pu être chargés. Réessayez dans un instant.",
+      "status": {
+        "open": "Ouvert",
+        "resolved": "Traité",
+        "rejected": "Rejeté"
+      },
+      "table": {
+        "caption": "Signalements, du plus récent au plus ancien",
+        "card": "Carte",
+        "player": "Joueur",
+        "reasons": "Motifs",
+        "status": "État",
+        "createdAt": "Signalé le",
+        "empty": "Aucun signalement.",
+        "noPlayer": "Sans nom affiché"
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} sur {total} signalement} other {{from}–{to} sur {total} signalements}}",
+        "page": "Page {page} sur {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} sur {total} signalement} other {{from}–{to} sur {total} signalements}} · page {page} sur {pageCount}",
+        "previous": "Précédent",
+        "next": "Suivant"
+      },
+      "detail": {
+        "back": "Tous les signalements",
+        "notFound": "Ce signalement n’existe pas.",
+        "player": "Joueur",
+        "locale": "Langue",
+        "createdAt": "Signalé le",
+        "card": "Fiche",
+        "openCard": "Voir la fiche",
+        "missingCard": "Carte introuvable",
+        "reasons": "Motifs",
+        "comment": "Commentaire",
+        "noComment": "Aucun commentaire.",
+        "note": "Note interne",
+        "notePlaceholder": "Ce qui a été fait, visible seulement par l’équipe",
+        "noNote": "Aucune note.",
+        "resolve": "Marquer comme traité",
+        "pending": "Enregistrement…",
+        "resolved": "Ce signalement est traité.",
+        "rejected": "Ce signalement est rejeté.",
+        "error": {
+          "forbidden": "Action réservée à l’équipe.",
+          "invalid": "La note est trop longue.",
+          "not_found": "Ce signalement n’existe plus.",
+          "already_closed": "Ce signalement est déjà clos.",
+          "failed": "Le signalement n’a pas pu être mis à jour. Réessayez."
+        }
       }
     }
   }

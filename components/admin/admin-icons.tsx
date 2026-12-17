@@ -184,6 +184,15 @@ export function AdminCheckIcon({ className = "size-[18px]" }: IconProps) {
   );
 }
 
+export function AdminFlagIcon({ className = "size-[18px]" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+      <path d="M4 22v-7" />
+    </svg>
+  );
+}
+
 export function AdminAlertCircleIcon({ className = "size-[18px]" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2} aria-hidden>

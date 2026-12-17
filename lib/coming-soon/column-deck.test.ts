@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   buildCarouselColumns,
   buildInfiniteColumnDeck,
+  catalogWallSeed,
   rotate,
+  seededRandom,
   shuffle,
 } from "@/lib/coming-soon/column-deck";
 
@@ -49,6 +51,22 @@ describe("buildInfiniteColumnDeck", () => {
     const deck = buildInfiniteColumnDeck(["a", "b", "c", "d"], 2, () => 0);
     expect(deck).toHaveLength(2);
     expect(deck.every((item) => ["a", "b", "c", "d"].includes(item))).toBe(true);
+  });
+});
+
+describe("catalogWallSeed", () => {
+  it("is stable for the same ids", () => {
+    const cards = [{ id: "a" }, { id: "b" }];
+    expect(catalogWallSeed(cards)).toBe(catalogWallSeed([...cards]));
+  });
+});
+
+describe("seededRandom", () => {
+  it("repeats the same sequence for the same seed", () => {
+    const draw = seededRandom(42);
+    const a = [draw(), draw(), draw()];
+    const drawAgain = seededRandom(42);
+    expect(a).toEqual([drawAgain(), drawAgain(), drawAgain()]);
   });
 });
 

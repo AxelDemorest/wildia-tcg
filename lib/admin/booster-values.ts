@@ -1,4 +1,4 @@
-import { wholeNumberIn, type Bounds } from "@/lib/admin/whole-number";
+import { decimalIn, wholeNumberIn, type Bounds } from "@/lib/admin/whole-number";
 import { CARD_RARITIES, type CardRarity } from "@/lib/cards/types";
 
 /** A booster card's values: `T` for each number, a string in the form or a number once read. */
@@ -137,9 +137,14 @@ export type BoosterValueError = "out_of_range";
 export type ParsedBoosterValue =
   { ok: true; value: number } | { ok: false; error: BoosterValueError };
 
+function parseNumericBoosterField(field: NumericBoosterField, raw: unknown): number | null {
+  if (field.startsWith("rarity_weights.")) return decimalIn(raw, RARITY_CHANCE);
+  return wholeNumberIn(raw, boundsOf(field));
+}
+
 /** A number of a booster définition as a form sends it, within its field's bounds. */
 export function parseBoosterValue(field: NumericBoosterField, raw: unknown): ParsedBoosterValue {
-  const value = wholeNumberIn(raw, boundsOf(field));
+  const value = parseNumericBoosterField(field, raw);
   return value === null ? { ok: false, error: "out_of_range" } : { ok: true, value };
 }
 
@@ -168,7 +173,7 @@ export function parseBoosterCard(form: BoosterCard<unknown>): ParsedBoosterCard 
   const costCoins = wholeNumberIn(form.costCoins, BOOSTER_PRICE);
   const slots = wholeNumberIn(form.slots, BOOSTER_SLOTS);
   const shopWeight = wholeNumberIn(form.shopWeight, BOOSTER_SHOP_WEIGHT);
-  const chances = byRarity((rarity) => wholeNumberIn(form.rarityWeights[rarity], RARITY_CHANCE));
+  const chances = byRarity((rarity) => decimalIn(form.rarityWeights[rarity], RARITY_CHANCE));
   const rarityWeights = isEveryChanceRead(chances) ? chances : null;
 
   const fields: BoosterCardErrors = {};

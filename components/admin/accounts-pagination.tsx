@@ -14,9 +14,11 @@ export type AccountsPaginationLabels = {
   next: string;
 };
 
+type AdminListPath = "/admin/accounts" | "/admin/contest" | "/admin/reports";
+
 type Props = {
-  /** Without the locale prefix. The registry by default; the contest list passes its own. */
-  pathname?: "/admin/accounts" | "/admin/contest";
+  /** Without the locale prefix. The registry by default; the contest and reports lists pass their own. */
+  pathname?: AdminListPath;
   /** The query of each link, search kept; null when there is no such page. */
   previous: AccountsPageQuery | null;
   next: AccountsPageQuery | null;
@@ -33,7 +35,7 @@ function PageControl({
   query,
   children,
 }: {
-  pathname: "/admin/accounts" | "/admin/contest";
+  pathname: AdminListPath;
   query: AccountsPageQuery | null;
   children: ReactNode;
 }) {

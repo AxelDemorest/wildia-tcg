@@ -18,7 +18,7 @@ export async function SiteChat({ locale }: Props) {
   return (
     <aside
       aria-label={t("label")}
-      className="relative flex h-full w-full flex-col overflow-hidden bg-[linear-gradient(180deg,rgb(14_26_22_/_0.5)_0%,rgb(8_14_12_/_0.28)_100%)]"
+      className="relative flex h-full w-full flex-col overflow-hidden bg-white/[0.04]"
     >
       <span aria-hidden className="pointer-events-none absolute left-0 top-0 z-20 size-3.5 border-l-2 border-t-2 border-secondary" />
       <span aria-hidden className="pointer-events-none absolute right-0 top-0 z-20 size-3.5 border-r-2 border-t-2 border-secondary" />
@@ -31,7 +31,7 @@ export async function SiteChat({ locale }: Props) {
         </h2>
         <span
           aria-hidden
-          className="mx-auto mt-3 block h-px w-2/3 bg-[linear-gradient(90deg,transparent,rgb(79_214_156_/_0.9),transparent)]"
+          className="mx-auto mt-3 block h-px w-2/3 bg-border"
         />
       </header>
 

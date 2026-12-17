@@ -83,9 +83,8 @@ test("a player with no stored version can sign out from the screen, and deleting
     await page.getByRole("button", { name: "Se déconnecter" }).click();
 
     await expect(page).toHaveURL(/\/fr\/login/, { timeout: 20_000 });
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Connexion" }).first(),
-    ).toBeVisible();
+    // Login sits outside the site shell. The heading is only rendered once the session is gone.
+    await expect(page.getByRole("heading", { name: "Connexion", exact: true })).toBeVisible();
   });
 
   await test.step("signing in again shows the screen again", async () => {

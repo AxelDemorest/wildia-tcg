@@ -12,7 +12,7 @@ export async function HomeHero() {
   const user = await getUser();
 
   return (
-    <section className="relative isolate overflow-hidden rounded-lg border border-white/[0.06] bg-[#04211a] lg:h-[23rem]">
+    <section className="relative isolate overflow-hidden rounded-lg bg-white/[0.04] lg:h-[23rem]">
       <Image
         src={heroForest}
         alt=""
@@ -23,7 +23,7 @@ export async function HomeHero() {
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_33_26_/_0.92)_0%,rgb(4_33_26_/_0.7)_35%,rgb(4_33_26_/_0.15)_60%,transparent_75%)]"
+        className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_13_12_/_0.92)_0%,rgb(11_13_12_/_0.7)_35%,rgb(11_13_12_/_0.15)_60%,transparent_75%)]"
       />
       <div
         aria-hidden

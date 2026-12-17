@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { BoosterPack } from "@/components/boosters/booster-pack";
 import { ArrowRightIcon, CoinIcon, SparkIcon } from "@/components/ui/icons";
-import { boosterPackLook, type BoosterPackLook } from "@/lib/boosters/booster-pack";
+import { boosterPackLook } from "@/lib/boosters/booster-pack";
 import type { BoosterShopSlot as Slot } from "@/lib/boosters/shop";
 
 type Props = {
@@ -10,15 +10,6 @@ type Props = {
   disabled: boolean;
   onOpen: (slotIndex: number) => void;
 };
-
-const wellGlow = {
-  standard: "bg-[radial-gradient(circle_at_50%_45%,rgb(79_214_156/0.16),transparent_65%)]",
-  premium: "bg-[radial-gradient(circle_at_50%_45%,rgb(228_196_110/0.2),transparent_65%)]",
-  elite: "bg-[radial-gradient(circle_at_50%_45%,rgb(140_190_245/0.2),transparent_65%)]",
-  prestige: "bg-[radial-gradient(circle_at_50%_45%,rgb(198_140_255/0.22),transparent_65%)]",
-  apex: "bg-[radial-gradient(circle_at_50%_45%,rgb(255_140_160/0.22),transparent_65%)]",
-  relic: "bg-[radial-gradient(circle_at_50%_45%,rgb(210_220_235/0.22),transparent_65%)]",
-} as const satisfies Record<BoosterPackLook, string>;
 
 export function BoosterShopSlot({ slot, isOpening, disabled, onOpen }: Props) {
   const t = useTranslations("Boosters");
@@ -29,14 +20,13 @@ export function BoosterShopSlot({ slot, isOpening, disabled, onOpen }: Props) {
 
   return (
     <li
-      className={`group flex min-w-0 flex-col rounded-xl border bg-surface p-2.5 transition-colors ${
-        isOpening ? "border-secondary/40" : "border-white/[0.07] hover:border-border-strong"
+      className={`group flex min-w-0 flex-col rounded-xl bg-white/[0.04] p-2.5 transition-colors ${
+        isOpening ? "ring-1 ring-secondary/40" : "hover:bg-white/[0.06]"
       }`}
     >
       <span className="sr-only">{`${name}, ${t("slots", { count: slot.booster.slots })}`}</span>
 
       <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-lg bg-black/35 ring-1 ring-inset ring-white/[0.04]">
-        <div aria-hidden className={`absolute inset-0 ${wellGlow[look]}`} />
         {look === "premium" && (
           <span
             aria-hidden

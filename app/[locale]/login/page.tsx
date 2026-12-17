@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { AuthSplit } from "@/components/auth/auth-split";
 import { AuthCard } from "@/components/auth-card";
 import { parseOAuthError } from "@/lib/auth/oauth-error";
 import { safeReturnTo } from "@/lib/auth/return-to";
@@ -24,7 +25,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center px-6 py-16">
+    <AuthSplit locale={locale}>
       <AuthCard
         locale={locale}
         mode="login"
@@ -33,6 +34,6 @@ export default async function LoginPage({ params, searchParams }: Props) {
         returnTo={returnTo}
         oauthError={parseOAuthError(typeof error === "string" ? error : null)}
       />
-    </div>
+    </AuthSplit>
   );
 }
