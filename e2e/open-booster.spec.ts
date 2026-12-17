@@ -422,9 +422,12 @@ test.describe("with reduced motion", () => {
     const player = await createPlayer();
     await giveCoins(player.id, 1000);
     const premium = await boosterBySlug("premium");
+    const standard = await boosterBySlug("standard");
     const { data: offer, error } = await player.client.rpc("get_booster_shop_offer");
     if (error) throw error;
     await setShopSlot(player.id, Number(offer.window_index), 0, premium.id);
+    // Slot 1 is opened later: a standard one so the 1000 coins always cover both.
+    await setShopSlot(player.id, Number(offer.window_index), 1, standard.id);
     await signIn(page, player);
     await page.goto("/fr/boosters");
 
@@ -504,11 +507,7 @@ test.describe("with reduced motion", () => {
 
     // Opening another emplacement from the shop that carries the notice, then Back: a clean shop.
     expect(new URL(page.url()).searchParams.has("notice")).toBe(true);
-    await page
-      .getByRole("main")
-      .getByRole("button", { name: /^Ouvrir/, disabled: false })
-      .first()
-      .click();
+    await page.getByRole("button", { name: "Ouvrir Booster standard, emplacement 2" }).click();
     await expect(page).toHaveURL(CEREMONY_URL, { timeout: 20_000 });
 
     // A mouse click on the pack opens it at once: the top card shows, still face down.
