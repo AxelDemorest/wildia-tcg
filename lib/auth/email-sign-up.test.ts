@@ -4,7 +4,12 @@ import { runEmailSignUp } from "@/lib/auth/email-sign-up";
 // The contract under test:
 //   runEmailSignUp({ locale, returnTo, email, password, displayName, acceptTerms }, deps)
 //     acceptTerms is the box's value: "on" when ticked, null otherwise.
-//     -> { ok: true, state: "check_email", accountId }
+//     referralCode (optional) is the code as typed; `signUp` gets it trimmed and upper-cased, and gets none
+//     for an empty or blank one;
+//     -> { ok: true, state: "check_email", accountId, referralNotApplied?: true }
+//     referralNotApplied is there when a code was typed that no account holds, new account or
+//     masked answer alike, and only then: it comes from a check of the code alone, never from
+//     whether a Parrainage was made.
 //      | { ok: false, error: "terms_required" | "rate_limited" | "failed" | "display_name_invalid"
 //          | "display_name_reserved" | "display_name_taken" | <Supabase's message, shown as is> }
 //     "terms_required" comes first: no limit is asked, nothing is deleted, signed up nor mailed.
@@ -21,7 +26,10 @@ import { runEmailSignUp } from "@/lib/auth/email-sign-up";
 //   deleteUnconfirmedAccount(email): Promise<void>, deletes the unconfirmed account holding the
 //     address; asked after the limits and before signUp, throws when the deletion fails;
 //   logError(error): receives what must not be shown to the visitor;
-//   signUp({ email, password, emailRedirectTo, locale, displayName }): auth-js's `{ data: { user, session }, error }`;
+//   isReferralCodeKnown(code): true when the (normalized) Code de parrainage belongs to an account;
+//     asked after the IP limit, only for a code that is not empty once trimmed; throws when the
+//     check fails (logged, never fails the sign-up);
+//   signUp({ email, password, emailRedirectTo, locale, displayName, referralCode? }): auth-js's `{ data: { user, session }, error }`;
 //   recordAcceptance(userId): Promise<void>, records the current CGU and privacy version of the
 //     account Supabase just created; not asked for the masked answer to a confirmed address;
 //     when it throws, the error goes to logError and the answer is unchanged.
@@ -42,6 +50,7 @@ type SignUpArgs = {
   emailRedirectTo: string;
   locale: string;
   displayName: string;
+  referralCode?: string;
 };
 type SignUpReply = {
   data: { user: { id: string; identities: unknown[] } | null; session: unknown };
@@ -57,6 +66,7 @@ function deps() {
       async () => false,
     ),
     deleteUnconfirmedAccount: vi.fn<(email: string) => Promise<void>>(async () => {}),
+    isReferralCodeKnown: vi.fn<(code: string) => Promise<boolean>>(async () => true),
     logError: vi.fn<(error: unknown) => void>(() => {}),
     recordAcceptance: vi.fn<(userId: string) => Promise<void>>(async () => {}),
     signUp: vi.fn<(args: SignUpArgs) => Promise<SignUpReply>>(async () => ({
@@ -171,6 +181,15 @@ describe("runEmailSignUp", () => {
     expect(d.checkAddressRateLimit).not.toHaveBeenCalled();
     expect(d.deleteUnconfirmedAccount).not.toHaveBeenCalled();
     expect(d.signUp).not.toHaveBeenCalled();
+  });
+
+  it("does not check the code either when the IP limit refuses", async () => {
+    const d = deps();
+    d.checkRateLimit.mockResolvedValue(false);
+
+    await runEmailSignUp({ ...form, referralCode: "ABCD2345" }, d);
+
+    expect(d.isReferralCodeKnown).not.toHaveBeenCalled();
   });
 
   it("answers failed when Supabase returns neither an error, a session nor a user", async () => {
@@ -307,5 +326,88 @@ describe("runEmailSignUp", () => {
 
     expect(result).toEqual({ ok: true, state: "check_email", accountId: "new-account" });
     expect(d.logError).toHaveBeenCalledWith(failure);
+  });
+
+  it("gives signUp the normalized code: trimmed and upper-cased", async () => {
+    const d = deps();
+
+    await runEmailSignUp({ ...form, referralCode: "  abcd2345 " }, d);
+
+    expect(d.signUp).toHaveBeenCalledTimes(1);
+    expect(d.signUp.mock.calls[0][0].referralCode).toBe("ABCD2345");
+  });
+
+  it("checks the normalized code once, and answers without the flag when an account holds it", async () => {
+    const d = deps();
+    d.isReferralCodeKnown.mockResolvedValue(true);
+
+    const result = await runEmailSignUp({ ...form, referralCode: "  abcd2345 " }, d);
+
+    expect(d.isReferralCodeKnown).toHaveBeenCalledTimes(1);
+    expect(d.isReferralCodeKnown).toHaveBeenCalledWith("ABCD2345");
+    expect(result).toEqual({ ok: true, state: "check_email", accountId: "new-account" });
+  });
+
+  it("flags referralNotApplied on the answer for a code no account holds, and still signs up", async () => {
+    const d = deps();
+    d.isReferralCodeKnown.mockResolvedValue(false);
+
+    const result = await runEmailSignUp({ ...form, referralCode: "ZZZZZZZZ" }, d);
+
+    expect(result).toEqual({
+      ok: true,
+      state: "check_email",
+      accountId: "new-account",
+      referralNotApplied: true,
+    });
+    expect(d.signUp).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives the masked answer to an already confirmed address the same flag as a new account for an unknown code", async () => {
+    const d = deps();
+    d.isReferralCodeKnown.mockResolvedValue(false);
+    d.signUp.mockResolvedValue({
+      data: { user: { id: "masked-account", identities: [] }, session: null },
+      error: null,
+    });
+
+    const result = await runEmailSignUp({ ...form, referralCode: "ZZZZZZZZ" }, d);
+
+    expect(result).toEqual({
+      ok: true,
+      state: "check_email",
+      accountId: "masked-account",
+      referralNotApplied: true,
+    });
+  });
+
+  it.each([
+    ["an empty code", ""],
+    ["a blank code", "   "],
+  ])(
+    "checks nothing, flags nothing and sends no code to signUp for %s",
+    async (_label, referralCode) => {
+      const d = deps();
+
+      const result = await runEmailSignUp({ ...form, referralCode }, d);
+
+      expect(d.isReferralCodeKnown).not.toHaveBeenCalled();
+      expect(result).toEqual({ ok: true, state: "check_email", accountId: "new-account" });
+      expect(d.signUp).toHaveBeenCalledTimes(1);
+      expect(d.signUp.mock.calls[0][0].referralCode ?? null).toBeNull();
+    },
+  );
+
+  it("logs the error, answers check_email without the flag and still signs up with the code when the code check throws", async () => {
+    const d = deps();
+    const failure = new Error("permission denied for function referral_code_known");
+    d.isReferralCodeKnown.mockRejectedValue(failure);
+
+    const result = await runEmailSignUp({ ...form, referralCode: "abcd2345" }, d);
+
+    expect(d.logError).toHaveBeenCalledWith(failure);
+    expect(result).toEqual({ ok: true, state: "check_email", accountId: "new-account" });
+    expect(d.signUp).toHaveBeenCalledTimes(1);
+    expect(d.signUp.mock.calls[0][0].referralCode).toBe("ABCD2345");
   });
 });

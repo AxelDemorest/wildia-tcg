@@ -23,8 +23,12 @@ function bodyOf(slug: string, locale: AppLocale): string {
 
 describe("the content of the new legal documents", () => {
   it.each([
-    ["privacy", "fr", ["Supabase", "Vercel", "Google", "Discord", PUBLISHER.rgpdEmail]],
-    ["privacy", "en", ["Supabase", "Vercel", "Google", "Discord", PUBLISHER.rgpdEmail]],
+    [
+      "privacy",
+      "fr",
+      ["Supabase", "Vercel", "Google", "Discord", "parrainage", PUBLISHER.rgpdEmail],
+    ],
+    ["privacy", "en", ["Supabase", "Vercel", "Google", "Discord", "referral", PUBLISHER.rgpdEmail]],
     ["terms", "fr", ["boutique boosters", "pièces", "16", PUBLISHER.contentReportEmail]],
     ["terms", "en", ["booster shop", "coins", "16", PUBLISHER.contentReportEmail]],
     ["credits", "fr", ["Wikipédia", "CC BY-SA", "Wikidata", "Pixabay"]],
@@ -42,6 +46,12 @@ describe("the content of the new legal documents", () => {
       for (const text of expected) expect(body).toContain(text);
     },
   );
+});
+
+describe("the privacy policy's description of the salon", () => {
+  it("no longer calls the chat a simple décoration that keeps no message", () => {
+    expect(bodyOf("privacy", "fr")).not.toContain("simple décoration");
+  });
 });
 
 // The fixed prose states no figure that Paramètres du jeu can change: the only number it writes

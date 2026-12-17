@@ -13,14 +13,18 @@ import { pathAfterSignIn } from "@/lib/legal/acceptance-gate";
 import { CURRENT_LEGAL_VERSION } from "@/lib/legal/legal-version";
 import { createClient } from "@/lib/supabase/server";
 import { readOwnAcceptedVersion, recordAcceptedVersion } from "@/server/legal/acceptances";
+import { isReferralCodeKnown } from "@/server/referral/sign-up";
 import { assertAuthRateLimit, assertSignUpAddressRateLimit } from "@/server/rate-limit/enforce";
 
 export type AuthActionState = {
   error?: string;
   /** Set with a sign-up error: what was typed, so the form keeps it (never the password). */
   typed?: { email: string; displayName: string };
-  /** Set after an e-mail sign-up: the address typed, and the account the sign-up created. */
-  checkEmail?: { email: string; accountId: string };
+  /**
+   * Set after an e-mail sign-up: the address typed, the account the sign-up created, and whether
+   * the Code de parrainage typed belongs to no account.
+   */
+  checkEmail?: { email: string; accountId: string; referralNotApplied?: true };
   /** Set when a password sign-in failed because the address is not confirmed yet. */
   unconfirmedEmail?: string;
   /** Set after a resend of the confirmation link, whatever became of the address. */
@@ -48,6 +52,7 @@ export async function signUp(
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
   const displayName = String(formData.get("displayName") ?? "");
+  const referralCode = String(formData.get("referralCode") ?? "");
   const returnTo = String(formData.get("returnTo") ?? "");
   const acceptTerms = formData.get("acceptTerms");
   const supabase = await createClient();
@@ -58,6 +63,7 @@ export async function signUp(
       email,
       password,
       displayName,
+      referralCode,
       acceptTerms: typeof acceptTerms === "string" ? acceptTerms : null,
     },
     {
@@ -80,13 +86,24 @@ export async function signUp(
         });
         if (error) throw new Error(error.message);
       },
+      isReferralCodeKnown,
       logError: (error) => console.error("E-mail sign-up failed.", error),
       recordAcceptance: (userId) => recordAcceptedVersion(userId, CURRENT_LEGAL_VERSION),
-      // handle_new_user stores the locale and the display name in the profile.
-      signUp: ({ emailRedirectTo, locale: signUpLocale, displayName: name, ...credentials }) =>
+      // handle_new_user stores the locale and the display name in the profile, and the new-user
+      // trigger makes the Parrainage of the code.
+      signUp: ({
+        emailRedirectTo,
+        locale: signUpLocale,
+        displayName: name,
+        referralCode: code,
+        ...credentials
+      }) =>
         supabase.auth.signUp({
           ...credentials,
-          options: { emailRedirectTo, data: { locale: signUpLocale, display_name: name } },
+          options: {
+            emailRedirectTo,
+            data: { locale: signUpLocale, display_name: name, referral_code: code },
+          },
         }),
     },
   );
@@ -95,7 +112,13 @@ export async function signUp(
     revalidatePath(`/${locale}`, "layout");
     redirect(result.returnTo);
   }
-  return { checkEmail: { email, accountId: result.accountId } };
+  return {
+    checkEmail: {
+      email,
+      accountId: result.accountId,
+      referralNotApplied: result.referralNotApplied,
+    },
+  };
 }
 
 export async function signIn(
@@ -143,9 +166,10 @@ export async function signInWithProvider(
   const returnTo = String(formData.get("returnTo") ?? "");
   // The clicked button's value; runOAuthStart refuses anything the site does not offer.
   const provider = String(formData.get("provider") ?? "");
+  const referralCode = String(formData.get("referralCode") ?? "");
   const supabase = await createClient();
   const result = await runOAuthStart(
-    { locale, returnTo, provider },
+    { locale, returnTo, provider, referralCode },
     {
       checkRateLimit: assertAuthRateLimit,
       getOrigin: requestOrigin,

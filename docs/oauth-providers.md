@@ -6,10 +6,10 @@ Dans ce document, `<hôte-prod>` est le domaine public du site et `<project-ref>
 
 ## Comment ça marche
 
-1. Le joueur clique « Continuer avec Google » (ou Discord) : l’action `signInWithProvider` demande à Supabase Auth l’URL d’autorisation, avec `redirectTo` = `{origine}/{locale}/auth/callback` (et `?returnTo=…` quand il y a une page où revenir).
+1. Le joueur clique « Continuer avec Google » (ou Discord) : l’action `signInWithProvider` demande à Supabase Auth l’URL d’autorisation, avec `redirectTo` = `{origine}/{locale}/auth/callback` (et `?returnTo=…` quand il y a une page où revenir, et `referralCode=…` quand le joueur a saisi un Code de parrainage à l’inscription : seul moyen de le faire traverser le fournisseur, sans cookie).
 2. Le fournisseur renvoie le joueur sur **Supabase Auth** (`/auth/v1/callback`), qui crée ou retrouve le compte.
 3. Supabase Auth renvoie le joueur sur `{origine}/{locale}/auth/callback?code=…`, si cette URL est autorisée : son hôte est celui de la Site URL (quels que soient le port et le chemin), ou elle correspond à une Redirect URL. Sinon il retombe sur la Site URL, sans erreur visible.
-4. Le callback de l’app échange le code contre une session, écrit la langue d’un compte tout juste créé, puis redirige vers `returnTo` ou l’accueil.
+4. Le callback de l’app échange le code contre une session, écrit la langue d’un compte tout juste créé et, pour ce compte seulement, crée son Parrainage avec le code de l’URL (`attach_referral`, service role), puis redirige vers `returnTo` ou l’accueil. Si le code n’a pas pu servir (inconnu, ou le code du compte lui-même), le compte arrive sur l’écran d’acceptation avec un message ; une erreur technique est journalisée et n’empêche jamais la connexion. Une connexion à un compte existant ignore le code.
 
 Deux familles d’URL sont donc à déclarer, à deux endroits différents.
 
@@ -137,6 +137,12 @@ Un déploiement d’aperçu a un hôte qui n’est ni celui de la Site URL ni da
 - [ ] **D3 — Refus.** Refuser le consentement : message de refus, aucune ligne dans `auth.users`.
 - [ ] **D4 — E-mail non vérifié.** Un compte Discord dont l’e-mail n’est pas vérifié : message `account_refused`, aucune ligne dans `auth.users`.
 - [ ] **D5 — Interface.** Anneau de focus visible au clavier ; logos conformes aux chartes de Google et de Discord ; textes EN relus.
+
+### Code de parrainage
+
+- [ ] **P1 — Inscription Google avec un code.** Depuis `/fr/signup`, saisir le code d’un autre joueur puis « Continuer avec Google » : l’URL de callback porte `referralCode=…`. Dans Studio, `referrals` a une ligne `referee_id` = nouveau compte, `referrer_id` = le parrain, `rewarded_at` vide ; l’écran d’acceptation n’affiche pas de message de code.
+- [ ] **P2 — Code inconnu.** Même parcours avec Discord et un code inconnu : le compte est créé, l’écran d’acceptation affiche le message « code non utilisé », aucune ligne dans `referrals`.
+- [ ] **P3 — Connexion avec un code.** Depuis `/fr/signup`, avec un compte Google qui existe déjà (créé il y a plus de 5 minutes) et un code valide : connexion normale, aucune ligne dans `referrals`, aucun message.
 
 ### Garde d’identité
 
