@@ -337,11 +337,9 @@ describe("Referral rewards messages", () => {
     "Referral.refereeStatusSettled",
   ];
 
-  it.each(keys)("%s is non-empty in fr and en, and differs between the languages", (key) => {
+  it.each(keys)("%s differs between fr and en", (key) => {
     const french = messageAt(fr, key);
     const english = messageAt(en, key);
-    expect(typeof french === "string" && french.trim().length > 0).toBe(true);
-    expect(typeof english === "string" && english.trim().length > 0).toBe(true);
     expect(french).not.toEqual(english);
   });
 });

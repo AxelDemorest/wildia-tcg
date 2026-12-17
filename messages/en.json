@@ -344,8 +344,8 @@
     "copy": "Copy code",
     "copied": "Code copied",
     "copyFailed": "Could not copy the code: select it and copy it by hand.",
-    "referrerPendingLabel": "Pending",
-    "referrerRewardedLabel": "Rewarded",
+    "referrerPendingLabel": "Pending friends",
+    "referrerRewardedLabel": "Rewarded friends",
     "refereeStatusPending": "The referral code you entered when signing up is taken into account: you will get 150 coins at your first opening of a booster.",
     "refereeStatusSettled": "You received the 150 coins of your referral."
   },

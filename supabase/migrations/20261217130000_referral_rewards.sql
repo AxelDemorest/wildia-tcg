@@ -173,12 +173,17 @@ revoke execute on function private.open_booster_for(uuid, uuid, text) from publi
 --    is pending or settled (null without one). Counters only: never an account of the other side.
 create function public.get_referral_summary()
 returns jsonb
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-  select jsonb_build_object(
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+
+  return jsonb_build_object(
     'pending', (
       select count(*)
       from public.referrals r
@@ -195,6 +200,7 @@ as $$
       where r.referee_id = auth.uid()
     )
   );
+end;
 $$;
 
 revoke execute on function public.get_referral_summary() from public, anon;

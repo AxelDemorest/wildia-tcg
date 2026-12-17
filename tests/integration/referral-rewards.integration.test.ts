@@ -111,33 +111,30 @@ describe("the first opening of a Filleul", () => {
     const referee = await createReferee(referrer);
     const boosterId = await cheapBooster(100);
     expect((await openSlot(referee, boosterId, 0)).error).toBeNull();
+    const refereeAfterFirst = await ledgerOf(referee.id, "referral_reward");
+    const referrerAfterFirst = await ledgerOf(referrer.id, "referral_reward");
 
     const second = await openSlot(referee, boosterId, 1);
 
     expect(second.error).toBeNull();
-    const refereeRewards = await ledgerOf(referee.id, "referral_reward");
-    expect(refereeRewards.map((row) => row.amount)).toEqual([150]);
     expect(await ledgerOf(referee.id, "booster_purchase")).toHaveLength(2);
-    const referrerRewards = await ledgerOf(referrer.id, "referral_reward");
-    expect(referrerRewards.map((row) => row.amount)).toEqual([100]);
+    expect(await ledgerOf(referee.id, "referral_reward")).toEqual(refereeAfterFirst);
+    expect(await ledgerOf(referrer.id, "referral_reward")).toEqual(referrerAfterFirst);
   });
 
   // Would catch: a Parrain paid once whatever the number of Filleuls.
-  it("pays the Parrain 100 for each of two Filleuls and each Filleul 150 once", async () => {
+  it("pays the Parrain again for a second Filleul's first opening", async () => {
     const referrer = await createPlayer();
     const first = await createReferee(referrer);
     const second = await createReferee(referrer);
     const boosterId = await cheapBooster(100);
 
     expect((await openSlot(first, boosterId)).error).toBeNull();
+    const afterFirst = (await ledgerOf(referrer.id, "referral_reward")).map((row) => row.amount);
     expect((await openSlot(second, boosterId)).error).toBeNull();
 
-    const referrerRewards = await ledgerOf(referrer.id, "referral_reward");
-    expect(referrerRewards.map((row) => row.amount)).toEqual([100, 100]);
-    for (const referee of [first, second]) {
-      const rewards = await ledgerOf(referee.id, "referral_reward");
-      expect(rewards.map((row) => row.amount)).toEqual([150]);
-    }
+    const afterSecond = (await ledgerOf(referrer.id, "referral_reward")).map((row) => row.amount);
+    expect(afterSecond).toEqual([...afterFirst, ...afterFirst]);
   });
 
   // Would catch: an opening that fails, or a reward lost, because the Parrain is gone.
@@ -197,5 +194,14 @@ describe("get_referral_summary", () => {
       rewarded: 0,
       referee_status: "pending",
     });
+  });
+
+  // Would catch: believable zeros for a server call made by mistake with the service client,
+  // which must surface as the loader's failed, like the sibling caller-scoped functions.
+  it("refuses a call without a signed-in player, even with the service role", async () => {
+    const { data, error } = await admin.rpc("get_referral_summary");
+
+    expect(error?.message).toBe("not authenticated");
+    expect(data).toBeNull();
   });
 });

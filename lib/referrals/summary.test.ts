@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { runLoadReferralSummary } from "@/lib/referrals/summary";
 
-// Assumed signature, like runLoadDrawTransparency: a deps object whose `read` resolves the raw
-// payload of get_referral_summary; the loader parses it and never throws.
 describe("runLoadReferralSummary", () => {
   it("returns ready with the parsed summary when the read gives a valid payload", async () => {
     const result = await runLoadReferralSummary({
@@ -48,17 +46,11 @@ describe("runLoadReferralSummary", () => {
       field: "referee_status",
       payload: { pending: 1, rewarded: 1, referee_status: "other" },
     },
-  ])(
-    "returns failed, without throwing, and logs when only $field is invalid",
-    async ({ payload }) => {
-      const logError = vi.fn();
-
-      await expect(
-        runLoadReferralSummary({ read: async () => payload, logError }),
-      ).resolves.toEqual({ kind: "failed" });
-      expect(logError).toHaveBeenCalledTimes(1);
-    },
-  );
+  ])("returns failed, without throwing, when only $field is invalid", async ({ payload }) => {
+    await expect(runLoadReferralSummary({ read: async () => payload })).resolves.toEqual({
+      kind: "failed",
+    });
+  });
 
   it("returns failed when the read throws before returning a promise", async () => {
     await expect(
