@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { BoosterShopSlot } from "@/components/boosters/booster-shop-slot";
 import { ShopCountdown } from "@/components/boosters/shop-countdown";
@@ -28,8 +28,15 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
   // Why the shop shows in place of a révélation, if it does: the URL alone says so, Back included.
   const notice = parseShopNotice(useSearchParams().get("notice"));
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const [openingSlot, setOpeningSlot] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
+
+  // The refusal sits above the grid. Opening scrolls the pack into view, so bring the message back.
+  useEffect(() => {
+    if (!error) return;
+    errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
 
   function handleOpen(slotIndex: number) {
     if (!offer) return;
@@ -98,7 +105,7 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
         </p>
       )}
       {error && (
-        <p className="text-sm text-red-300" role="alert">
+        <p ref={errorRef} className="scroll-mt-24 text-sm text-red-300" role="alert">
           {error}
         </p>
       )}

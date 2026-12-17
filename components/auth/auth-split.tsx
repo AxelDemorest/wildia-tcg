@@ -13,9 +13,9 @@ type Props = {
 export function AuthSplit({ locale, children }: Props) {
   return (
     <div data-auth-screen className="flex h-dvh w-full overflow-hidden bg-background">
-      <section className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
+      <main className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
         {children}
-      </section>
+      </main>
       <CardCarouselWallSection locale={locale} />
     </div>
   );

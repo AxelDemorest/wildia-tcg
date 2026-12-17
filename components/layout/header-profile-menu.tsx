@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useState, type AnimationEvent } from "react";
+import { useId, useState, type AnimationEvent } from "react";
 import { headerControlClass } from "@/components/layout/header-dropdown";
 import { useHeaderMenu } from "@/components/layout/use-header-menu";
 import { BinderIcon, ProfileIcon } from "@/components/ui/icons";
@@ -39,16 +39,18 @@ export function HeaderProfileMenu({
   const [present, setPresent] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const menuId = useId();
+  const [prevOpen, setPrevOpen] = useState(open);
 
-  useEffect(() => {
+  // Keep the panel mounted for the exit animation. Reduced motion skips the
+  // animation, so the panel can leave on the same render as the close.
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setPresent(true);
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    } else if (prefersReducedMotion()) {
       setPresent(false);
     }
-  }, [open]);
+  }
 
   function close() {
     setOpen(false);
@@ -68,10 +70,7 @@ export function HeaderProfileMenu({
         aria-haspopup="menu"
         aria-controls={menuId}
         aria-label={avatarAlt}
-        onClick={() => {
-          setPresent(true);
-          setOpen((value) => !value);
-        }}
+        onClick={() => setOpen((value) => !value)}
         className={`${headerControlClass} transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
       >
         <Image
@@ -130,6 +129,13 @@ export function HeaderProfileMenu({
         </div>
       )}
     </div>
+  );
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
 

@@ -47,7 +47,8 @@ export function loadWorkFile(): WorkFile {
   if (!existsSync(WORK_PATH)) return { version: 1, entries: {} };
   const work = JSON.parse(readFileSync(WORK_PATH, "utf8")) as WorkFile;
   for (const [slug, entry] of Object.entries(work.entries)) {
-    const { imageCandidates: _legacy, ...rest } = entry as WorkEntry & { imageCandidates?: unknown };
+    const rest = { ...entry } as WorkEntry & { imageCandidates?: unknown };
+    delete rest.imageCandidates;
     work.entries[slug] = { ...createWorkEntry(slug, entry.scientificName, entry.pinnedQid), ...rest };
   }
   return work;

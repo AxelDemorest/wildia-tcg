@@ -3,6 +3,7 @@ import {
   PRODUCT_BOOSTER_SLUGS,
   PRODUCT_RARITY_WEIGHTS,
 } from "../lib/boosters/product-rarity-weights";
+import { CARD_RARITIES } from "../lib/cards/types";
 import {
   boosterBySlug,
   cleanup,
@@ -155,16 +156,17 @@ test("signed out, the page shows the booster values of the database, fresh after
     await expectChances(
       premium,
       FR_RARITIES,
-      [35, 30, 20, 10, 5, 0].map((chance) => frShare(chance, 100)),
+      CARD_RARITIES.map((rarity) => frShare(PRODUCT_RARITY_WEIGHTS.premium[rarity], 100)),
     );
     await expect(premium).toContainText(frShare(1, 3));
 
-    // The number of emplacements per offer, as the settings hold it.
+    // The number of emplacements per offer, as the settings hold it. The sentence is the one
+    // the page renders for that count: a bare number also appears on a booster (6 cartes, then
+    // « emplacements ») and must not count.
     const slotCount = await economyConfigValue("booster_shop_slot_count");
+    const slotWord = slotCount === 1 ? "emplacement" : "emplacements";
     await expect(
-      main.getByText(
-        new RegExp(`(\\b${slotCount}\\b[^.]*emplacement|emplacement[^.]*\\b${slotCount}\\b)`),
-      ),
+      main.getByText(`Une offre boutique compte ${slotCount} ${slotWord} boutique.`),
     ).toBeVisible();
   } finally {
     await putAllBoostersBack(original);

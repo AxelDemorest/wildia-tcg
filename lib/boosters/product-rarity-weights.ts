@@ -1,4 +1,4 @@
-import { CARD_RARITIES, type CardRarity } from "@/lib/cards/types";
+import type { CardRarity } from "@/lib/cards/types";
 
 /** Product booster slugs installed by migrations (`standard` … `relic`). */
 export const PRODUCT_BOOSTER_SLUGS = [
