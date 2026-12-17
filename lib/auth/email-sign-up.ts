@@ -1,6 +1,7 @@
 import { emailConfirmUrl } from "@/lib/auth/callback-url";
 import { knownLocaleOrDefault, safeReturnTo } from "@/lib/auth/return-to";
 import { displayNameSchema, isReservedDisplayName } from "@/lib/profiles/profile-form";
+import { normalizeReferralCode } from "@/lib/referrals/referral-code";
 
 export type EmailSignUpDeps = {
   /** True when the visitor's IP may try another auth attempt. */
@@ -18,6 +19,8 @@ export type EmailSignUpDeps = {
   deleteUnconfirmedAccount: (email: string) => Promise<void>;
   /** Receives what must not be shown to the visitor. */
   logError: (error: unknown) => void;
+  /** True when an account holds this normalized Code de parrainage. Throws when the check fails. */
+  isReferralCodeKnown: (code: string) => Promise<boolean>;
   /**
    * Records the current CGU and privacy version for the account Supabase just created. Throws
    * when the write fails.
@@ -30,6 +33,8 @@ export type EmailSignUpDeps = {
     emailRedirectTo: string;
     locale: string;
     displayName: string;
+    /** The normalized Code de parrainage, for the new-user trigger; none when nothing was typed. */
+    referralCode?: string;
   }) => Promise<{
     data: { user: { id: string; identities?: unknown[] } | null; session: unknown };
     error: { message: string } | null;
@@ -50,8 +55,18 @@ async function recordAcceptanceOrLog(userId: string, deps: EmailSignUpDeps): Pro
   }
 }
 
+/** True when a code is typed that no account holds. A failed check is logged and says nothing. */
+async function isReferralCodeUnknown(code: string, deps: EmailSignUpDeps): Promise<boolean> {
+  try {
+    return !(await deps.isReferralCodeKnown(code));
+  } catch (error) {
+    deps.logError(error);
+    return false;
+  }
+}
+
 export type EmailSignUpResult =
-  | { ok: true; state: "check_email"; accountId: string }
+  | { ok: true; state: "check_email"; accountId: string; referralNotApplied?: true }
   | { ok: true; state: "signed_in"; returnTo: string }
   | { ok: false; error: string };
 
@@ -62,7 +77,10 @@ export type EmailSignUpResult =
  * An account of the address that never confirmed it is deleted first: Supabase Auth would keep
  * its owner's password for the new sign-up. The display name is chosen at sign-up and unique: a
  * taken one is refused before the address limit. While "Confirm email" is off Supabase answers
- * with a session: the visitor is signed in and goes to `returnTo`.
+ * with a session: the visitor is signed in and goes to `returnTo`. A Code de parrainage travels to
+ * the new-user trigger in the sign-up metadata. `referralNotApplied` comes from a check of the code
+ * alone, never from whether a Parrainage was made: the masked answer to a confirmed address must
+ * stay the same as a new account's.
  * Dependencies are injected so it runs without Next nor Supabase.
  */
 export async function runEmailSignUp(
@@ -73,6 +91,7 @@ export async function runEmailSignUp(
     password,
     displayName: sentDisplayName,
     acceptTerms,
+    referralCode: typedReferralCode,
   }: {
     locale: string;
     returnTo: string;
@@ -81,6 +100,8 @@ export async function runEmailSignUp(
     displayName: string;
     /** The box's value: `"on"` when ticked, `null` otherwise. */
     acceptTerms: string | null;
+    /** The Code de parrainage as typed, when the form has one. */
+    referralCode?: string;
   },
   deps: EmailSignUpDeps,
 ): Promise<EmailSignUpResult> {
@@ -120,17 +141,26 @@ export async function runEmailSignUp(
     return { ok: false, error: "failed" };
   }
 
+  const referralCode = normalizeReferralCode(typedReferralCode) ?? undefined;
+  const referralNotApplied = referralCode ? await isReferralCodeUnknown(referralCode, deps) : false;
+
   const { data, error } = await deps.signUp({
     email: address,
     password,
     emailRedirectTo: emailConfirmUrl(origin, locale, returnTo),
     locale,
     displayName: displayName.data,
+    referralCode,
   });
   if (error) return { ok: false, error: error.message };
   if (data.user && !isMaskedUser(data.user)) await recordAcceptanceOrLog(data.user.id, deps);
   if (data.session)
     return { ok: true, state: "signed_in", returnTo: safeReturnTo(returnTo, locale) };
   if (!data.user) return { ok: false, error: "failed" };
-  return { ok: true, state: "check_email", accountId: data.user.id };
+  return {
+    ok: true,
+    state: "check_email",
+    accountId: data.user.id,
+    ...(referralNotApplied && { referralNotApplied }),
+  };
 }

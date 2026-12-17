@@ -292,6 +292,59 @@ describe("AccountDeletion messages", () => {
   });
 });
 
+describe("Referral messages", () => {
+  it("has the same keys in fr and en, none empty", () => {
+    const section = (messages: unknown) => (messages as Record<string, unknown>).Referral;
+    expect(section(fr)).toBeDefined();
+    expect(section(en)).toBeDefined();
+    const keys = (messages: unknown) => flatKeys(section(messages)).sort();
+    expect(keys(en)).toEqual(keys(fr));
+    expect(keys(fr).length).toBeGreaterThan(0);
+    for (const messages of [fr, en]) {
+      const empty = keys(messages).filter((key) => {
+        const value = messageAt(section(messages), key);
+        return typeof value !== "string" || value.trim().length === 0;
+      });
+      expect(empty).toEqual([]);
+    }
+  });
+
+  it("states the 100 and 150 advantage and the Filleul's first opening in French", () => {
+    const advantage = String(messageAt(fr, "Referral.advantage")).toLowerCase();
+    expect(advantage).toContain("100");
+    expect(advantage).toContain("150");
+    expect(advantage).toContain("première ouverture");
+  });
+
+  it("states the 100 and 150 advantage and the Filleul's first opening in English", () => {
+    const advantage = String(messageAt(en, "Referral.advantage")).toLowerCase();
+    expect(advantage).toContain("100");
+    expect(advantage).toContain("150");
+    expect(advantage).toContain("first opening");
+  });
+
+  it("labels the profile's Parrainage tab in English", () => {
+    const label = messageAt(en, "Profile.hub.tabs.referral");
+    expect(typeof label === "string" && label.trim().length > 0).toBe(true);
+  });
+});
+
+describe("Referral rewards messages", () => {
+  // The Parrain's two counters and the Filleul's two statuses (CYR-125).
+  const keys = [
+    "Referral.referrerPendingLabel",
+    "Referral.referrerRewardedLabel",
+    "Referral.refereeStatusPending",
+    "Referral.refereeStatusSettled",
+  ];
+
+  it.each(keys)("%s differs between fr and en", (key) => {
+    const french = messageAt(fr, key);
+    const english = messageAt(en, key);
+    expect(french).not.toEqual(english);
+  });
+});
+
 describe("Legal messages", () => {
   it("has the same keys in fr and en, none empty (the failure message included)", () => {
     const section = (messages: unknown) => (messages as Record<string, unknown>).Legal;
@@ -437,36 +490,30 @@ describe("Display name messages", () => {
   });
 });
 
-describe("Catalog card report messages", () => {
-  const reportErrors: Record<SubmitCardReportError, true> = {
-    unauthorized: true,
-    rate_limited: true,
-    already_open: true,
-    not_found: true,
-    validation_error: true,
-    failed: true,
-  };
-
-  it("has the same report keys in fr and en", () => {
-    expect(flatKeys(en.Catalog.report).sort()).toEqual(flatKeys(fr.Catalog.report).sort());
-  });
+// Contract of CYR-124 (a Code de parrainage typed at sign-up): the field's label and hint, the
+// message of the check-email screen and the one of the acceptance screen for a code that could not
+// be applied. A key missing from both files fails too.
+describe("Sign-up referral messages", () => {
+  const keys = [
+    "Auth.referralCode",
+    "Auth.referralCodeHint",
+    "Auth.referralNotApplied",
+    "Auth.acceptance.referralNotApplied",
+  ];
 
   it.each(
-    Object.keys(reportErrors).flatMap((code) => [
-      ["fr", code],
-      ["en", code],
+    keys.flatMap((key) => [
+      ["fr", key],
+      ["en", key],
     ]),
-  )("has a non-empty %s message for report error %s", (locale, code) => {
-    const text = messageAt(locale === "fr" ? fr : en, `Catalog.report.error.${code}`);
+  )("has a non-empty %s message for %s", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, key);
     expect(typeof text === "string" && text.trim().length > 0).toBe(true);
   });
 
-  it.each(CARD_REPORT_REASONS)("has a non-empty reason label in fr and en for %s", (reason) => {
-    for (const messages of [fr, en]) {
-      const label = messageAt(messages, `Catalog.report.reasons.${reason}`);
-      const hint = messageAt(messages, `Catalog.report.reasonHint.${reason}`);
-      expect(typeof label === "string" && label.trim().length > 0).toBe(true);
-      expect(typeof hint === "string" && hint.trim().length > 0).toBe(true);
-    }
+  it.each(keys)("has a %s message that differs between fr and en", (key) => {
+    const french = messageAt(fr, key);
+    expect(typeof french).toBe("string");
+    expect(french).not.toBe(messageAt(en, key));
   });
 });

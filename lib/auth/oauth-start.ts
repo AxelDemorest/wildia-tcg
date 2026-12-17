@@ -1,5 +1,6 @@
 import { oauthCallbackUrl } from "@/lib/auth/callback-url";
 import { knownLocaleOrDefault } from "@/lib/auth/return-to";
+import { normalizeReferralCode } from "@/lib/referrals/referral-code";
 
 /** The providers the site offers: the only ones a start may name. */
 export const OAUTH_PROVIDERS = ["google", "discord"] as const;
@@ -25,7 +26,9 @@ export type OAuthStartResult =
 /**
  * Starts a provider sign-in: the callback URL (locale-prefixed, with the page to come back to
  * when `returnTo` is an internal path) and the authorize URL to send the visitor to. The provider
- * comes from the browser: one outside `OAUTH_PROVIDERS` is refused. Dependencies are injected so it
+ * comes from the browser: one outside `OAUTH_PROVIDERS` is refused. The Code de parrainage typed at
+ * sign-up crosses the provider in the callback URL, normalized: the callback uses it for an account
+ * this sign-in creates. Dependencies are injected so it
  * runs without Next nor Supabase.
  */
 export async function runOAuthStart(
@@ -33,7 +36,8 @@ export async function runOAuthStart(
     locale: sentLocale,
     returnTo,
     provider,
-  }: { locale: string; returnTo: string; provider: string },
+    referralCode,
+  }: { locale: string; returnTo: string; provider: string; referralCode?: string },
   deps: OAuthStartDeps,
 ): Promise<OAuthStartResult> {
   if (!isOAuthProvider(provider)) return { ok: false, error: "failed" };
@@ -46,7 +50,10 @@ export async function runOAuthStart(
   try {
     return {
       ok: true,
-      url: await deps.buildAuthorizeUrl(oauthCallbackUrl(origin, locale, returnTo), provider),
+      url: await deps.buildAuthorizeUrl(
+        oauthCallbackUrl(origin, locale, returnTo, normalizeReferralCode(referralCode)),
+        provider,
+      ),
     };
   } catch {
     return { ok: false, error: "failed" };

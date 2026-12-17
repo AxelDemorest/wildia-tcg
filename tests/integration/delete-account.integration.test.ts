@@ -94,6 +94,15 @@ describe("delete_player_account", () => {
         p_author_id: player.id,
       });
       expect(written.error).toBeNull();
+      // A Parrainage as filleul of `admins`, and another one as parrain of `other` (CYR-124).
+      const asReferee = await admin
+        .from("referrals")
+        .insert({ referee_id: player.id, referrer_id: admins.id });
+      expect(asReferee.error).toBeNull();
+      const asReferrer = await admin
+        .from("referrals")
+        .insert({ referee_id: other.id, referrer_id: player.id });
+      expect(asReferrer.error).toBeNull();
       // An opened emplacement: draw_logs, booster_shop_slots, and the cards it drew.
       await createCard("rare");
       const boosterId = await createBooster({ rare: 1 }, 100, true, 5, 0);
@@ -139,6 +148,8 @@ describe("delete_player_account", () => {
         "user_card_grants.user_id",
         "profile_showcase_slots.profile_id",
         "salon_messages.author_id",
+        "referrals.referee_id",
+        "referrals.referrer_id",
         // Recorded by createPlayer, as for any account.
         "legal_acceptances.user_id",
       ]) {
@@ -163,6 +174,18 @@ describe("delete_player_account", () => {
         .eq("user_id", other.id);
       expect(keptError).toBeNull();
       expect(kept).toEqual([{ author_id: null, amount: 7 }]);
+
+      // The Parrainage of the deleted filleul is gone; the one of its own filleul stays, pending,
+      // with no parrain.
+      const asRefereeAfter = await admin.from("referrals").select("id").eq("referee_id", player.id);
+      expect(asRefereeAfter.error).toBeNull();
+      expect(asRefereeAfter.data).toEqual([]);
+      const keptReferral = await admin
+        .from("referrals")
+        .select("referrer_id, rewarded_at")
+        .eq("referee_id", other.id);
+      expect(keptReferral.error).toBeNull();
+      expect(keptReferral.data).toEqual([{ referrer_id: null, rewarded_at: null }]);
 
       // Another player's account and profile are still there.
       const survivor = await admin.auth.admin.getUserById(other.id);

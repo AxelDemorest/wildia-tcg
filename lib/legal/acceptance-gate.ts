@@ -17,9 +17,20 @@ export type AcceptanceGateDeps = {
   logError: (error: unknown) => void;
 };
 
-/** The screen of `locale` that sends the player on to `returnTo` (a path of this site) once accepted. */
-export function acceptanceHref(locale: string, returnTo: string): string {
-  return `/${knownLocaleOrDefault(locale)}/acceptance?returnTo=${encodeURIComponent(returnTo)}`;
+/** The query value that makes the screen tell a Code de parrainage could not be applied. */
+export const REFERRAL_NOT_APPLIED = "not_applied";
+
+/**
+ * The screen of `locale` that sends the player on to `returnTo` (a path of this site) once
+ * accepted; `referralNotApplied` adds the message about a Code de parrainage that was not used.
+ */
+export function acceptanceHref(
+  locale: string,
+  returnTo: string,
+  { referralNotApplied = false }: { referralNotApplied?: boolean } = {},
+): string {
+  const href = `/${knownLocaleOrDefault(locale)}/acceptance?returnTo=${encodeURIComponent(returnTo)}`;
+  return referralNotApplied ? `${href}&referral=${REFERRAL_NOT_APPLIED}` : href;
 }
 
 /**

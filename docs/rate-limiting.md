@@ -24,6 +24,8 @@ La route `GET /{locale}/auth/confirm` n’a pas de limite de l’app : les limit
 
 Le renvoi du lien de confirmation n’a pas de limite par adresse dans l’app : seule `auth:{ip}` s’applique, plus la limite de Supabase Auth par compte (`max_frequency` : 1 s en local, 60 s en prod). Une erreur de Supabase (429 `over_email_send_rate_limit`) est journalisée et avalée : l’écran répond comme après un envoi, pour ne pas dire que l’adresse a un compte. Dans l’écran d’inscription, la limite par adresse (`signup:…`) refuse avec `rate_limited` sans rien supprimer ni créer ; l’adresse est normalisée (espaces retirés, minuscules).
 
+Dans l’inscription par e-mail, la vérification du Code de parrainage saisi (`referral_code_known`, qui n’alimente que le message « code non reconnu ») n’a pas de compteur propre : elle n’est demandée qu’après `auth:{ip}`, donc dans les mêmes 20 / minute et par IP. C’est un oracle d’existence des codes, accepté à ce débit.
+
 Le callback OAuth (`/{locale}/auth/callback`) n’a pas de limite côté app : seul le départ est limité (`auth:{ip}`) ; les limites de Supabase Auth s’appliquent à l’échange du code, mais elles comptent l’IP du serveur Next (l’appel part du serveur), pas celle du visiteur ; une requête sans le cookie du vérificateur n’atteint jamais Supabase.
 
 ## Production multi-instances

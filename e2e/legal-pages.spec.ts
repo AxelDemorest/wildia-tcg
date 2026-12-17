@@ -163,6 +163,9 @@ const footerLocales = [
     nav: "Pied de page",
     heading: "Légal",
     effective: "En vigueur au 1 décembre 2026",
+    // The privacy policy's own date (CYR-124 added the Parrainage), written out so that the
+    // bump is pinned: the other documents keep the footer's date above.
+    privacyEffective: "En vigueur au 17 décembre 2026",
     links: [
       { slug: "legal-notice", name: "Mentions légales", title: "Mentions légales" },
       { slug: "privacy", name: "Confidentialité", title: "Politique de confidentialité" },
@@ -179,6 +182,7 @@ const footerLocales = [
     nav: "Footer",
     heading: "Legal",
     effective: "Effective December 1, 2026",
+    privacyEffective: "Effective December 17, 2026",
     links: [
       { slug: "legal-notice", name: "Legal notice", title: "Legal notice" },
       { slug: "privacy", name: "Privacy", title: "Privacy policy" },
@@ -213,7 +217,11 @@ for (const footer of footerLocales) {
       const response = await page.goto(`${footer.prefix}/legal/${slug}`);
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(link.title);
-      await expect(page.getByRole("main").getByText(footer.effective)).toBeVisible();
+      const effective = slug === "privacy" ? footer.privacyEffective : footer.effective;
+      await expect(page.getByRole("main").getByText(effective)).toBeVisible();
+      if (slug === "privacy") {
+        await expect(page.getByRole("main").getByText(footer.effective)).toHaveCount(0);
+      }
     }
   });
 }

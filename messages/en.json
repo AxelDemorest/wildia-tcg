@@ -131,6 +131,9 @@
   },
   "Auth": {
     "displayName": "Display name",
+    "referralCode": "Referral code (optional)",
+    "referralCodeHint": "Did a friend give you their code? Enter it: you get 150 coins after your first booster opening.",
+    "referralNotApplied": "The referral code you entered was not recognized: your account is created without a referral.",
     "errorDisplayNameInvalid": "The display name must be 1 to 40 characters long.",
     "errorDisplayNameReserved": "This display name is reserved: pick another one.",
     "errorDisplayNameTaken": "This display name is already taken: pick another one.",
@@ -169,6 +172,7 @@
     "acceptance": {
       "title": "Before you play",
       "newAccount": "Your player account is created. To play, accept the Terms of use and the Privacy policy.",
+      "referralNotApplied": "The referral code you entered could not be used: your account is created without a referral.",
       "updated": "The Terms of use or the Privacy policy have changed. The new version applies from {date}. To keep playing, accept both texts.",
       "submit": "Accept and continue",
       "error": {
@@ -385,6 +389,17 @@
     "title": "Card chrome",
     "subtitle": "One card per rarity, front and back. Local development only."
   },
+  "Referral": {
+    "title": "Your referral code",
+    "advantage": "Your friend enters this code when signing up. After their first opening of a booster, you get 100 coins and they get 150.",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "copyFailed": "Could not copy the code: select it and copy it by hand.",
+    "referrerPendingLabel": "Pending friends",
+    "referrerRewardedLabel": "Rewarded friends",
+    "refereeStatusPending": "The referral code you entered when signing up is taken into account: you will get 150 coins at your first opening of a booster.",
+    "refereeStatusSettled": "You received the 150 coins of your referral."
+  },
   "AccountDeletion": {
     "title": "Delete my player account",
     "warning": "Deleting your player account is immediate and irreversible: you lose your coins, your binder, the list of your openings and your profile, with no compensation.",
@@ -460,6 +475,7 @@
         "collection": "Collection",
         "showcase": "Showcase",
         "stats": "Stats",
+        "referral": "Referral",
         "settings": "Settings"
       }
     },

@@ -131,6 +131,9 @@
   },
   "Auth": {
     "displayName": "Pseudo",
+    "referralCode": "Code de parrainage (facultatif)",
+    "referralCodeHint": "Un ami vous a donné son code ? Saisissez-le : vous recevrez 150 pièces après votre première ouverture de booster.",
+    "referralNotApplied": "Le code de parrainage saisi n’a pas été reconnu : votre compte est créé sans parrainage.",
     "errorDisplayNameInvalid": "Le pseudo doit faire de 1 à 40 caractères.",
     "errorDisplayNameReserved": "Ce pseudo est réservé : choisissez-en un autre.",
     "errorDisplayNameTaken": "Ce pseudo est déjà pris : choisissez-en un autre.",
@@ -169,6 +172,7 @@
     "acceptance": {
       "title": "Avant de jouer",
       "newAccount": "Votre compte joueur est créé. Pour jouer, acceptez les CGU et la politique de confidentialité.",
+      "referralNotApplied": "Le code de parrainage saisi n’a pas pu être utilisé : votre compte est créé sans parrainage.",
       "updated": "Les CGU ou la politique de confidentialité ont changé. La nouvelle version s’applique à partir du {date}. Pour continuer à jouer, acceptez les deux textes.",
       "submit": "Accepter et continuer",
       "error": {
@@ -385,6 +389,17 @@
     "title": "Chrome des cartes",
     "subtitle": "Une carte par rareté, face et dos. Réservé au développement local."
   },
+  "Referral": {
+    "title": "Votre code de parrainage",
+    "advantage": "Votre ami saisit ce code à son inscription. Après sa première ouverture de booster, vous recevez 100 pièces et lui 150.",
+    "copy": "Copier le code",
+    "copied": "Code copié",
+    "copyFailed": "Impossible de copier le code : sélectionnez-le et copiez-le à la main.",
+    "referrerPendingLabel": "Filleuls en attente",
+    "referrerRewardedLabel": "Filleuls récompensés",
+    "refereeStatusPending": "Le code de parrainage saisi à votre inscription est pris en compte : vous recevrez 150 pièces à votre première ouverture de booster.",
+    "refereeStatusSettled": "Vous avez reçu les 150 pièces de votre parrainage."
+  },
   "AccountDeletion": {
     "title": "Supprimer mon compte",
     "warning": "La suppression de votre compte est immédiate et irréversible : vous perdez vos pièces, votre classeur, la liste de vos ouvertures et votre profil, sans aucune compensation.",
@@ -460,6 +475,7 @@
         "collection": "Collection",
         "showcase": "Vitrine",
         "stats": "Statistiques",
+        "referral": "Parrainage",
         "settings": "Paramètres"
       }
     },
