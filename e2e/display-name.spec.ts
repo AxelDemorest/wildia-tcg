@@ -39,12 +39,13 @@ async function displayNameOf(id: string): Promise<string | null> {
   return data.display_name;
 }
 
-async function submitSignUp(page: Page, pseudo: string) {
+async function submitSignUp(page: Page, pseudo: string, referralCode?: string) {
   const email = `test-${randomUUID().slice(0, 8)}@example.test`;
   await page.goto("/fr/signup");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Pseudo", { exact: true }).fill(pseudo);
   await page.getByLabel("Mot de passe").fill(randomUUID());
+  if (referralCode !== undefined) await page.getByLabel(/Code de parrainage/).fill(referralCode);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "S'inscrire" }).click();
   return email;
@@ -77,17 +78,18 @@ test("a pseudo already taken, in another case, is refused at the sign-up with a 
   expect(await displayNameOf(holder.id)).toBe(pseudo);
 });
 
-test("after a « déjà pris » error the sign-up form keeps the e-mail and the pseudo as typed, and empties the password", async ({
+test("after a « déjà pris » error the sign-up form keeps the e-mail, the pseudo and the Code de parrainage as typed, and empties the password", async ({
   page,
 }) => {
   const pseudo = uniqueName("Ada E2E");
   await createPlayer({ display_name: pseudo });
   const typedPseudo = pseudo.toUpperCase();
 
-  const email = await submitSignUp(page, typedPseudo);
+  const email = await submitSignUp(page, typedPseudo, "ABCD2345");
 
   await expect(alertOf(page)).toContainText(/déjà pris/i);
   await expect(page.getByLabel("E-mail")).toHaveValue(email);
+  await expect(page.getByLabel(/Code de parrainage/)).toHaveValue("ABCD2345");
   await expect(page.getByLabel("Pseudo", { exact: true })).toHaveValue(typedPseudo);
   // The password is never sent back to the page.
   await expect(page.getByLabel("Mot de passe")).toHaveValue("");

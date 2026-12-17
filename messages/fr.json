@@ -120,6 +120,9 @@
   },
   "Auth": {
     "displayName": "Pseudo",
+    "referralCode": "Code de parrainage (facultatif)",
+    "referralCodeHint": "Un ami vous a donné son code ? Saisissez-le : vous recevrez 150 pièces après votre première ouverture de booster.",
+    "referralNotApplied": "Le code de parrainage saisi n’a pas été reconnu : votre compte est créé sans parrainage.",
     "errorDisplayNameInvalid": "Le pseudo doit faire de 1 à 40 caractères.",
     "errorDisplayNameReserved": "Ce pseudo est réservé : choisissez-en un autre.",
     "errorDisplayNameTaken": "Ce pseudo est déjà pris : choisissez-en un autre.",
@@ -158,6 +161,7 @@
     "acceptance": {
       "title": "Avant de jouer",
       "newAccount": "Votre compte joueur est créé. Pour jouer, acceptez les CGU et la politique de confidentialité.",
+      "referralNotApplied": "Le code de parrainage saisi n’a pas pu être utilisé : votre compte est créé sans parrainage.",
       "updated": "Les CGU ou la politique de confidentialité ont changé. La nouvelle version s’applique à partir du {date}. Pour continuer à jouer, acceptez les deux textes.",
       "submit": "Accepter et continuer",
       "error": {

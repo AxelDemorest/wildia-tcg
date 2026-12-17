@@ -472,3 +472,31 @@ describe("Display name messages", () => {
     expect(messageAt(fr, key)).not.toBe(messageAt(en, key));
   });
 });
+
+// Contract of CYR-124 (a Code de parrainage typed at sign-up): the field's label and hint, the
+// message of the check-email screen and the one of the acceptance screen for a code that could not
+// be applied. A key missing from both files fails too.
+describe("Sign-up referral messages", () => {
+  const keys = [
+    "Auth.referralCode",
+    "Auth.referralCodeHint",
+    "Auth.referralNotApplied",
+    "Auth.acceptance.referralNotApplied",
+  ];
+
+  it.each(
+    keys.flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s message for %s", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, key);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it.each(keys)("has a %s message that differs between fr and en", (key) => {
+    const french = messageAt(fr, key);
+    expect(typeof french).toBe("string");
+    expect(french).not.toBe(messageAt(en, key));
+  });
+});

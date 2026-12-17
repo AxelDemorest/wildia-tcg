@@ -5,7 +5,8 @@
  * sign-up goes through an anon client that uses PKCE (like the app's server client). Rate limits
  * always allow; the origin is the local site unless `origin` says otherwise. The box is always
  * ticked, and the acceptance is recorded the way the server does (an upsert of the current
- * version).
+ * version). The Code de parrainage is checked by the service role's `referral_code_known`, and
+ * travels in the sign-up metadata.
  */
 import { createClient } from "@supabase/supabase-js";
 import { runEmailSignUp } from "@/lib/auth/email-sign-up";
@@ -21,6 +22,8 @@ export async function signUpLikeTheApp(form: {
   password: string;
   /** The pseudo the visitor chose; required by the sign-up. */
   displayName: string;
+  /** The Code de parrainage typed, as typed; none by default. */
+  referralCode?: string;
   /** The origin the request tells; the local site by default. */
   origin?: string;
 }) {
@@ -56,16 +59,24 @@ export async function signUpLikeTheApp(form: {
         if (error) throw error;
         return data === true;
       },
+      isReferralCodeKnown: async (code: string) => {
+        const { data, error } = await admin.rpc("referral_code_known", { p_code: code });
+        if (error) throw error;
+        return data === true;
+      },
       logError: () => {},
       recordAcceptance: (userId: string) => setAcceptedVersion(userId, CURRENT_LEGAL_VERSION),
       deleteUnconfirmedAccount: async (email: string) => {
         const { error } = await admin.rpc("delete_unconfirmed_account", { p_email: email });
         if (error) throw error;
       },
-      signUp: ({ emailRedirectTo, locale, displayName, ...credentials }) =>
+      signUp: ({ emailRedirectTo, locale, displayName, referralCode, ...credentials }) =>
         client.auth.signUp({
           ...credentials,
-          options: { emailRedirectTo, data: { locale, display_name: displayName } },
+          options: {
+            emailRedirectTo,
+            data: { locale, display_name: displayName, referral_code: referralCode },
+          },
         }),
     },
   );

@@ -5,7 +5,7 @@ import { DeleteAccountSection } from "@/components/profile/delete-account-sectio
 import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/ui/surface";
 import { knownLocaleOrDefault, safeReturnTo } from "@/lib/auth/return-to";
-import { acceptanceScreenState } from "@/lib/legal/acceptance-gate";
+import { acceptanceScreenState, REFERRAL_NOT_APPLIED } from "@/lib/legal/acceptance-gate";
 import { formatEffectiveDate } from "@/lib/legal/effective-date";
 import { CURRENT_LEGAL_VERSION } from "@/lib/legal/legal-version";
 import { signOut } from "@/server/actions/auth";
@@ -14,7 +14,7 @@ import { readOwnAcceptedVersion } from "@/server/legal/acceptances";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ returnTo?: string | string[] }>;
+  searchParams: Promise<{ returnTo?: string | string[]; referral?: string | string[] }>;
 };
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export default async function AcceptancePage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Auth.acceptance");
-  const rawReturnTo = (await searchParams).returnTo;
+  const { returnTo: rawReturnTo, referral } = await searchParams;
   const user = await getUser();
 
   const state = await acceptanceScreenState(
@@ -46,6 +46,11 @@ export default async function AcceptancePage({ params, searchParams }: Props) {
             ? t("updated", { date: formatEffectiveDate(CURRENT_LEGAL_VERSION, knownLocale) })
             : t("newAccount")}
         </p>
+        {state.wording === "new_account" && referral === REFERRAL_NOT_APPLIED && (
+          <p className="text-sm text-muted" role="status">
+            {t("referralNotApplied")}
+          </p>
+        )}
         <AcceptanceForm locale={locale} returnTo={safeReturnTo(rawReturnTo, locale)} />
         <form action={signOut.bind(null, locale)}>
           <Button type="submit" variant="secondary" className="w-full">

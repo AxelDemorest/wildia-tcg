@@ -18,6 +18,8 @@ const screens = [
     crossReturnTo: "/fr/boosters",
     crossText: /Créer un compte/,
     crossSentence: /Pas encore de compte\s*\?/,
+    // The Code de parrainage is asked at sign-up only.
+    referral: null,
   },
   {
     name: "signup in English",
@@ -33,6 +35,7 @@ const screens = [
     crossReturnTo: "/en/boosters",
     crossText: /Log in/,
     crossSentence: /Already have an account\s*\?/,
+    referral: /Referral code/,
   },
 ];
 
@@ -65,6 +68,23 @@ for (const screen of screens) {
     expect(separator!.y).toBeGreaterThanOrEqual(lastOAuth!.y + lastOAuth!.height);
     expect(emailField!.y).toBeGreaterThanOrEqual(separator!.y + separator!.height);
     await expect(main.getByLabel(screen.password)).toBeVisible();
+
+    // The Code de parrainage field is on the signup only, above the OAuth buttons: it applies
+    // to both ways of signing up.
+    if (screen.referral === null) {
+      await expect(main.getByLabel(/Code de parrainage|Referral code/)).toHaveCount(0);
+    } else {
+      const referralField = main.getByLabel(screen.referral);
+      await expect(referralField).toBeVisible();
+      await expect(referralField).toHaveAttribute("maxlength", "8");
+      await expect(referralField).not.toHaveAttribute("required", "");
+      const referralBox = await referralField.boundingBox();
+      const firstOAuth = await main
+        .getByRole("button", { name: screen.google, exact: true })
+        .boundingBox();
+      expect(referralBox && firstOAuth).toBeTruthy();
+      expect(referralBox!.y + referralBox!.height).toBeLessThanOrEqual(firstOAuth!.y);
+    }
 
     // The cross link goes to the other page and keeps the page to come back to.
     await expect(main.getByText(screen.crossSentence)).toBeVisible();
