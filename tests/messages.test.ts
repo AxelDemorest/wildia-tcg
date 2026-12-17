@@ -291,6 +291,43 @@ describe("AccountDeletion messages", () => {
   });
 });
 
+describe("Referral messages", () => {
+  it("has the same keys in fr and en, none empty", () => {
+    const section = (messages: unknown) => (messages as Record<string, unknown>).Referral;
+    expect(section(fr)).toBeDefined();
+    expect(section(en)).toBeDefined();
+    const keys = (messages: unknown) => flatKeys(section(messages)).sort();
+    expect(keys(en)).toEqual(keys(fr));
+    expect(keys(fr).length).toBeGreaterThan(0);
+    for (const messages of [fr, en]) {
+      const empty = keys(messages).filter((key) => {
+        const value = messageAt(section(messages), key);
+        return typeof value !== "string" || value.trim().length === 0;
+      });
+      expect(empty).toEqual([]);
+    }
+  });
+
+  it("states the 100 and 150 advantage and the Filleul's first opening in French", () => {
+    const advantage = String(messageAt(fr, "Referral.advantage")).toLowerCase();
+    expect(advantage).toContain("100");
+    expect(advantage).toContain("150");
+    expect(advantage).toContain("première ouverture");
+  });
+
+  it("states the 100 and 150 advantage and the Filleul's first opening in English", () => {
+    const advantage = String(messageAt(en, "Referral.advantage")).toLowerCase();
+    expect(advantage).toContain("100");
+    expect(advantage).toContain("150");
+    expect(advantage).toContain("first opening");
+  });
+
+  it("labels the profile's Parrainage tab in English", () => {
+    const label = messageAt(en, "Profile.hub.tabs.referral");
+    expect(typeof label === "string" && label.trim().length > 0).toBe(true);
+  });
+});
+
 describe("Legal messages", () => {
   it("has the same keys in fr and en, none empty (the failure message included)", () => {
     const section = (messages: unknown) => (messages as Record<string, unknown>).Legal;

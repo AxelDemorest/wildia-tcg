@@ -13,6 +13,7 @@ import {
   createCard,
   createPlayer,
   createProviderAccount,
+  runRolledBack,
   signUpPublicly,
   sql,
   uniqueName,
@@ -74,25 +75,6 @@ async function salonNameOfRow(id: string): Promise<string | null> {
     .single();
   if (error) throw error;
   return data.author_display_name;
-}
-
-/**
- * Runs a PL/pgSQL block as postgres and rolls everything back: the block ends by raising
- * `rolled_back_after_checks` (spelled in two pieces in the statement: the CLI echoes the
- * statement in its error, which must not look like the sentinel). A check of the block fails by
- * raising a message that starts with `CHECK`, which this function lets through as the test's
- * failure.
- */
-function runRolledBack(declarations: string, body: string) {
-  const statement = `do $block$ declare ${declarations} begin ${body} raise exception '%', 'rolled_back_' || 'after_checks'; end $block$`;
-  try {
-    sql(statement);
-  } catch (error) {
-    const text = `${(error as Error).message}\n${(error as { stderr?: string }).stderr ?? ""}`;
-    if (text.includes("rolled_back_after_checks")) return;
-    throw error;
-  }
-  throw new Error("The block did not roll back");
 }
 
 /** SQL that inserts an Auth user (its profile comes from handle_new_user). */
