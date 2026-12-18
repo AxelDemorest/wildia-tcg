@@ -23,6 +23,11 @@ function deps(user: { createdAt: string; lastSignInAt: string | null }) {
     exchangeCode: vi.fn(async () => ({ id: "user-1", ...user })),
     writeLocale: vi.fn<OAuthCallbackDeps["writeLocale"]>(async () => {}),
     attachReferral: vi.fn<(userId: string, code: string) => Promise<boolean>>(async () => true),
+    redeemAdvantage: vi.fn<OAuthCallbackDeps["redeemAdvantage"]>(async () => ({
+      status: "granted",
+      coins: 100,
+      cards: null,
+    })),
     logError: vi.fn<OAuthCallbackDeps["logError"]>(() => {}),
   };
 }
@@ -204,5 +209,46 @@ describe("runOAuthCallback", () => {
     expect(to).toBe(
       `/en/acceptance?returnTo=${encodeURIComponent("/en/collection")}&referral=not_applied`,
     );
+  });
+
+  it("activates the Code avantage of a just-created account", async () => {
+    const d = deps(justCreated);
+
+    const to = await runOAuthCallback(
+      { locale: "fr", code: "abc", returnTo: "/fr", advantageCode: "lancement", ...input },
+      d,
+    );
+
+    expect(d.redeemAdvantage).toHaveBeenCalledWith("user-1", "LANCEMENT");
+    expect(to).toBe("/fr");
+  });
+
+  it("sends a just-created account to the acceptance screen when the Code avantage was not granted", async () => {
+    const d = deps(justCreated);
+    d.redeemAdvantage.mockResolvedValue({ status: "exhausted" });
+
+    const to = await runOAuthCallback(
+      { locale: "en", code: "abc", returnTo: "/en/collection", advantageCode: "LANCEMENT", ...input },
+      d,
+    );
+
+    expect(to).toBe(
+      `/en/acceptance?returnTo=${encodeURIComponent("/en/collection")}&advantage=not_applied`,
+    );
+  });
+
+  it("does not activate a Code avantage for an account that already existed", async () => {
+    const d = deps({
+      createdAt: new Date(NOW - AUTH_CODE_LIFETIME_MS - 60_000 - 86_400_000).toISOString(),
+      lastSignInAt: new Date(NOW).toISOString(),
+    });
+
+    const to = await runOAuthCallback(
+      { locale: "fr", code: "abc", returnTo: "/fr/collection", advantageCode: "LANCEMENT", ...input },
+      d,
+    );
+
+    expect(to).toBe("/fr/collection");
+    expect(d.redeemAdvantage).not.toHaveBeenCalled();
   });
 });

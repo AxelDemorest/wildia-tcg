@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountsPagination } from "@/components/admin/accounts-pagination";
+import { ContestDraw } from "@/components/admin/contest-draw";
 import { ContestEntriesTable } from "@/components/admin/contest-entries-table";
 import type { AccountsPageQuery } from "@/lib/admin/accounts-pagination";
 import { parsePage } from "@/lib/admin/accounts-query";
 import { CONTEST_ENTRIES_ROLE, CONTEST_PAGE_SIZE } from "@/lib/admin/contest-entries";
 import { formatCount } from "@/lib/admin/format-count";
 import { knownLocaleOrDefault } from "@/lib/auth/return-to";
+import { contestDrawMailEnvFrom, contestDrawSendsMail } from "@/lib/contest/winner-mail";
+import { listDrawableAdvantageCodes, loadContestDraw } from "@/server/admin/contest-draw";
 import { listContestEntries } from "@/server/admin/list-contest-entries";
 import { requireStaff } from "@/server/auth/require-staff";
 import { staffPageMetadata } from "@/server/auth/staff-metadata";
@@ -42,8 +45,59 @@ export default async function AdminContestPage({ params, searchParams }: Props) 
     redirect(query ? `${path}?${query}` : path);
   }
 
+  const draw = await loadContestDraw();
   const t = await getTranslations("Admin.contest");
+  const usage = await getTranslations("Admin.advantageCodes.form");
+  let choices: { code: string; usageLabel: string }[] = [];
+  try {
+    const codes = await listDrawableAdvantageCodes();
+    choices = codes.map((code) => ({
+      code: code.code,
+      usageLabel: code.usage === "single" ? usage("usageSingle") : usage("usagePerPlayer"),
+    }));
+  } catch {
+    console.error("Admin contest: listing advantage codes failed.");
+    choices = [];
+  }
   const appLocale = knownLocaleOrDefault(locale);
+  const sendsMail = contestDrawSendsMail(contestDrawMailEnvFrom(process.env));
+  const drawPanel = (
+    <ContestDraw
+      winner={
+        draw.kind === "winner"
+          ? {
+              email: draw.winner.email,
+              mailSent: draw.winner.mailSentAt !== null,
+              advantageCode: draw.winner.advantageCode,
+            }
+          : null
+      }
+      loadFailed={draw.kind === "failed"}
+      canDraw={list.kind === "page" && list.total > 0}
+      sendsMail={sendsMail}
+      codes={choices}
+      labels={{
+        title: t("draw.title"),
+        help: sendsMail ? t("draw.helpSending") : t("draw.helpHeld"),
+        draw: t("draw.draw"),
+        drawing: t("draw.drawing"),
+        mailSent: t("draw.mailSent"),
+        mailHeld: t("draw.mailHeld"),
+        mailPending: t("draw.mailPending"),
+        mailFailed: t("draw.mailFailed"),
+        mailUnconfigured: t("draw.mailUnconfigured"),
+        empty: t("draw.empty"),
+        failed: t("draw.failed"),
+        loadFailed: t("draw.loadFailed"),
+        code: t("draw.code"),
+        choose: t("draw.choose"),
+        choosePlaceholder: t("draw.choosePlaceholder"),
+        noCode: t("draw.noCode"),
+        codeRequired: t("draw.codeRequired"),
+        unknownCode: t("draw.unknownCode"),
+      }}
+    />
+  );
   const header = (
     <header className="flex flex-col gap-1">
       <h1 className="text-2xl/8 font-semibold text-admin-ink lg:text-[28px]/9">{t("title")}</h1>
@@ -59,6 +113,7 @@ export default async function AdminContestPage({ params, searchParams }: Props) 
     return (
       <div className="flex flex-col gap-4 lg:gap-5">
         {header}
+        {drawPanel}
         <p className="rounded-xl border border-admin-line bg-white p-4">{t("loadFailed")}</p>
       </div>
     );
@@ -80,6 +135,7 @@ export default async function AdminContestPage({ params, searchParams }: Props) 
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       {header}
+      {drawPanel}
       <div className="overflow-hidden rounded-xl border border-admin-line bg-white">
         <ContestEntriesTable
           entries={list.entries}

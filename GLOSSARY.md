@@ -116,6 +116,16 @@ _Avoid_: Parrainé, referred, invitee, referral
 Lien créé entre un **Parrain** et un **Filleul** à la création du compte du filleul, lorsqu’un code valide a été consommé. Un compte n’a au plus un parrainage en tant que filleul ; l’auto-parrainage est exclu. Les **Pièces** dues au parrain et au filleul ne sont versées au **Journal des pièces** qu’après la première **Ouverture** réussie du filleul.
 _Avoid_: Referral, affiliation, invitation
 
+## Code avantage
+
+**Code avantage** :
+Code choisi par le **super administrateur**, distinct du **code de parrainage**, qu’un joueur saisit dans son **profil joueur** ou à l’**inscription**. Il donne soit un nombre de **pièces**, soit une ou plusieurs **cartes**. Il est à usage unique (une seule activation en tout) ou non (une activation par **compte joueur**). Un code inactif ne s’active plus ; les avantages déjà donnés restent.
+_Avoid_: Code promo, coupon, gift code, code cadeau
+
+**Activation d’un code avantage** :
+Moment où un joueur saisit un **code avantage** encore valable et reçoit tout de suite l’avantage configuré. Les pièces entrent au **journal des pièces** ; les cartes entrent au **classeur**. Un même compte n’active pas deux fois le même code.
+_Avoid_: Redeem, claim, encaissement
+
 ## Signalement et qualité des cartes
 
 **Signalement (carte)** :
@@ -281,5 +291,5 @@ Ce qui est fait de l’adresse e-mail d’un participant au concours, qui n’a 
 _Avoid_: Privacy du concours, RGPD concours
 
 **Concours** :
-Jeu promotionnel où un visiteur participe avec sa seule adresse e-mail, sans compte joueur ; chaque concours a sa propre liste de participants. Une même connexion ne participe qu’une fois : l’adresse IP n’est pas gardée, seulement une empreinte, le temps de la participation.
-_Avoid_: Giveaway, tirage au sort (le mode de désignation n’est pas défini ici)
+Jeu promotionnel où un visiteur participe avec sa seule adresse e-mail, sans compte joueur ; chaque concours a sa propre liste de participants. Une même connexion ne participe qu’une fois : l’adresse IP n’est pas gardée, seulement une empreinte, le temps de la participation. Un super administrateur choisit un code avantage, puis désigne le gagnant au hasard parmi les inscrits de ce concours, une seule fois. L’e-mail envoyé à l’adresse inscrite contient ce code (depuis contact@wildiatcg.com) en production ou en local quand l’envoi est activé.
+_Avoid_: Giveaway, tirage (réservé aux boosters)

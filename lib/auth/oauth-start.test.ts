@@ -100,6 +100,30 @@ describe("runOAuthStart", () => {
     expect(d.buildAuthorizeUrl.mock.calls[0][0]).toBe(`${ORIGIN}/fr/auth/callback`);
   });
 
+  it("carries a normalized Code avantage in the callback URL", async () => {
+    const d = deps();
+
+    await runOAuthStart(
+      { locale: "fr", returnTo: "", provider: "google", advantageCode: "  lancement " },
+      d,
+    );
+
+    const url = new URL(d.buildAuthorizeUrl.mock.calls[0][0]);
+    expect(url.searchParams.get("advantageCode")).toBe("LANCEMENT");
+  });
+
+  it("refuses to leave for the provider when the Code avantage is not a code's shape", async () => {
+    const d = deps();
+
+    const result = await runOAuthStart(
+      { locale: "fr", returnTo: "", provider: "google", advantageCode: "??" },
+      d,
+    );
+
+    expect(result).toEqual({ ok: false, error: "advantage_invalid" });
+    expect(d.buildAuthorizeUrl).not.toHaveBeenCalled();
+  });
+
   it("answers failed and never builds the authorize URL for a provider outside the closed list", async () => {
     const d = deps();
 

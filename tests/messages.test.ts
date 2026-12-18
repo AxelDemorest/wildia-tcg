@@ -499,6 +499,11 @@ describe("Sign-up referral messages", () => {
     "Auth.referralCodeHint",
     "Auth.referralNotApplied",
     "Auth.acceptance.referralNotApplied",
+    "Auth.advantageCode",
+    "Auth.advantageCodeHint",
+    "Auth.advantageNotApplied",
+    "Auth.acceptance.advantageNotApplied",
+    "Auth.errorAdvantageInvalid",
   ];
 
   it.each(

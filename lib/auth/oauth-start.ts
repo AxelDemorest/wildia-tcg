@@ -1,3 +1,4 @@
+import { normalizeAdvantageCode } from "@/lib/advantage/code";
 import { oauthCallbackUrl } from "@/lib/auth/callback-url";
 import { knownLocaleOrDefault } from "@/lib/auth/return-to";
 import { normalizeReferralCode } from "@/lib/referrals/referral-code";
@@ -21,7 +22,8 @@ export type OAuthStartDeps = {
 };
 
 export type OAuthStartResult =
-  { ok: true; url: string } | { ok: false; error: "rate_limited" | "failed" };
+  | { ok: true; url: string }
+  | { ok: false; error: "rate_limited" | "failed" | "advantage_invalid" };
 
 /**
  * Starts a provider sign-in: the callback URL (locale-prefixed, with the page to come back to
@@ -37,7 +39,15 @@ export async function runOAuthStart(
     returnTo,
     provider,
     referralCode,
-  }: { locale: string; returnTo: string; provider: string; referralCode?: string },
+    advantageCode,
+  }: {
+    locale: string;
+    returnTo: string;
+    provider: string;
+    referralCode?: string;
+    /** The Code avantage as typed on the sign-up. */
+    advantageCode?: string;
+  },
   deps: OAuthStartDeps,
 ): Promise<OAuthStartResult> {
   if (!isOAuthProvider(provider)) return { ok: false, error: "failed" };
@@ -47,11 +57,23 @@ export async function runOAuthStart(
   const origin = await deps.getOrigin();
   if (!origin) return { ok: false, error: "failed" };
 
+  const typedAdvantage = typeof advantageCode === "string" ? advantageCode.trim() : "";
+  const normalizedAdvantage = normalizeAdvantageCode(advantageCode);
+  // A blank field is no code. Something typed that is not a code stops the departure, so the
+  // visitor can correct it before leaving for the provider.
+  if (typedAdvantage !== "" && !normalizedAdvantage) return { ok: false, error: "advantage_invalid" };
+
   try {
     return {
       ok: true,
       url: await deps.buildAuthorizeUrl(
-        oauthCallbackUrl(origin, locale, returnTo, normalizeReferralCode(referralCode)),
+        oauthCallbackUrl(
+          origin,
+          locale,
+          returnTo,
+          normalizeReferralCode(referralCode),
+          normalizedAdvantage,
+        ),
         provider,
       ),
     };

@@ -12,6 +12,7 @@ We only collect the data the game needs.
 - **Your player profile**: your display name, your bio, your banner, the address of your avatar, your language and your choice to make your profile public or private. A profile is public until you make it private. Your banner is a file kept in a storage space that anyone can read.
 - **Your game data**: your binder, the cards in your profile showcase, your coin ledger (every movement of coins, append-only), the record of each booster opening (the cards obtained and the seed of the draw) and the slots of your booster shop.
 - **Your referral**: if you enter another player's referral code when you sign up, we keep the link between you (the referred player) and that player (the referrer). The code you enter is only used to create this link; with no code, or an unknown code, no link is created. At the referred player's first booster opening, we record the date the referral coins are paid, written to the coin ledger of the referred player and to that of the referrer.
+- **Your advantage codes**: if you enter an advantage code when you sign up or on your profile, we keep the activation (which code, when). The advantage is added at once: coins in the coin ledger, or cards in your binder. An unknown, inactive or already used-up code is not recorded.
 - **Your salon messages**: the messages you send in the site's salon, with your display name and your avatar of that day, and the announcement of a mythic card you obtained by opening a booster (the card, your display name and your avatar). The salon is public: any visitor reads it. It only keeps the last 24 hours: after that, messages and announcements are hidden, then deleted from the database.
 - **Technical traces**: see below.
 
@@ -57,7 +58,7 @@ When an error occurs, the server writes a line in the technical traces of Vercel
 
 ## How long we keep it
 
-We keep the data of your player account as long as your account exists. When you delete it, the data is deleted with it: profile, binder, showcase cards, coin ledger, opening records, shop slots, the salon messages still kept and your referral link. If you were a player's referrer, their link stays, without your identity. The deletion is immediate and irreversible. You do it yourself from your profile settings, or from the acceptance screen if you refuse the texts.
+We keep the data of your player account as long as your account exists. When you delete it, the data is deleted with it: profile, binder, showcase cards, coin ledger, opening records, shop slots, the salon messages still kept, your referral link and advantage-code activations. If you were a player's referrer, their link stays, without your identity. The deletion is immediate and irreversible. You do it yourself from your profile settings, or from the acceptance screen if you refuse the texts.
 
 The accepted version of the texts is kept with your account; only you and the server can read it.
 

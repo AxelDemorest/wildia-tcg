@@ -62,7 +62,7 @@ const DOCUMENTS = {
     body: { fr: creditsFr, en: creditsEn },
   },
   "contest-privacy": {
-    effectiveDate: "2026-12-01",
+    effectiveDate: "2026-12-18",
     title: { fr: "Politique de confidentialité concours", en: "Contest privacy policy" },
     footerLabel: { fr: "Concours", en: "Contest" },
     body: { fr: contestPrivacyFr, en: contestPrivacyEn },

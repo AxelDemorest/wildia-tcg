@@ -1,6 +1,7 @@
 import { emailConfirmUrl } from "@/lib/auth/callback-url";
 import { knownLocaleOrDefault, safeReturnTo } from "@/lib/auth/return-to";
 import { displayNameSchema, isReservedDisplayName } from "@/lib/profiles/profile-form";
+import { normalizeAdvantageCode } from "@/lib/advantage/code";
 import { normalizeReferralCode } from "@/lib/referrals/referral-code";
 
 export type EmailSignUpDeps = {
@@ -22,6 +23,10 @@ export type EmailSignUpDeps = {
   /** True when an account holds this normalized Code de parrainage. Throws when the check fails. */
   isReferralCodeKnown: (code: string) => Promise<boolean>;
   /**
+   * True when this normalized Code avantage can still be activated. Throws when the check fails.
+   */
+  isAdvantageCodeClaimable: (code: string) => Promise<boolean>;
+  /**
    * Records the current CGU and privacy version for the account Supabase just created. Throws
    * when the write fails.
    */
@@ -35,6 +40,8 @@ export type EmailSignUpDeps = {
     displayName: string;
     /** The normalized Code de parrainage, for the new-user trigger; none when nothing was typed. */
     referralCode?: string;
+    /** The normalized Code avantage, for the new-user trigger; none when nothing usable was typed. */
+    advantageCode?: string;
   }) => Promise<{
     data: { user: { id: string; identities?: unknown[] } | null; session: unknown };
     error: { message: string } | null;
@@ -55,6 +62,22 @@ async function recordAcceptanceOrLog(userId: string, deps: EmailSignUpDeps): Pro
   }
 }
 
+/**
+ * Whether a normalized Code avantage can be activated. A failed check is logged and answers
+ * null: the sign-up still carries the code, and does not tell the visitor it was refused.
+ */
+async function advantageClaimableOrNull(
+  code: string,
+  deps: EmailSignUpDeps,
+): Promise<boolean | null> {
+  try {
+    return await deps.isAdvantageCodeClaimable(code);
+  } catch (error) {
+    deps.logError(error);
+    return null;
+  }
+}
+
 /** True when a code is typed that no account holds. A failed check is logged and says nothing. */
 async function isReferralCodeUnknown(code: string, deps: EmailSignUpDeps): Promise<boolean> {
   try {
@@ -66,7 +89,13 @@ async function isReferralCodeUnknown(code: string, deps: EmailSignUpDeps): Promi
 }
 
 export type EmailSignUpResult =
-  | { ok: true; state: "check_email"; accountId: string; referralNotApplied?: true }
+  | {
+      ok: true;
+      state: "check_email";
+      accountId: string;
+      referralNotApplied?: true;
+      advantageNotApplied?: true;
+    }
   | { ok: true; state: "signed_in"; returnTo: string }
   | { ok: false; error: string };
 
@@ -92,6 +121,7 @@ export async function runEmailSignUp(
     displayName: sentDisplayName,
     acceptTerms,
     referralCode: typedReferralCode,
+    advantageCode: typedAdvantageCode,
   }: {
     locale: string;
     returnTo: string;
@@ -102,6 +132,8 @@ export async function runEmailSignUp(
     acceptTerms: string | null;
     /** The Code de parrainage as typed, when the form has one. */
     referralCode?: string;
+    /** The Code avantage as typed, when the form has one. */
+    advantageCode?: string;
   },
   deps: EmailSignUpDeps,
 ): Promise<EmailSignUpResult> {
@@ -144,6 +176,20 @@ export async function runEmailSignUp(
   const referralCode = normalizeReferralCode(typedReferralCode) ?? undefined;
   const referralNotApplied = referralCode ? await isReferralCodeUnknown(referralCode, deps) : false;
 
+  const typedAdvantage = typeof typedAdvantageCode === "string" ? typedAdvantageCode.trim() : "";
+  let advantageCode: string | undefined;
+  let advantageNotApplied = false;
+  if (typedAdvantage !== "") {
+    const normalized = normalizeAdvantageCode(typedAdvantage);
+    if (!normalized) {
+      advantageNotApplied = true;
+    } else {
+      const claimable = await advantageClaimableOrNull(normalized, deps);
+      if (claimable === false) advantageNotApplied = true;
+      else advantageCode = normalized;
+    }
+  }
+
   const { data, error } = await deps.signUp({
     email: address,
     password,
@@ -151,6 +197,7 @@ export async function runEmailSignUp(
     locale,
     displayName: displayName.data,
     referralCode,
+    advantageCode,
   });
   if (error) return { ok: false, error: error.message };
   if (data.user && !isMaskedUser(data.user)) await recordAcceptanceOrLog(data.user.id, deps);
@@ -162,5 +209,6 @@ export async function runEmailSignUp(
     state: "check_email",
     accountId: data.user.id,
     ...(referralNotApplied && { referralNotApplied }),
+    ...(advantageNotApplied && { advantageNotApplied }),
   };
 }
