@@ -15,8 +15,9 @@ import {
   createBooster,
   createCard,
   createPlayer,
-  giveCoins,
   ledgerOf,
+  setPlayerBalance,
+  SIGNUP_BONUS_COINS,
   referralCodeOf,
   setShopSlot,
   waitForShopWindowMargin,
@@ -29,11 +30,11 @@ afterAll(cleanup);
 beforeEach(() => waitForShopWindowMargin(30), 45_000);
 
 /** A Filleul created with the Parrain's Code de parrainage in the sign-up metadata. */
-async function createReferee(referrer: Player, coins = 1000): Promise<Player> {
+async function createReferee(referrer: Player, balance = 1000): Promise<Player> {
   const code = await referralCodeOf(referrer.id);
   if (!code) throw new Error("no Code de parrainage");
   const referee = await createPlayer({ referral_code: code });
-  if (coins > 0) await giveCoins(referee.id, coins);
+  await setPlayerBalance(referee.id, balance);
   return referee;
 }
 
@@ -77,7 +78,7 @@ describe("the first opening of a Filleul", () => {
     expect(error).toBeNull();
     expect(parseOpenBoosterResult(data).balance).toBe(1050);
     expect(await balanceOf(referee.id)).toBe(1050);
-    expect(await balanceOf(referrer.id)).toBe(100);
+    expect(await balanceOf(referrer.id)).toBe(SIGNUP_BONUS_COINS + 100);
 
     const refereeRewards = await ledgerOf(referee.id, "referral_reward");
     expect(refereeRewards).toHaveLength(1);
@@ -85,7 +86,7 @@ describe("the first opening of a Filleul", () => {
     const purchases = await ledgerOf(referee.id, "booster_purchase");
     expect(purchases.map((row) => row.amount)).toEqual([-100]);
 
-    const referrerJournal = await ledgerOf(referrer.id);
+    const referrerJournal = await ledgerOf(referrer.id, "referral_reward");
     expect(referrerJournal).toHaveLength(1);
     expect(referrerJournal[0]).toMatchObject({ type: "referral_reward", amount: 100 });
 

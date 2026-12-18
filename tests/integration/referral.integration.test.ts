@@ -14,6 +14,7 @@ import {
   cleanup,
   createPlayer,
   ledgerOf,
+  SIGNUP_BONUS_LEDGER_ROW,
   referralCodeOf,
   signUpPublicly,
   sql,
@@ -75,9 +76,11 @@ describe("the Parrainage made by the new-user trigger", () => {
     } else {
       expect(referrals).toEqual([]);
     }
-    // No coin is paid at the link, to either account.
-    expect(await ledgerOf(account.id)).toEqual([]);
-    expect(await ledgerOf(referrer.id)).toEqual([]);
+    // No Parrainage reward at the link; signup bonus is still credited.
+    expect(await ledgerOf(account.id, "referral_reward")).toEqual([]);
+    expect(await ledgerOf(account.id, "signup_bonus")).toEqual([SIGNUP_BONUS_LEDGER_ROW]);
+    expect(await ledgerOf(referrer.id, "referral_reward")).toEqual([]);
+    expect(await ledgerOf(referrer.id, "signup_bonus")).toEqual([SIGNUP_BONUS_LEDGER_ROW]);
   });
 
   it("makes no Parrainage for an account that signs up without any code", async () => {
@@ -180,8 +183,10 @@ describe("attach_referral (the OAuth path, service role)", () => {
     } else {
       expect(referrals).toEqual([]);
     }
-    expect(await ledgerOf(referee.id)).toEqual([]);
-    expect(await ledgerOf(referrer.id)).toEqual([]);
+    expect(await ledgerOf(referee.id, "referral_reward")).toEqual([]);
+    expect(await ledgerOf(referee.id, "signup_bonus")).toEqual([SIGNUP_BONUS_LEDGER_ROW]);
+    expect(await ledgerOf(referrer.id, "referral_reward")).toEqual([]);
+    expect(await ledgerOf(referrer.id, "signup_bonus")).toEqual([SIGNUP_BONUS_LEDGER_ROW]);
   });
 
   it("does not apply another code to an account that is already a filleul, and leaves its Parrainage unchanged", async () => {

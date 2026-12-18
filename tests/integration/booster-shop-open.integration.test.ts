@@ -14,6 +14,7 @@ import {
   createPlayer,
   drawsOf,
   giveCoins,
+  setPlayerBalance,
   inventoryOf,
   ledgerOf,
   moveShopOffer,
@@ -46,7 +47,7 @@ function openSlot(player: Player, windowIndex: number, slotIndex: number) {
 describe("opening from an emplacement (open_booster_shop_slot)", () => {
   it("debits the price once, draws the cards, grants them and marks only that emplacement exhausted", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     await createCard("rare");
     const boosterId = await createBooster({ rare: 1 }, 100, true, 5, 0);
     const windowIndex = await readWindow(player);
@@ -102,7 +103,7 @@ describe("opening from an emplacement (open_booster_shop_slot)", () => {
 /** A player with coins whose slots 0 and 1 of the current offre hold the given boosters. */
 async function playerWithSlots(coins: number, ...boosterIds: string[]) {
   const player = await createPlayer();
-  if (coins > 0) await giveCoins(player.id, coins);
+  await setPlayerBalance(player.id, coins);
   const windowIndex = await readWindow(player);
   for (const [slotIndex, boosterId] of boosterIds.entries()) {
     await setShopSlot(player.id, windowIndex, slotIndex, boosterId);
@@ -207,7 +208,7 @@ describe("an index that is not an emplacement of the offre", () => {
   // Would catch: opening that generates or draws an offre on the fly for a player who has none.
   it("refuses a player with no stored offre in the window as slot_not_found, without creating an offre", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
 
     const { error } = await openSlot(player, shopWindowNow(), 0);
 
@@ -224,7 +225,7 @@ describe("a page left open on an old window", () => {
     await createCard("common");
     const boosterId = await createBooster({ common: 1 }, 100, true, 5, 0);
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     const windowIndex = await readWindow(player);
     await moveShopOffer(player.id, windowIndex - 1);
     expect(await readWindow(player)).toBe(windowIndex);

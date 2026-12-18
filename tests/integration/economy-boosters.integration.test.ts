@@ -16,6 +16,9 @@ import {
   grantCard,
   inventoryOf,
   ledgerOf,
+  setPlayerBalance,
+  SIGNUP_BONUS_COINS,
+  SIGNUP_BONUS_LEDGER_ROW,
   setAwayFor,
   sql,
   type Player,
@@ -81,7 +84,7 @@ describe("farm (sync_user_economy)", () => {
 
     expect(result.delta_seconds).toBeGreaterThanOrEqual(3600);
     expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * m));
-    expect(result.balance).toBe(result.accrued);
+    expect(result.balance).toBe(SIGNUP_BONUS_COINS + result.accrued);
     const [row] = await ledgerOf(player.id, "farm_accrual");
     expect(row.amount).toBe(result.accrued);
     expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1, multiplier: m });
@@ -117,7 +120,7 @@ describe("farm (sync_user_economy)", () => {
     const result = await sync(player);
 
     expect(result.accrued).toBe(0);
-    expect(await ledgerOf(player.id)).toHaveLength(0);
+    expect(await ledgerOf(player.id)).toEqual([SIGNUP_BONUS_LEDGER_ROW]);
   });
 
   it("credits the time away only once when several syncs arrive at the same moment", async () => {
@@ -137,7 +140,7 @@ describe("farm (sync_user_economy)", () => {
 describe("booster opening (open_booster_pack, server only)", () => {
   it("charges the price once, draws one card per slot and records the draw", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     await createCard("rare");
     const boosterId = await createBooster({ rare: 1 }, 100);
 
@@ -163,7 +166,7 @@ describe("booster opening (open_booster_pack, server only)", () => {
 
   it("adds every drawn card to the inventory, duplicates included", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     await createCard("epic");
     const boosterId = await createBooster({ epic: 1 }, 100);
 
@@ -185,7 +188,7 @@ describe("booster opening (open_booster_pack, server only)", () => {
 
   it("draws as many cards as the booster has slots", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     await createCard("common");
     const boosterId = await createBooster({ common: 1 }, 100, true, 3);
 
@@ -196,7 +199,7 @@ describe("booster opening (open_booster_pack, server only)", () => {
 
   it("refuses when the balance is too low, and changes nothing", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 50);
+    await setPlayerBalance(player.id, 50);
     await createCard("common");
     const boosterId = await createBooster({ common: 1 }, 100);
 
@@ -218,12 +221,12 @@ describe("booster opening (open_booster_pack, server only)", () => {
     expect(error).toBeNull();
     const [farmed] = await ledgerOf(player.id, "farm_accrual");
     expect(farmed.amount).toBeGreaterThanOrEqual(200);
-    expect(Number(data!.balance)).toBe(farmed.amount - 100);
+    expect(Number(data!.balance)).toBe(SIGNUP_BONUS_COINS + farmed.amount - 100);
   });
 
   it("refuses an inactive booster, and charges nothing", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     const boosterId = await createBooster({ common: 1 }, 100, false);
 
     const { error } = await open(player, boosterId);
@@ -234,7 +237,7 @@ describe("booster opening (open_booster_pack, server only)", () => {
 
   it("sells only one booster when two openings race for the price of one", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 150);
+    await setPlayerBalance(player.id, 150);
     await createCard("common");
     const boosterId = await createBooster({ common: 1 }, 100);
 

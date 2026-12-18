@@ -16,6 +16,8 @@ import {
   createPlayer,
   deletePlayer,
   ledgerOf,
+  SIGNUP_BONUS_COINS,
+  SIGNUP_BONUS_LEDGER_ROW,
   sql,
   uniqueName,
   visitor,
@@ -58,13 +60,14 @@ describe("admin_grant_coins", () => {
     });
     // The ledger row carries neither the author nor the reason: the player reads their rows.
     expect(await ledgerOf(target.id)).toEqual([
+      SIGNUP_BONUS_LEDGER_ROW,
       { amount: 500, type: "admin_adjust", reference_id: grants[0].id, metadata: {} },
     ]);
     const { data, error: syncError } = await target.client.rpc("sync_user_economy", {
       p_user_id: target.id,
     });
     expect(syncError).toBeNull();
-    expect(Number(data.balance)).toBe(500);
+    expect(Number(data.balance)).toBe(SIGNUP_BONUS_COINS + 500);
   });
 
   // Would catch: a call that keeps one of its two rows when the other fails (all or nothing).
@@ -76,8 +79,8 @@ describe("admin_grant_coins", () => {
 
     expect(error?.code).toBe("23503");
     expect(await coinGrantsBy(unknownAuthor)).toEqual([]);
-    expect(await ledgerOf(target.id)).toEqual([]);
-    expect(await balanceOf(target.id)).toBe(0);
+    expect(await ledgerOf(target.id)).toEqual([SIGNUP_BONUS_LEDGER_ROW]);
+    expect(await balanceOf(target.id)).toBe(SIGNUP_BONUS_COINS);
   });
 
   it("refuses an account that no longer exists as unknown_account, writing nothing", async () => {
@@ -102,6 +105,7 @@ describe("admin_grant_coins", () => {
     const [grant] = await coinGrantsBy(author.id);
     expect(grant.reason).toBe("Gagnant du concours");
     expect(await ledgerOf(target.id)).toEqual([
+      SIGNUP_BONUS_LEDGER_ROW,
       { amount: 1000, type: "admin_adjust", reference_id: grant.id, metadata: {} },
     ]);
   });

@@ -826,6 +826,23 @@ export async function shopSlotExhaustionOf(
   return data as ShopSlotExhaustion[];
 }
 
+/** Pièces credited once at signup (handle_new_user). */
+export const SIGNUP_BONUS_COINS = 300;
+
+export const SIGNUP_BONUS_LEDGER_ROW: LedgerRow = {
+  amount: SIGNUP_BONUS_COINS,
+  type: "signup_bonus",
+  reference_id: null,
+  metadata: {},
+};
+
+/** After `createPlayer()`, tops up or debits so the account's ledger sum is `totalCoins`. */
+export async function setPlayerBalance(userId: string, totalCoins: number): Promise<void> {
+  const current = await balanceOf(userId);
+  const delta = totalCoins - current;
+  if (delta !== 0) await giveCoins(userId, delta);
+}
+
 /** Credits coins the way an admin adjustment would. */
 export async function giveCoins(userId: string, amount: number): Promise<void> {
   const { error } = await admin

@@ -4,6 +4,8 @@
 
 Le solde affiché est **toujours** `SUM(currency_ledger.amount)` pour l’utilisateur. Il n’existe pas de colonne `balance` modifiable.
 
+À la création du compte, `handle_new_user` crédite **300 pièces** une fois (ligne `signup_bonus` au journal), soit l’équivalent de **deux boosters standard** au prix semé (150 pièces chacun). Ce crédit s’ajoute à toute activation d’un **code avantage** à l’inscription.
+
 ## Farm lazy
 
 À chaque affichage du solde (header, etc.), le serveur appelle la RPC `sync_user_economy` :
@@ -45,6 +47,7 @@ Le multiplicateur est lu à chaque sync et s’applique à tout `Δt`, le temps 
 | `admin_adjust` | + ajout de pièces par le super administrateur (`admin_grant_coins`, voir `docs/admin.md`) ; `reference_id` = la ligne d’`admin_coin_grants`, `metadata` vide |
 | `referral_reward` | + récompense de **Parrainage** (CYR-125, voir plus bas) : 150 au filleul, 100 au parrain ; `reference_id` = la ligne de `referrals` (jamais l’identifiant de l’autre compte), `metadata` vide |
 | `advantage_code` | + **activation d’un code avantage** qui donne des pièces ; `reference_id` = la ligne d’`advantage_code_redemptions`, `metadata` vide |
+| `signup_bonus` | + **300 pièces** à l’inscription, une fois par compte ; `metadata` vide |
 
 Le ledger est **append-only** (triggers bloquent UPDATE/DELETE). Seule exception : la suppression d’un compte efface ses lignes, en cascade.
 
