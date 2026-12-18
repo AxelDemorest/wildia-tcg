@@ -143,9 +143,19 @@ La couverture ne mesure que les tests unitaires, donc `lib/`. `server/`, la base
 
 Sur chaque PR, quelle que soit sa base (PR empilées comprises), et sur chaque push vers `main` et `dev` :
 
-| Job                 | Étapes                                                                                                                                                                                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `quality`           | `npm ci`, lint (règles d’architecture comprises), typecheck (`next typegen` + `tsc`), build, tests unitaires avec couverture ; le tableau de couverture s’affiche dans le résumé du run                                                                                         |
-| `integration & e2e` | Supabase local démarré depuis `supabase/migrations` (une migration cassée échoue ici, pas en prod), puis `npm run test:integration`, puis les parcours Playwright contre le build de production ; en cas d’échec, les traces sont jointes au run (`playwright-traces`, 7 jours) |
+| Job           | Étapes                                                                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quality`     | `npm ci`, lint (règles d’architecture comprises), typecheck (`next typegen` + `tsc`), build, tests unitaires avec couverture ; le tableau de couverture s’affiche dans le résumé du run |
+| `integration` | Supabase local démarré depuis `supabase/migrations` (une migration cassée échoue ici, pas en prod), puis `npm run test:integration`                                                     |
 
-Le job Supabase ne lance que la base, l’authentification, l’API, le Storage et la passerelle (`-x studio,postgres-meta,imgproxy,supavisor` : Mailpit reste démarré, les tests lisent les mails de confirmation). Les clés utilisées sont les clés de démo du Supabase local, identiques sur toutes les machines : ce ne sont pas des secrets.
+Les parcours Playwright ne tournent pas sur les PR : trop longs pour chaque push. Les lancer en local (`npm run test:e2e`) quand un changement touche un parcours.
+
+## E2E chaque soir (`.github/workflows/e2e-nightly.yml`)
+
+Chaque soir à 21 h 05, heure de Paris, les parcours Playwright tournent sur `dev`, contre le build de production et un Supabase local démarré comme dans le job `integration`. Le résumé du run donne le commit testé ; en cas d’échec, les traces sont jointes au run (`playwright-traces`, 7 jours) et un message part sur Discord, avec le webhook et le rôle de `discord-pr.yml` (sans le secret `DISCORD_WEBHOOK_URL`, seul l’e-mail de GitHub prévient, et seulement la dernière personne qui a modifié la ligne `cron`).
+
+« Run workflow » (onglet Actions) lance les mêmes parcours sur la branche choisie dans son menu, par exemple avant une mise en prod.
+
+GitHub ne lit la planification que sur la branche par défaut (`main`) : une modification de ce fichier sur `dev` ne compte qu’à la mise en prod suivante.
+
+Les jobs Supabase ne lancent que la base, l’authentification, l’API, le Storage et la passerelle (`-x studio,postgres-meta,imgproxy,supavisor` : Mailpit reste démarré, les tests lisent les mails de confirmation). Les clés utilisées sont les clés de démo du Supabase local, identiques sur toutes les machines : ce ne sont pas des secrets.
