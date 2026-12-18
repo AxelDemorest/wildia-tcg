@@ -16,6 +16,7 @@ import {
   economyConfigValue,
   setEconomyConfigValue,
   sql,
+  uniqueName,
   visitor,
   type Player,
 } from "./supabase";
@@ -68,7 +69,7 @@ function setConfig(value: number, authorId: string, restoredFrom: number | null 
 }
 
 async function superAdmin(): Promise<Player> {
-  const member = await createPlayer({ display_name: "Chef test" });
+  const member = await createPlayer({ display_name: uniqueName("Chef test") });
   await addTeamMember(member.id, "super_admin");
   return member;
 }

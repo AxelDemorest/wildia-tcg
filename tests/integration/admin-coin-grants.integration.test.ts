@@ -17,6 +17,7 @@ import {
   deletePlayer,
   ledgerOf,
   sql,
+  uniqueName,
   visitor,
   type Player,
 } from "./supabase";
@@ -34,7 +35,7 @@ function grantCoins(userId: string, amount: number, authorId: string, reason?: s
 }
 
 async function superAdmin(): Promise<Player> {
-  const member = await createPlayer({ display_name: "Chef test" });
+  const member = await createPlayer({ display_name: uniqueName("Chef test") });
   await addTeamMember(member.id, "super_admin");
   return member;
 }

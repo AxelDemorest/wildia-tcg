@@ -1,6 +1,8 @@
 import "server-only";
 
+import { openShopSlotRpcArgs } from "@/lib/boosters/open-shop-slot";
 import { parseOpenBoosterResult, type OpenBoosterResult } from "@/lib/boosters/open-result";
+import type { SalonLocale } from "@/lib/chat/salon";
 import { createClient } from "@/lib/supabase/server";
 
 export type { DrawnCard, OpenBoosterResult } from "@/lib/boosters/open-result";
@@ -9,12 +11,13 @@ export type { DrawnCard, OpenBoosterResult } from "@/lib/boosters/open-result";
 export async function openBoosterShopSlot(
   windowIndex: number,
   slotIndex: number,
+  locale: SalonLocale,
 ): Promise<OpenBoosterResult> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("open_booster_shop_slot", {
-    p_window_index: windowIndex,
-    p_slot_index: slotIndex,
-  });
+  const { data, error } = await supabase.rpc(
+    "open_booster_shop_slot",
+    openShopSlotRpcArgs(windowIndex, slotIndex, locale),
+  );
 
   if (error) throw new Error(error.message);
 

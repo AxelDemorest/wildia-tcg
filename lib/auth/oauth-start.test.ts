@@ -6,6 +6,9 @@ import { runOAuthStart } from "@/lib/auth/oauth-start";
 //     -> { ok: true, url } | { ok: false, error: "rate_limited" | "failed" }
 // checkRateLimit(): true when the visitor's IP may start another auth attempt (as
 // `assertAuthRateLimit`); buildAuthorizeUrl(redirectTo, provider) is the provider's authorize URL;
+// referralCode (optional) is the Code de parrainage typed on the signup, as typed: the callback URL
+// carries it normalized (trimmed, upper case) as the `referralCode` query param, and carries
+// nothing for an empty or blank one;
 // provider must be one of OAUTH_PROVIDERS (google, discord), anything else is refused.
 
 const ORIGIN = "https://tcg.example";
@@ -68,6 +71,57 @@ describe("runOAuthStart", () => {
 
     expect(d.buildAuthorizeUrl).toHaveBeenCalledTimes(1);
     expect(d.buildAuthorizeUrl).toHaveBeenCalledWith(`${ORIGIN}/fr/auth/callback`, "discord");
+  });
+
+  it("carries the normalized Code de parrainage in the callback URL next to returnTo", async () => {
+    const d = deps();
+
+    await runOAuthStart(
+      { locale: "fr", returnTo: "/fr/boosters", provider: "discord", referralCode: "  abcd2345 " },
+      d,
+    );
+
+    expect(d.buildAuthorizeUrl).toHaveBeenCalledTimes(1);
+    const url = new URL(d.buildAuthorizeUrl.mock.calls[0][0]);
+    expect(url.origin + url.pathname).toBe(`${ORIGIN}/fr/auth/callback`);
+    expect(url.searchParams.get("referralCode")).toBe("ABCD2345");
+    expect(url.searchParams.get("returnTo")).toBe("/fr/boosters");
+  });
+
+  it.each([
+    ["an empty code", ""],
+    ["a blank code", "   "],
+  ])("leaves the callback URL exactly as without a code for %s", async (_label, referralCode) => {
+    const d = deps();
+
+    await runOAuthStart({ locale: "fr", returnTo: "", provider: "google", referralCode }, d);
+
+    expect(d.buildAuthorizeUrl).toHaveBeenCalledTimes(1);
+    expect(d.buildAuthorizeUrl.mock.calls[0][0]).toBe(`${ORIGIN}/fr/auth/callback`);
+  });
+
+  it("carries a normalized Code avantage in the callback URL", async () => {
+    const d = deps();
+
+    await runOAuthStart(
+      { locale: "fr", returnTo: "", provider: "google", advantageCode: "  lancement " },
+      d,
+    );
+
+    const url = new URL(d.buildAuthorizeUrl.mock.calls[0][0]);
+    expect(url.searchParams.get("advantageCode")).toBe("LANCEMENT");
+  });
+
+  it("refuses to leave for the provider when the Code avantage is not a code's shape", async () => {
+    const d = deps();
+
+    const result = await runOAuthStart(
+      { locale: "fr", returnTo: "", provider: "google", advantageCode: "??" },
+      d,
+    );
+
+    expect(result).toEqual({ ok: false, error: "advantage_invalid" });
+    expect(d.buildAuthorizeUrl).not.toHaveBeenCalled();
   });
 
   it("answers failed and never builds the authorize URL for a provider outside the closed list", async () => {

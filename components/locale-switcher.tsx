@@ -53,7 +53,7 @@ export function LocaleSelect({ label }: { label: string }) {
   const pathname = usePathname();
 
   return (
-    <label className="relative inline-flex items-center rounded-md border border-border text-[11px] font-semibold uppercase text-muted transition focus-within:ring-2 focus-within:ring-brand hover:text-white">
+    <label className="relative inline-flex h-9 items-center rounded-md bg-white/[0.04] text-[11px] font-semibold uppercase text-muted transition focus-within:ring-2 focus-within:ring-brand hover:text-white">
       <span className="sr-only">{label}</span>
       <select
         value={locale}

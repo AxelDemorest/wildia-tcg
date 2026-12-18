@@ -11,11 +11,15 @@ type Props = {
   action: (locale: string, prev: AuthActionState, formData: FormData) => Promise<AuthActionState>;
   /** Where to come back to once signed in; the action sanitizes it again. */
   returnTo?: string;
+  /** The Code de parrainage typed on the sign-up, as typed; the action normalizes it. */
+  referralCode?: string;
+  /** The Code avantage typed on the sign-up, as typed; the action normalizes it. */
+  advantageCode?: string;
 };
 
 const ICON_CLASS = "mr-2 size-5 shrink-0";
 
-export function OAuthSignInForm({ locale, action, returnTo }: Props) {
+export function OAuthSignInForm({ locale, action, returnTo, referralCode, advantageCode }: Props) {
   const t = useTranslations("Auth");
   const boundAction = (prev: AuthActionState, formData: FormData) => action(locale, prev, formData);
   const [state, formAction, pending] = useActionState(boundAction, {});
@@ -23,9 +27,15 @@ export function OAuthSignInForm({ locale, action, returnTo }: Props) {
   return (
     <form action={formAction} className="flex flex-col gap-2">
       {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
+      {referralCode && <input type="hidden" name="referralCode" value={referralCode} />}
+      {advantageCode && <input type="hidden" name="advantageCode" value={advantageCode} />}
       {state.error && (
         <p className="text-sm text-red-300" role="alert">
-          {state.error === "rate_limited" ? t("errorRateLimited") : t("oauthError.failed")}
+          {state.error === "rate_limited"
+            ? t("errorRateLimited")
+            : state.error === "advantage_invalid"
+              ? t("errorAdvantageInvalid")
+              : t("oauthError.failed")}
         </p>
       )}
       {/* The clicked button's value is the provider; the action checks it. */}

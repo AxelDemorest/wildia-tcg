@@ -1,8 +1,7 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
-import { comingSoonRedirectPath } from "@/lib/coming-soon/gate";
-import { isComingSoonMode, isMaintenanceMode } from "@/lib/env";
+import { isMaintenanceMode } from "@/lib/env";
 import { maintenanceRewritePath } from "@/lib/maintenance/rewrite";
 import { updateSession } from "@/lib/supabase/middleware";
 
@@ -27,19 +26,12 @@ export default async function proxy(request: NextRequest) {
     return intlResponse;
   }
 
-  if (isComingSoonMode()) {
-    const target = comingSoonRedirectPath(request.nextUrl.pathname, localeCookie);
-    if (target) {
-      const url = request.nextUrl.clone();
-      url.pathname = target;
-      url.search = "";
-      return NextResponse.redirect(url);
-    }
-  }
-
   const intlResponse = intlMiddleware(request);
   intlResponse.headers.set("x-pathname", request.nextUrl.pathname);
-  return updateSession(request, intlResponse);
+
+  // Coming-soon mode is read from the database and lets a super administrateur through: it runs
+  // once the session tells who is asking.
+  return updateSession(request, intlResponse, localeCookie);
 }
 
 export const config = {

@@ -1,10 +1,16 @@
 import { expect, test, type Page } from "./fixtures";
 import {
+  PRODUCT_BOOSTER_SLUGS,
+  PRODUCT_RARITY_WEIGHTS,
+} from "../lib/boosters/product-rarity-weights";
+import { CARD_RARITIES } from "../lib/cards/types";
+import {
   boosterBySlug,
   cleanup,
   createPlayer,
   economyConfigValue,
   setBoosterDefinition,
+  setProductBoosterDefinitions,
   type Player,
 } from "../tests/integration/supabase";
 
@@ -30,6 +36,13 @@ const EN_RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
 
 type BoosterSnapshot = Awaited<ReturnType<typeof boosterBySlug>>;
 
+async function snapshotBoosters() {
+  const entries = await Promise.all(
+    PRODUCT_BOOSTER_SLUGS.map(async (slug) => [slug, await boosterBySlug(slug)] as const),
+  );
+  return Object.fromEntries(entries) as Record<(typeof PRODUCT_BOOSTER_SLUGS)[number], BoosterSnapshot>;
+}
+
 async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<void> {
   await setBoosterDefinition(slug, {
     costCoins: values.costCoins,
@@ -40,22 +53,15 @@ async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<vo
   });
 }
 
-/** The values of the validated mockup (Standard 150 coins, weight 70; Premium 500, weight 30). */
+async function putAllBoostersBack(
+  original: Awaited<ReturnType<typeof snapshotBoosters>>,
+): Promise<void> {
+  await Promise.all(PRODUCT_BOOSTER_SLUGS.map((slug) => putBoosterBack(slug, original[slug])));
+}
+
+/** Product booster defaults from migrations (weights sum to 100). */
 async function setSeededValues(): Promise<void> {
-  await setBoosterDefinition("standard", {
-    costCoins: 150,
-    slots: 5,
-    shopWeight: 70,
-    isActive: true,
-    rarityWeights: { common: 55, uncommon: 28, rare: 12, epic: 4, legendary: 1, mythic: 0 },
-  });
-  await setBoosterDefinition("premium", {
-    costCoins: 500,
-    slots: 5,
-    shopWeight: 30,
-    isActive: true,
-    rarityWeights: { common: 35, uncommon: 30, rare: 20, epic: 10, legendary: 5, mythic: 0 },
-  });
+  await setProductBoosterDefinitions();
 }
 
 /** The block of a booster in the dynamic section, named by its h3. */
@@ -85,8 +91,7 @@ async function signIn(page: Page, player: Player) {
 test("signed out, the page shows the booster values of the database, fresh after each change", async ({
   page,
 }) => {
-  const standard0 = await boosterBySlug("standard");
-  const premium0 = await boosterBySlug("premium");
+  const original = await snapshotBoosters();
 
   try {
     // Phase A: the seeded values.
@@ -95,10 +100,17 @@ test("signed out, the page shows the booster values of the database, fresh after
     expect(response?.status()).toBe(200);
     await expect(boosterBlock(page, "Premium")).toContainText(/500\s+pièces/);
     await expect(boosterBlock(page, "Standard")).toContainText(
-      new RegExp(`${frShare(70, 100).replace(/\s/g, "\\s")}\\s+des\\s+emplacements`),
+      new RegExp(`${frShare(550, 926).replace(/\s/g, "\\s")}\\s+des\\s+emplacements`),
+    );
+    await expect(boosterBlock(page, "Relique")).toContainText(
+      new RegExp(`${frShare(1, 926).replace(/\s/g, "\\s")}\\s+des\\s+emplacements`),
     );
 
     // Phase B: other values; a reload (no cache) shows them.
+    // Isolate Standard / Premium so their shares stay a simple 2/3 and 1/3.
+    for (const slug of ["elite", "prestige", "apex", "relic"] as const) {
+      await setBoosterDefinition(slug, { isActive: false });
+    }
     await setBoosterDefinition("standard", {
       slots: 6,
       shopWeight: 2,
@@ -144,32 +156,33 @@ test("signed out, the page shows the booster values of the database, fresh after
     await expectChances(
       premium,
       FR_RARITIES,
-      [35, 30, 20, 10, 5, 0].map((chance) => frShare(chance, 100)),
+      CARD_RARITIES.map((rarity) => frShare(PRODUCT_RARITY_WEIGHTS.premium[rarity], 100)),
     );
     await expect(premium).toContainText(frShare(1, 3));
 
-    // The number of emplacements per offer, as the settings hold it.
+    // The number of emplacements per offer, as the settings hold it. The sentence is the one
+    // the page renders for that count: a bare number also appears on a booster (6 cartes, then
+    // « emplacements ») and must not count.
     const slotCount = await economyConfigValue("booster_shop_slot_count");
+    const slotWord = slotCount === 1 ? "emplacement" : "emplacements";
     await expect(
-      main.getByText(
-        new RegExp(`(\\b${slotCount}\\b[^.]*emplacement|emplacement[^.]*\\b${slotCount}\\b)`),
-      ),
+      main.getByText(`Une offre boutique compte ${slotCount} ${slotWord} boutique.`),
     ).toBeVisible();
   } finally {
-    await putBoosterBack("standard", standard0);
-    await putBoosterBack("premium", premium0);
+    await putAllBoostersBack(original);
   }
 });
 
 test("a booster that is switched off is not listed and the other has all the emplacements", async ({
   page,
 }) => {
-  const standard0 = await boosterBySlug("standard");
-  const premium0 = await boosterBySlug("premium");
+  const original = await snapshotBoosters();
 
   try {
     await setSeededValues();
-    await setBoosterDefinition("standard", { isActive: false });
+    for (const slug of ["standard", "elite", "prestige", "apex", "relic"] as const) {
+      await setBoosterDefinition(slug, { isActive: false });
+    }
     await page.goto(PATH_FR);
 
     await expect(boosterBlock(page, "Premium")).toBeVisible();
@@ -182,16 +195,14 @@ test("a booster that is switched off is not listed and the other has all the emp
     await page.reload();
     await expect(boosterBlock(page, "Standard")).toBeVisible();
   } finally {
-    await putBoosterBack("standard", standard0);
-    await putBoosterBack("premium", premium0);
+    await putAllBoostersBack(original);
   }
 });
 
 test("the English page has the binding note above the body and the values in English format", async ({
   page,
 }) => {
-  const standard0 = await boosterBySlug("standard");
-  const premium0 = await boosterBySlug("premium");
+  const original = await snapshotBoosters();
 
   try {
     await setSeededValues();
@@ -213,11 +224,20 @@ test("the English page has the binding note above the body and the values in Eng
     const standard = boosterBlock(page, "Standard");
     await expect(standard).toContainText("150 coins");
     await expect(standard).toContainText("5 cards");
-    await expectChances(standard, EN_RARITIES.slice(0, 1), ["55%"]);
-    await expect(standard).toContainText(/70%\s+of\s+the\s+slots/);
+    await expectChances(standard, EN_RARITIES.slice(0, 1), [
+      new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 }).format(
+        PRODUCT_RARITY_WEIGHTS.standard.common / 100,
+      ),
+    ]);
+    await expect(standard).toContainText(
+      new RegExp(
+        `${new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 })
+          .format(550 / 926)
+          .replace(/\s/g, "\\s")}\\s+of\\s+the\\s+slots`,
+      ),
+    );
   } finally {
-    await putBoosterBack("standard", standard0);
-    await putBoosterBack("premium", premium0);
+    await putAllBoostersBack(original);
   }
 });
 

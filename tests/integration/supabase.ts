@@ -9,6 +9,14 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+// A relative path: Playwright loads this file too and does not resolve the "@" alias.
+import {
+  PRODUCT_BOOSTER_SLUGS,
+  PRODUCT_RARITY_WEIGHTS,
+  type ProductBoosterSlug,
+} from "../../lib/boosters/product-rarity-weights";
+import { CARD_RARITIES } from "../../lib/cards/types";
+import { CURRENT_LEGAL_VERSION } from "../../lib/legal/legal-version";
 
 if (!process.env.NEXT_PUBLIC_SUPABASE_URL && existsSync(".env.local")) {
   process.loadEnvFile(".env.local");
@@ -54,6 +62,45 @@ export function sql<Row = Record<string, unknown>>(statement: string): Row[] {
   return Array.isArray(parsed) ? parsed : parsed.rows;
 }
 
+/**
+ * Runs a PL/pgSQL block as postgres and rolls everything back: the block ends by raising
+ * `rolled_back_after_checks` (spelled in two pieces in the statement: the CLI echoes the
+ * statement in its error, which must not look like the sentinel). A check of the block fails by
+ * raising a message that starts with `CHECK`, which this function lets through as the test's
+ * failure.
+ */
+export function runRolledBack(declarations: string, body: string) {
+  const statement = `do $block$ declare ${declarations} begin ${body} raise exception '%', 'rolled_back_' || 'after_checks'; end $block$`;
+  try {
+    sql(statement);
+  } catch (error) {
+    const text = `${(error as Error).message}\n${(error as { stderr?: string }).stderr ?? ""}`;
+    if (text.includes("rolled_back_after_checks")) return;
+    throw error;
+  }
+  throw new Error("The block did not roll back");
+}
+
+/** The Code de parrainage of an account (service role), or `null` when it has none. */
+export async function referralCodeOf(userId: string): Promise<string | null> {
+  const { data, error } = await admin
+    .from("referral_codes")
+    .select("code")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.code ?? null;
+}
+
+/**
+ * A display name no other test shares: display names are unique (case-insensitive), so a fixed
+ * name created twice, in one file or in two, would make the second creation lose its name.
+ * `base` stays short: the whole name must fit in 40 characters.
+ */
+export function uniqueName(base: string): string {
+  return `${base} ${randomUUID().slice(0, 8)}`;
+}
+
 export type Player = { id: string; email: string; password: string; client: SupabaseClient };
 
 const createdUsers: string[] = [];
@@ -64,8 +111,14 @@ const createdBoosters: string[] = [];
  * Creates a confirmed user and returns a client signed in as that user, like the app's.
  * `metadata` is what a client may send at signup (raw_user_meta_data), e.g. display_name.
  * The e-mail's name part is 41 characters long, one more than a display name allows.
+ * The player has accepted the current CGU and privacy version (CYR-103), so no test of another
+ * feature is held on the écran d'acceptation. `acceptedVersion` is the version recorded instead
+ * (a `YYYY-MM-DD` date), or `null` for none, like an account created before the feature.
  */
-export async function createPlayer(metadata?: Record<string, unknown>): Promise<Player> {
+export async function createPlayer(
+  metadata?: Record<string, unknown>,
+  { acceptedVersion = CURRENT_LEGAL_VERSION }: { acceptedVersion?: string | null } = {},
+): Promise<Player> {
   const email = `test-${randomUUID()}@example.test`;
   const password = randomUUID();
   const { data, error } = await admin.auth.admin.createUser({
@@ -76,11 +129,45 @@ export async function createPlayer(metadata?: Record<string, unknown>): Promise<
   });
   if (error) throw error;
   createdUsers.push(data.user.id);
+  if (acceptedVersion !== null) await setAcceptedVersion(data.user.id, acceptedVersion);
 
   const client = createClient(url, anonKey, options);
   const { error: signInError } = await client.auth.signInWithPassword({ email, password });
   if (signInError) throw signInError;
   return { id: data.user.id, email, password, client };
+}
+
+/** Records `version` (`YYYY-MM-DD`) as the one the account accepted, as the server does (upsert). */
+export async function setAcceptedVersion(userId: string, version: string): Promise<void> {
+  const { error } = await admin
+    .from("legal_acceptances")
+    .upsert(
+      { user_id: userId, version, accepted_at: new Date().toISOString() },
+      { onConflict: "user_id" },
+    );
+  if (error) throw error;
+}
+
+/** When the account accepted its version (ISO timestamp), or `null` when none is recorded. */
+export async function acceptedAtOf(userId: string): Promise<string | null> {
+  const { data, error } = await admin
+    .from("legal_acceptances")
+    .select("accepted_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.accepted_at ?? null;
+}
+
+/** The version the account accepted (`YYYY-MM-DD`), or `null` when none is recorded. */
+export async function acceptedVersionOf(userId: string): Promise<string | null> {
+  const { data, error } = await admin
+    .from("legal_acceptances")
+    .select("version")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.version ?? null;
 }
 
 /**
@@ -417,18 +504,18 @@ export async function createBooster(
   return data.id;
 }
 
-/** The current fenêtre boutique index, on the database's clock (180 s windows). */
+/** The current fenêtre boutique index, on the database's clock (600 s windows). */
 export function shopWindowNow(): number {
   const [row] = sql<{ window_index: number }>(
-    "select floor(extract(epoch from now()) / 180)::int as window_index",
+    "select floor(extract(epoch from now()) / 600)::int as window_index",
   );
   return row.window_index;
 }
 
-/** Seconds left in the current fenêtre boutique, on the database's clock (180 s windows). */
+/** Seconds left in the current fenêtre boutique, on the database's clock (600 s windows). */
 export function shopWindowRemainingSeconds(): number {
   const [row] = sql<{ remaining: number }>(
-    "select (180 - mod(extract(epoch from now())::numeric, 180))::float8 as remaining",
+    "select (600 - mod(extract(epoch from now())::numeric, 600))::float8 as remaining",
   );
   return row.remaining;
 }
@@ -473,6 +560,46 @@ export async function economyConfigValue(key: string): Promise<number> {
     .single();
   if (error) throw error;
   return Number(data.value);
+}
+
+/** Default coin price per product booster (migrations). */
+export const PRODUCT_BOOSTER_COST: Record<ProductBoosterSlug, number> = {
+  standard: 150,
+  premium: 500,
+  elite: 1500,
+  prestige: 4000,
+  apex: 10000,
+  relic: 25000,
+};
+
+/** Default shop_weight per product booster (migrations). */
+export const PRODUCT_BOOSTER_SHOP_WEIGHT: Record<ProductBoosterSlug, number> = {
+  standard: 550,
+  premium: 250,
+  elite: 100,
+  prestige: 20,
+  apex: 5,
+  relic: 1,
+};
+
+/** Writes every product booster's default price, shop weight, and rarity_weights (no history). */
+export async function setProductBoosterDefinitions(): Promise<void> {
+  await Promise.all(
+    PRODUCT_BOOSTER_SLUGS.map((slug) =>
+      setBoosterDefinition(slug, {
+        costCoins: PRODUCT_BOOSTER_COST[slug],
+        slots: 5,
+        shopWeight: PRODUCT_BOOSTER_SHOP_WEIGHT[slug],
+        isActive: true,
+        rarityWeights: { ...PRODUCT_RARITY_WEIGHTS[slug] },
+      }),
+    ),
+  );
+}
+
+/** Rarity weights as an array from common to mythic (labels and spinbuttons use this order). */
+export function rarityWeightsList(weights: Record<string, number>): number[] {
+  return CARD_RARITIES.map((rarity) => weights[rarity] ?? 0);
 }
 
 /** Sets an economy_config key directly (service role, no history row), to arrange or restore it. */

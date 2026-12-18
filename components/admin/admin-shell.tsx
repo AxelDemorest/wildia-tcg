@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import {
   AdminArrowLeftIcon,
+  AdminFlagIcon,
   AdminGiftIcon,
   AdminHomeIcon,
   AdminImageIcon,
+  AdminPackIcon,
   AdminSettingsIcon,
   AdminUsersIcon,
 } from "@/components/admin/admin-icons";
@@ -13,6 +15,7 @@ import { AdminNotifications } from "@/components/admin/admin-notifications";
 import { AdminSignOut } from "@/components/admin/admin-sign-out";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Link } from "@/i18n/navigation";
+import { ADVANTAGE_CODES_ROLE } from "@/lib/admin/advantage-codes";
 import { CARD_FOCUS_ROLE } from "@/lib/admin/set-card-image-focus";
 import { CONTEST_ENTRIES_ROLE } from "@/lib/admin/contest-entries";
 import { SETTINGS_ROLE } from "@/lib/admin/setting-values";
@@ -27,6 +30,24 @@ type Props = {
   children: React.ReactNode;
 };
 
+function AdvantageTagIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[18px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z" />
+      <circle cx="7" cy="7" r="1.25" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 /**
  * The espace administration's frame, apart from the site: no player header, footer, stats bar or
  * chat. `data-admin-shell` turns the whole canvas light (app/globals.css) while it is in the page.
@@ -36,14 +57,19 @@ export async function AdminShell({ locale, session, children }: Props) {
   const t = await getTranslations("Admin");
   // A failed profile read only costs the display name, as in the site header.
   const profile = await getOwnProfile(session.id).catch(() => null);
-  const memberName = displayLabel(profile?.display_name, session.email, t("fallbackMemberName"));
+  const memberName = displayLabel(profile?.display_name, t("fallbackMemberName"));
 
   const navItems: AdminNavItem[] = [
     { href: "/admin", label: t("nav.home"), icon: <AdminHomeIcon /> },
     { href: "/admin/accounts", label: t("nav.accounts"), icon: <AdminUsersIcon /> },
+    { href: "/admin/reports", label: t("nav.reports"), icon: <AdminFlagIcon /> },
+    { href: "/admin/boosters", label: t("nav.boosters"), icon: <AdminPackIcon /> },
     // Hidden from the other rôles d’équipe, which the page sends to the admin home.
     ...(session.role === CONTEST_ENTRIES_ROLE
       ? [{ href: "/admin/contest", label: t("nav.contest"), icon: <AdminGiftIcon /> }]
+      : []),
+    ...(session.role === ADVANTAGE_CODES_ROLE
+      ? [{ href: "/admin/advantage-codes", label: t("nav.advantageCodes"), icon: <AdvantageTagIcon /> }]
       : []),
     ...(session.role === SETTINGS_ROLE
       ? [{ href: "/admin/settings", label: t("nav.settings"), icon: <AdminSettingsIcon /> }]

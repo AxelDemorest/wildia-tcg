@@ -1,17 +1,11 @@
-import { routing, type AppLocale } from "@/i18n/routing";
+import { knownLocaleOrDefault } from "@/i18n/routing";
+
+export { knownLocaleOrDefault };
 
 // Printable ASCII, U+0021–U+007E: `redirect()` writes the path raw into a header, which throws on
 // anything else, and browsers strip some control characters from URLs (`/<TAB>/evil.com` would
 // become `//evil.com`).
 const PRINTABLE_ASCII_ONLY = /^[\u0021-\u007e]*$/;
-
-/**
- * `raw` when it is exactly one of the site's locales, else the default one. Auth actions get their
- * locale from the browser: it goes through here before any redirect is built from it.
- */
-export function knownLocaleOrDefault(raw: string | null | undefined): AppLocale {
-  return routing.locales.find((locale) => locale === raw) ?? routing.defaultLocale;
-}
 
 // Any origin works: only a path that resolves against it to another origin is of interest.
 const BASE = "http://n.invalid";

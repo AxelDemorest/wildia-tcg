@@ -17,6 +17,7 @@ import {
   giveCoins,
   setShopSlot,
   sql,
+  uniqueName,
   waitForShopWindowMargin,
   withOnlySuperAdmins,
   type Player,
@@ -70,8 +71,8 @@ describe("delete_player_account", () => {
   beforeAll(() => waitForShopWindowMargin(30), 45_000);
 
   it("removes the account and every row referencing it, whatever the player did, and spares another player", async () => {
-    const player = await createPlayer({ display_name: "A supprimer" });
-    const other = await createPlayer({ display_name: "Reste" });
+    const player = await createPlayer({ display_name: uniqueName("A supprimer") });
+    const other = await createPlayer({ display_name: uniqueName("Reste") });
     const admins = await createPlayer();
     const bannerPath = `${player.id}/banner.png`;
 
@@ -93,6 +94,15 @@ describe("delete_player_account", () => {
         p_author_id: player.id,
       });
       expect(written.error).toBeNull();
+      // A Parrainage as filleul of `admins`, and another one as parrain of `other` (CYR-124).
+      const asReferee = await admin
+        .from("referrals")
+        .insert({ referee_id: player.id, referrer_id: admins.id });
+      expect(asReferee.error).toBeNull();
+      const asReferrer = await admin
+        .from("referrals")
+        .insert({ referee_id: other.id, referrer_id: player.id });
+      expect(asReferrer.error).toBeNull();
       // An opened emplacement: draw_logs, booster_shop_slots, and the cards it drew.
       await createCard("rare");
       const boosterId = await createBooster({ rare: 1 }, 100, true, 5, 0);
@@ -112,6 +122,12 @@ describe("delete_player_account", () => {
         .from("profile_showcase_slots")
         .upsert({ profile_id: player.id, slot: 1, card_id: cardId });
       expect(showcase.error).toBeNull();
+      // A message in the salon, written through the player's own session.
+      const said = await player.client.rpc("send_salon_message", {
+        p_body: "Avant de partir",
+        p_locale: "fr",
+      });
+      expect(said.error).toBeNull();
       // A banner uploaded by their own session.
       const upload = await player.client.storage
         .from("profile-banners")
@@ -131,6 +147,11 @@ describe("delete_player_account", () => {
         "user_cards.user_id",
         "user_card_grants.user_id",
         "profile_showcase_slots.profile_id",
+        "salon_messages.author_id",
+        "referrals.referee_id",
+        "referrals.referrer_id",
+        // Recorded by createPlayer, as for any account.
+        "legal_acceptances.user_id",
       ]) {
         expect(before[key], key).toBeGreaterThan(0);
       }
@@ -153,6 +174,18 @@ describe("delete_player_account", () => {
         .eq("user_id", other.id);
       expect(keptError).toBeNull();
       expect(kept).toEqual([{ author_id: null, amount: 7 }]);
+
+      // The Parrainage of the deleted filleul is gone; the one of its own filleul stays, pending,
+      // with no parrain.
+      const asRefereeAfter = await admin.from("referrals").select("id").eq("referee_id", player.id);
+      expect(asRefereeAfter.error).toBeNull();
+      expect(asRefereeAfter.data).toEqual([]);
+      const keptReferral = await admin
+        .from("referrals")
+        .select("referrer_id, rewarded_at")
+        .eq("referee_id", other.id);
+      expect(keptReferral.error).toBeNull();
+      expect(keptReferral.data).toEqual([{ referrer_id: null, rewarded_at: null }]);
 
       // Another player's account and profile are still there.
       const survivor = await admin.auth.admin.getUserById(other.id);
@@ -186,8 +219,8 @@ describe("delete_player_account", () => {
 
 describe("delete_player_account, the last super administrateur", () => {
   async function superAdminPair(): Promise<[Player, Player]> {
-    const first = await createPlayer({ display_name: "Chef un" });
-    const second = await createPlayer({ display_name: "Chef deux" });
+    const first = await createPlayer({ display_name: uniqueName("Chef un") });
+    const second = await createPlayer({ display_name: uniqueName("Chef deux") });
     await addTeamMember(first.id, "super_admin");
     await addTeamMember(second.id, "super_admin");
     return [first, second];

@@ -6,6 +6,7 @@ import {
   cleanup,
   createPlayer,
   type Player,
+  uniqueName,
 } from "../tests/integration/supabase";
 import { expect, test, type Page } from "./fixtures";
 
@@ -26,7 +27,7 @@ async function signIn(page: Page, player: Player) {
 const adminNav = (page: Page) => page.getByRole("navigation", { name: "Espace administration" });
 
 test("a super administrator sees the launch contest entries", async ({ page }) => {
-  const member = await createPlayer({ display_name: "Chef Concours" });
+  const member = await createPlayer({ display_name: uniqueName("Chef Concours") });
   await addTeamMember(member.id, "super_admin");
   const email = `listed-${randomUUID()}@example.test`;
   const inserted = await admin.from("contest_entries").insert({
@@ -61,7 +62,7 @@ test("a super administrator sees the launch contest entries", async ({ page }) =
 });
 
 test("a moderator has no contest entry and is sent to the admin home", async ({ page }) => {
-  const member = await createPlayer({ display_name: "Modo Concours" });
+  const member = await createPlayer({ display_name: uniqueName("Modo Concours") });
   await addTeamMember(member.id, "moderator");
   await signIn(page, member);
 

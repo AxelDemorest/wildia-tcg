@@ -58,7 +58,8 @@ async function searchEntry(entry: WorkEntry): Promise<void> {
     }
   }
 
-  const best = rankImageHits([...seen.values()], names)[0];
+  const ranked = rankImageHits([...seen.values()], names);
+  const best = ranked.find((hit) => hit.matchedName && !hit.penalized);
   entry.imageSearchedAt = new Date().toISOString();
   entry.publishedAt = null;
 

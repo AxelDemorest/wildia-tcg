@@ -3,6 +3,7 @@
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
+  OWNER_ONLY_HUB_TABS,
   PROFILE_HUB_TABS,
   profileHubPath,
   type ProfileHubTab,
@@ -35,23 +36,30 @@ export function ProfileHubNav({ profileId, isOwn }: Props) {
   const pathname = usePathname();
   const current = activeTab(pathname, profileId);
 
-  const tabs = PROFILE_HUB_TABS.filter((tab) => tab !== "settings" || isOwn);
+  const tabs = PROFILE_HUB_TABS.filter((tab) => isOwn || !OWNER_ONLY_HUB_TABS.includes(tab));
 
   return (
-    <nav
-      aria-label={t("navLabel")}
-      className="flex gap-7 overflow-x-auto border-b border-border px-1 [scrollbar-width:none] sm:gap-10"
-    >
-      {tabs.map((tab) => (
-        <Link
-          key={tab}
-          href={profileHubPath(profileId, tab)}
-          className={tabClass(current === tab)}
-          aria-current={current === tab ? "page" : undefined}
-        >
-          {t(`tabs.${tab}`)}
-        </Link>
-      ))}
-    </nav>
+    <div className="relative">
+      <nav
+        aria-label={t("navLabel")}
+        className="flex gap-7 overflow-x-auto border-b border-border px-1 [scrollbar-width:none] sm:gap-10"
+      >
+        {tabs.map((tab) => (
+          <Link
+            key={tab}
+            href={profileHubPath(profileId, tab)}
+            className={tabClass(current === tab)}
+            aria-current={current === tab ? "page" : undefined}
+          >
+            {t(`tabs.${tab}`)}
+          </Link>
+        ))}
+      </nav>
+      {/* Tells small screens the tabs scroll sideways. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-background to-transparent sm:hidden"
+      />
+    </div>
   );
 }

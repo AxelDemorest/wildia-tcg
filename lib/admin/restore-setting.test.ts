@@ -11,6 +11,7 @@ function deps(session: StaffSession | null = superAdmin, change: ChangeToRestore
     readChange: vi.fn(async (): Promise<ChangeToRestore | null> => change),
     writeSetting: vi.fn(async () => undefined),
     writeBooster: vi.fn(async () => undefined),
+    writeComingSoon: vi.fn(async () => undefined),
     refresh: vi.fn(),
   };
 }
@@ -135,6 +136,11 @@ describe("runRestoreSetting", () => {
       { id: 43, booster: { slug: "premium", field: "rarity_weights.rare" }, before: 10 },
       { rarity_weights: { rare: 10 } },
     ],
+    [
+      "a decimal rarity chance",
+      { id: 43, booster: { slug: "premium", field: "rarity_weights.epic" }, before: 0.5 },
+      { rarity_weights: { epic: 0.5 } },
+    ],
   ] as [string, ChangeToRestore, Record<string, unknown>][])(
     "writes only the booster field of a row about %s, pointing at that row, then refreshes",
     async (_name, row, changes) => {
@@ -160,7 +166,6 @@ describe("runRestoreSetting", () => {
     ["a price of 0", "cost_coins", 0],
     ["a shop weight of 1001", "shop_weight", 1001],
     ["a Rare chance of 1001", "rarity_weights.rare", 1001],
-    ["a half chance", "rarity_weights.epic", 0.5],
   ] as [string, BoosterField, number][])(
     "refuses a booster row whose Avant is %s as out of range, writing nothing",
     async (_name, field, before) => {
@@ -213,6 +218,45 @@ describe("runRestoreSetting", () => {
     d.writeBooster.mockRejectedValueOnce(new Error("database down"));
 
     const result = await runRestoreSetting({ changeId: "43" }, d);
+
+    expect(result).toEqual({ ok: false, error: "failed" });
+    expect(d.refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("runRestoreSetting on a row of coming-soon mode", () => {
+  const comingSoonRow: ChangeToRestore = { id: 77, site: "coming_soon", before: true };
+
+  it("puts the mode of the row's Avant back, pointing at that row, then refreshes", async () => {
+    const d = deps(superAdmin, comingSoonRow);
+
+    const result = await runRestoreSetting({ changeId: "77" }, d);
+
+    expect(d.writeComingSoon).toHaveBeenCalledWith({
+      value: true,
+      authorId: "user-1",
+      restoredFrom: 77,
+    });
+    expect(d.writeSetting).not.toHaveBeenCalled();
+    expect(d.writeBooster).not.toHaveBeenCalled();
+    expect(d.refresh).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ ok: true });
+  });
+
+  it("refuses a moderator as forbidden, writing nothing", async () => {
+    const d = deps({ ...superAdmin, role: "moderator" }, comingSoonRow);
+
+    const result = await runRestoreSetting({ changeId: "77" }, d);
+
+    expect(result).toEqual({ ok: false, error: "forbidden" });
+    expect(d.writeComingSoon).not.toHaveBeenCalled();
+  });
+
+  it("answers failed, without refreshing, when the write throws", async () => {
+    const d = deps(superAdmin, comingSoonRow);
+    d.writeComingSoon.mockRejectedValue(new Error("database down"));
+
+    const result = await runRestoreSetting({ changeId: "77" }, d);
 
     expect(result).toEqual({ ok: false, error: "failed" });
     expect(d.refresh).not.toHaveBeenCalled();

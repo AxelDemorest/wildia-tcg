@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { TradingCard } from "@/components/cards/trading-card";
 
 type Props = {
@@ -7,6 +7,7 @@ type Props = {
   /** The top card. */
   children: ReactNode;
   className?: string;
+  ref?: Ref<HTMLDivElement>;
 };
 
 /**
@@ -14,19 +15,19 @@ type Props = {
  * `.card-pile-*` in globals.css). Each card carries its depth under the top one and its place from
  * the bottom, the order the pack's burst brings the cards out in.
  */
-export function CardPile({ under, children, className = "" }: Props) {
+export function CardPile({ under, children, className = "", ref }: Props) {
   return (
-    <div className={`relative w-full max-w-60 ${className}`}>
+    <div ref={ref} className={`relative w-full max-w-60 ${className}`}>
       {/* The pile's halo and thickness only: the top card says all a screen reader needs. */}
       <div aria-hidden>
         <div className="card-pile-halo" />
         {Array.from({ length: under }, (_, index) => {
-          // The deepest first, so each card covers the one under it; keyed by depth, the cards
-          // left in place stay put when the pile thins.
+          // The deepest first, so each card covers the one under it; keyed by place from the bottom,
+          // each card left rises one depth when the pile thins (`.reveal-pile` glides it there).
           const depth = under - index;
           return (
             <div
-              key={depth}
+              key={index}
               className="card-pile-card absolute inset-0"
               style={{ "--pile-depth": depth, "--pile-order": index } as CSSProperties}
             >

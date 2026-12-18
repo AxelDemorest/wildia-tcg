@@ -2,6 +2,7 @@
  * What a signed-in player can and cannot change through the public API, around the coin
  * economy. Runs against the local Supabase: npm run test:integration (see docs/testing.md).
  */
+import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   admin,
@@ -10,6 +11,7 @@ import {
   createPlayer,
   deletePlayer,
   grantCard,
+  uniqueName,
   type Player,
 } from "./supabase";
 
@@ -27,22 +29,41 @@ describe("profiles created at signup (handle_new_user)", () => {
     return { player, profile: data };
   }
 
-  it("takes the display name from the e-mail, cut to 40 characters", async () => {
-    const { player, profile } = await signupProfile();
+  it("leaves the display name null, never the e-mail's name part, when none is sent", async () => {
+    const { profile } = await signupProfile();
 
-    expect(profile.display_name).toBe(player.email.split("@")[0].slice(0, 40));
+    expect(profile.display_name).toBeNull();
   });
 
   it("trims and cuts a display name sent at signup", async () => {
-    const { profile } = await signupProfile({ display_name: `  ${"x".repeat(100)}  ` });
+    const token = randomUUID().slice(0, 8);
+    const { profile } = await signupProfile({ display_name: `  ${token}${"x".repeat(100)}  ` });
 
-    expect(profile.display_name).toBe("x".repeat(40));
+    expect(profile.display_name).toBe(`${token}${"x".repeat(100)}`.slice(0, 40));
   });
 
-  it("falls back to the e-mail when the display name sent is blank", async () => {
-    const { player, profile } = await signupProfile({ display_name: "   " });
+  it("leaves the display name null when the one sent is blank", async () => {
+    const { profile } = await signupProfile({ display_name: "   " });
 
-    expect(profile.display_name).toBe(player.email.split("@")[0].slice(0, 40));
+    expect(profile.display_name).toBeNull();
+  });
+
+  it.each(["Joueur", "  player  ", "PLAYER"])(
+    "leaves the display name null, and still creates the account, when the one sent is the reserved name %j",
+    async (reserved) => {
+      const { profile } = await signupProfile({ display_name: reserved });
+
+      expect(profile.display_name).toBeNull();
+    },
+  );
+
+  it("leaves the display name null, and still creates the account, when another player holds it in another case", async () => {
+    const name = uniqueName("Ada");
+    await createPlayer({ display_name: name });
+
+    const { profile } = await signupProfile({ display_name: ` ${name.toUpperCase()} ` });
+
+    expect(profile.display_name).toBeNull();
   });
 
   it("keeps the language sent at signup only if the site supports it", async () => {
@@ -134,9 +155,7 @@ describe("profiles: what a player may change on their own row", () => {
 
   it("can fill up to six showcase slots with owned cards, then clear a slot", async () => {
     const player = await createPlayer();
-    const cardIds = await Promise.all(
-      Array.from({ length: 6 }, () => createCard("common")),
-    );
+    const cardIds = await Promise.all(Array.from({ length: 6 }, () => createCard("common")));
     for (const cardId of cardIds) {
       await grantCard(player.id, cardId);
     }
@@ -177,11 +196,12 @@ describe("profiles: what a player may change on their own row", () => {
 
   it("can still save everything the profile page and banner upload write", async () => {
     const player = await createPlayer();
+    const testeur = uniqueName("Testeur");
 
     const { error } = await player.client
       .from("profiles")
       .update({
-        display_name: "Testeur",
+        display_name: testeur,
         bio: "Bio de test",
         is_public: true,
         banner_url: `${player.id}/banner.png`,
@@ -191,7 +211,7 @@ describe("profiles: what a player may change on their own row", () => {
 
     expect(error).toBeNull();
     expect(await readProfile(player.id)).toMatchObject({
-      display_name: "Testeur",
+      display_name: testeur,
       bio: "Bio de test",
       is_public: true,
     });

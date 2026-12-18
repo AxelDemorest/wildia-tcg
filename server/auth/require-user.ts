@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { loginHref } from "@/lib/auth/return-to";
 import type { SessionUser } from "@/lib/auth/session-user";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,9 @@ export async function getUser(): Promise<SessionUser | null> {
   if (!user) return null;
   return toSessionUser(user);
 }
+
+/** `getUser`, read once per request: the header and the pseudo banner share one session read. */
+export const getRequestUser = cache(getUser);
 
 /** The signed-in user, or a redirect to the login that comes back to `path`. */
 export async function requireUser(locale: string, path: string): Promise<SessionUser> {

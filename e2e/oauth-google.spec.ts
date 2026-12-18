@@ -1,15 +1,18 @@
 import { expect, test, type Page } from "./fixtures";
 import {
+  acceptedVersionOf,
   admin,
   cleanup,
   createOAuthCode,
   createProviderAccount,
 } from "../tests/integration/supabase";
+import { CURRENT_LEGAL_VERSION } from "../lib/legal/legal-version";
+import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 test.afterAll(cleanup);
 
-test("a visitor signs in with Google and comes back to the page they asked for", async ({
+test("a new Google account accepts the CGU and the privacy policy on the acceptance screen, then comes back to the page it asked for", async ({
   page,
 }) => {
   // The authorize endpoint is Supabase's, then Google's: the test plays Google's part.
@@ -39,7 +42,25 @@ test("a visitor signs in with Google and comes back to the page they asked for",
   callback.searchParams.set("code", code);
   await page.goto(callback.toString());
 
+  // A new account cannot play yet: the écran d'acceptation holds it, with the page it asked for.
+  await expect(page).toHaveURL(/\/en\/acceptance\?returnTo=%2Fen%2Fboosters$/, {
+    timeout: 20_000,
+  });
+  expect(await acceptedVersionOf(account.id)).toBeNull();
+  // The new-account wording, not the one for updated texts.
+  await expect(page.getByText(en.Auth.acceptance.newAccount)).toBeVisible();
+
+  await page
+    .getByRole("checkbox", {
+      name: "I accept the Terms of use and the Privacy policy",
+      // Exact: the label is a substring of the old one, which carried the age.
+      exact: true,
+    })
+    .check();
+  await page.getByRole("button", { name: "Accept and continue" }).click();
+
   await expect(page).toHaveURL(/\/en\/boosters$/, { timeout: 20_000 });
+  expect(await acceptedVersionOf(account.id)).toBe(CURRENT_LEGAL_VERSION);
   // Only the owner opens their settings: a 200 proves the session.
   const settings = await page.goto(`/en/players/${account.id}/settings`);
   expect(settings?.status()).toBe(200);

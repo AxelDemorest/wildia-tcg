@@ -4,6 +4,11 @@ import { boosterFromRow, type BoosterRow, type BoosterSettings } from "@/lib/adm
 import { runLoadDrawTransparency, type DrawTransparency } from "@/lib/legal/draw-transparency";
 import { createClient } from "@/lib/supabase/server";
 
+/** Active définitions de booster in boutique order. The admin gallery reads them with the session (RLS). */
+export function loadActiveBoosters(): Promise<BoosterSettings[]> {
+  return readActiveBoosters();
+}
+
 /** The active définitions de booster in the boutique's order, as a visitor reads them (RLS). */
 async function readActiveBoosters(): Promise<BoosterSettings[]> {
   const supabase = await createClient();

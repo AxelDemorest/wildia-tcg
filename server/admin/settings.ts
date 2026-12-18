@@ -8,6 +8,7 @@ import {
   type BoosterSettings,
   type BoosterValue,
 } from "@/lib/admin/booster-values";
+import { COMING_SOON_SETTING, type ComingSoonWrite } from "@/lib/admin/coming-soon-setting";
 import type { ChangeToRestore } from "@/lib/admin/restore-setting";
 import { boosterRuleOf, type BoosterWrite } from "@/lib/admin/save-booster";
 import type { SettingWrite } from "@/lib/admin/save-setting";
@@ -23,6 +24,7 @@ import {
 } from "@/lib/admin/settings-page";
 import type { StaffSession } from "@/lib/auth/staff-session";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { readComingSoon as readComingSoonWith } from "@/lib/supabase/site-settings";
 
 /**
  * Runs one read or write of the Paramètres page, logging its failure here before rethrowing it. A
@@ -59,6 +61,11 @@ function readValues(): Promise<Record<EditableSetting, number>> {
   });
 }
 
+/** Whether coming-soon mode is on, read fresh: the page shows the mode as it is now, not cached. */
+function readComingSoon(): Promise<boolean> {
+  return logged("reading coming-soon mode", () => readComingSoonWith(createServiceClient()));
+}
+
 /** Every booster définition, active or not, in the boutique's order. */
 function readBoosters(): Promise<BoosterSettings[]> {
   return logged("reading the boosters", async () => {
@@ -75,10 +82,14 @@ function readBoosters(): Promise<BoosterSettings[]> {
 /** A PostgREST `in` list, each value quoted: a booster field holds a dot. */
 const inList = (values: readonly string[]) => `(${values.map((value) => `"${value}"`).join(",")})`;
 
-/** The history rows of the values this page edits: its economy_config keys, the booster fields. */
+/**
+ * The history rows of the values this page edits: its economy_config keys, the booster fields,
+ * coming-soon mode.
+ */
 const EDITED_VALUES_FILTER = [
   `and(scope.eq.economy_config,target.in.${inList(EDITABLE_SETTINGS)})`,
   `and(scope.eq.booster_definition,field.in.${inList(BOOSTER_FIELDS)})`,
+  `and(scope.eq.site_settings,target.eq.${COMING_SOON_SETTING})`,
 ].join(",");
 
 /** The latest changes of the values this page edits, newest first. */
@@ -115,13 +126,19 @@ function readAuthorNames(ids: string[]): Promise<Map<string, string | null>> {
  * closed to the browser). The page calls requireStaff first and passes the session it got.
  */
 export function loadSettings(session: StaffSession): Promise<SettingsPage> {
-  return runLoadSettings(session, { readValues, readBoosters, readHistory, readAuthorNames });
+  return runLoadSettings(session, {
+    readValues,
+    readComingSoon,
+    readBoosters,
+    readHistory,
+    readAuthorNames,
+  });
 }
 
 /**
- * A row of the history, for runRestoreSetting once the session is checked: its setting or booster
- * value (setting null when this page does not edit it) and its old value, read here rather than
- * sent by the browser.
+ * A row of the history, for runRestoreSetting once the session is checked: its setting, booster
+ * value or réglage du site (setting null when this page does not edit it) and its old value, read
+ * here rather than sent by the browser.
  */
 export function readChange(id: number): Promise<ChangeToRestore | null> {
   return logged(`reading the change ${id}`, async () => {
@@ -137,11 +154,18 @@ export function readChange(id: number): Promise<ChangeToRestore | null> {
       scope: string;
       target: string;
       field: string | null;
-      /** A number written from a numeric column, or a boolean for whether a booster is active. */
+      /** A number written from a numeric column, or a boolean (a booster active, the mode on). */
       old_value: BoosterValue;
     };
     if (scope === "booster_definition" && isBoosterField(field)) {
       return { id, booster: { slug: target, field }, before: old_value };
+    }
+    if (
+      scope === "site_settings" &&
+      target === COMING_SOON_SETTING &&
+      typeof old_value === "boolean"
+    ) {
+      return { id, site: COMING_SOON_SETTING, before: old_value };
     }
     if (scope === "economy_config" && isEditableSetting(target) && typeof old_value === "number") {
       return { id, setting: target, before: old_value };
@@ -188,6 +212,23 @@ export function writeBooster({
     const { error } = await createServiceClient().rpc("admin_set_booster_definition", {
       p_slug: slug,
       p_changes: changes,
+      p_author_id: authorId,
+      p_restored_from: restoredFrom,
+    });
+    if (error) throw new Error(error.message);
+  });
+}
+
+/**
+ * Turns coming-soon mode on or off and adds its history row in one transaction
+ * (admin_set_coming_soon, executable by the service role only). Called by runSaveComingSoon and
+ * runRestoreSetting once the session is checked. Each server instance keeps the mode it read for
+ * COMING_SOON_TTL_MS: the change reaches every page within it.
+ */
+export function writeComingSoon({ value, authorId, restoredFrom }: ComingSoonWrite): Promise<void> {
+  return logged("writing coming-soon mode", async () => {
+    const { error } = await createServiceClient().rpc("admin_set_coming_soon", {
+      p_value: value,
       p_author_id: authorId,
       p_restored_from: restoredFrom,
     });

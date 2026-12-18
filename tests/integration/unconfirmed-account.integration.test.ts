@@ -16,6 +16,7 @@ import {
   linkProviderIdentity,
   signUpPublicly,
   sql,
+  uniqueName,
 } from "./supabase";
 
 afterAll(cleanup);
@@ -37,6 +38,7 @@ describe("sign-up on an address held by an unconfirmed account", () => {
       locale: "fr",
       email: `${local.replace("lea", "LEA")}@Example.TEST`,
       password: victimPassword,
+      displayName: uniqueName("Victime"),
     });
     expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
     // The attacker's own mail is the first, the new account's the second.

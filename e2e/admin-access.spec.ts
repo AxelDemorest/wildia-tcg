@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "./fixtures";
-import { addTeamMember, cleanup, createPlayer, type Player } from "../tests/integration/supabase";
+import {
+  addTeamMember,
+  cleanup,
+  createPlayer,
+  type Player,
+  uniqueName,
+} from "../tests/integration/supabase";
 
 test.afterAll(cleanup);
 
@@ -40,7 +46,7 @@ test("a player without a team role is quietly sent to the site home", async ({ p
 test("a visitor signs in and comes back to the admin page they asked for", async ({ page }) => {
   test.setTimeout(120_000);
 
-  const member = await createPlayer({ display_name: "Membre E2E" });
+  const member = await createPlayer({ display_name: uniqueName("Membre E2E") });
   await addTeamMember(member.id, "super_admin");
 
   await page.goto("/fr/admin");
@@ -60,7 +66,8 @@ test("a visitor signs in and comes back to the admin page they asked for", async
 test("a team member gets the light admin shell and its home", async ({ page }) => {
   test.setTimeout(120_000);
 
-  const member = await createPlayer({ display_name: "Membre E2E" });
+  const memberLabel = uniqueName("Membre E2E");
+  const member = await createPlayer({ display_name: memberLabel });
   await addTeamMember(member.id, "viewer");
   await signIn(page, member);
 
@@ -96,7 +103,7 @@ test("a team member gets the light admin shell and its home", async ({ page }) =
     "/fr/admin/accounts",
   );
   await expect(adminNav(page).getByRole("button", { name: "Se déconnecter" })).toBeVisible();
-  const memberName = page.getByText("Membre E2E", { exact: true });
+  const memberName = page.getByText(memberLabel, { exact: true });
   await expect(memberName).toBeVisible();
   // The nav's member block; the role card of the home shows the same label as a badge.
   await expect(adminNav(page).getByText("Lecteur")).toBeVisible();
@@ -112,7 +119,7 @@ test("a team member gets the light admin shell and its home", async ({ page }) =
     roleCard.getByText("Les e-mails des comptes sont masqués pour votre rôle.", { exact: true }),
   ).toBeVisible();
   // A long name is cut on one line with an ellipsis; the full name stays in the tooltip.
-  await expect(memberName).toHaveAttribute("title", "Membre E2E");
+  await expect(memberName).toHaveAttribute("title", memberLabel);
   await expect(memberName).toHaveCSS("text-overflow", "ellipsis");
 
   // The registry link leads to its guarded placeholder page, not a 404.
@@ -156,7 +163,7 @@ test("a team member leaves the admin for the site and gets the dark canvas back"
 }) => {
   test.setTimeout(120_000);
 
-  const member = await createPlayer({ display_name: "Membre E2E" });
+  const member = await createPlayer({ display_name: uniqueName("Membre E2E") });
   await addTeamMember(member.id, "viewer");
   await signIn(page, member);
 

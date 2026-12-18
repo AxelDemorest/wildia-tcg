@@ -11,11 +11,6 @@ type Props = {
   onOpen: (slotIndex: number) => void;
 };
 
-const wellGlow = {
-  standard: "bg-[radial-gradient(circle_at_50%_45%,rgb(79_214_156/0.16),transparent_65%)]",
-  premium: "bg-[radial-gradient(circle_at_50%_45%,rgb(228_196_110/0.2),transparent_65%)]",
-} as const;
-
 export function BoosterShopSlot({ slot, isOpening, disabled, onOpen }: Props) {
   const t = useTranslations("Boosters");
   const name = t(`pack.${slot.booster.slug}.name`);
@@ -25,14 +20,13 @@ export function BoosterShopSlot({ slot, isOpening, disabled, onOpen }: Props) {
 
   return (
     <li
-      className={`group flex min-w-0 flex-col rounded-xl border bg-surface p-2.5 transition-colors ${
-        isOpening ? "border-secondary/40" : "border-white/[0.07] hover:border-border-strong"
+      className={`group flex min-w-0 flex-col rounded-xl bg-white/[0.04] p-2.5 transition-colors ${
+        isOpening ? "ring-1 ring-secondary/40" : "hover:bg-white/[0.06]"
       }`}
     >
       <span className="sr-only">{`${name}, ${t("slots", { count: slot.booster.slots })}`}</span>
 
       <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-lg bg-black/35 ring-1 ring-inset ring-white/[0.04]">
-        <div aria-hidden className={`absolute inset-0 ${wellGlow[look]}`} />
         {look === "premium" && (
           <span
             aria-hidden

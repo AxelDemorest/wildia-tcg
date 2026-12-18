@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AdvantageCodeForm } from "@/components/profile/advantage-code-form";
 import { DeleteAccountSection } from "@/components/profile/delete-account-section";
 import { ProfileSettingsForm } from "@/components/profile/profile-settings-form";
 import { getProfileBannerPublicUrl } from "@/lib/profiles/banner-url";
@@ -45,7 +46,7 @@ export default async function PlayerSettingsPage({ params }: Props) {
 
       {bannerUrl && (
         <div
-          className="h-32 rounded-lg border border-border bg-cover bg-center"
+          className="h-32 rounded-lg bg-white/[0.04] bg-cover bg-center"
           style={{ backgroundImage: `url(${bannerUrl})` }}
           role="img"
           aria-label={t("bannerPreview")}
@@ -60,6 +61,8 @@ export default async function PlayerSettingsPage({ params }: Props) {
         showcaseSlots={showcaseSlotsFromRows(showcaseRows)}
         ownedCards={ownedCards}
       />
+
+      <AdvantageCodeForm />
 
       <DeleteAccountSection locale={locale} />
     </div>

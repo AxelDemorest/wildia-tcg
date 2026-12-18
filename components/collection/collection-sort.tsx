@@ -3,11 +3,12 @@
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { chipClass } from "@/components/ui/chip";
+import { FilterGroup, FilterRow } from "@/components/cards/filter-sidebar";
 import type { CollectionSortOption } from "@/lib/inventory/collection";
 
 const SORTS: CollectionSortOption[] = ["rarity", "name", "quantity"];
 
+/** How the binder is ordered, as a filter group under the rarity list. */
 export function CollectionSort() {
   const t = useTranslations("Collection");
   const router = useRouter();
@@ -18,28 +19,22 @@ export function CollectionSort() {
   function setSort(value: CollectionSortOption) {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("page");
-    if (value === "rarity") {
-      params.delete("sort");
-    } else {
-      params.set("sort", value);
-    }
+    if (value === "rarity") params.delete("sort");
+    else params.set("sort", value);
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm font-medium text-muted">{t("sortLabel")}</span>
+    <FilterGroup title={t("sortLabel")}>
       {SORTS.map((sort) => (
-        <button
+        <FilterRow
           key={sort}
-          type="button"
+          active={current === sort}
           onClick={() => setSort(sort)}
-          className={chipClass(current === sort)}
-        >
-          {t(`sort.${sort}`)}
-        </button>
+          label={t(`sort.${sort}`)}
+        />
       ))}
-    </div>
+    </FilterGroup>
   );
 }

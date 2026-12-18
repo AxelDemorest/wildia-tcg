@@ -4,6 +4,9 @@ import type { OAuthErrorCode } from "@/lib/auth/oauth-error";
 import type { BoosterField } from "@/lib/admin/booster-values";
 import type { TeamRole } from "@/lib/auth/staff-session";
 import type { OpenShopSlotOutcome } from "@/lib/boosters/open-shop-slot";
+import type { SendSalonMessageOutcome } from "@/lib/chat/send";
+import type { SubmitCardReportError } from "@/lib/cards/submit-card-report";
+import { CARD_REPORT_REASONS } from "@/lib/cards/card-report";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 
@@ -19,6 +22,19 @@ const errorCodes: Record<ErrorCode, true> = {
   slot_exhausted: true,
   window_closed: true,
   booster_unavailable: true,
+  failed: true,
+};
+
+type SalonSendErrorCode = Extract<SendSalonMessageOutcome<unknown>, { ok: false }>["error"];
+
+// A code added to the outcome of a salon message fails typecheck here until it is listed.
+const salonSendErrorCodes: Record<SalonSendErrorCode, true> = {
+  empty: true,
+  too_long: true,
+  invalid_chars: true,
+  invalid: true,
+  unauthenticated: true,
+  rate_limited: true,
   failed: true,
 };
 
@@ -276,6 +292,59 @@ describe("AccountDeletion messages", () => {
   });
 });
 
+describe("Referral messages", () => {
+  it("has the same keys in fr and en, none empty", () => {
+    const section = (messages: unknown) => (messages as Record<string, unknown>).Referral;
+    expect(section(fr)).toBeDefined();
+    expect(section(en)).toBeDefined();
+    const keys = (messages: unknown) => flatKeys(section(messages)).sort();
+    expect(keys(en)).toEqual(keys(fr));
+    expect(keys(fr).length).toBeGreaterThan(0);
+    for (const messages of [fr, en]) {
+      const empty = keys(messages).filter((key) => {
+        const value = messageAt(section(messages), key);
+        return typeof value !== "string" || value.trim().length === 0;
+      });
+      expect(empty).toEqual([]);
+    }
+  });
+
+  it("states the 100 and 150 advantage and the Filleul's first opening in French", () => {
+    const advantage = String(messageAt(fr, "Referral.advantage")).toLowerCase();
+    expect(advantage).toContain("100");
+    expect(advantage).toContain("150");
+    expect(advantage).toContain("première ouverture");
+  });
+
+  it("states the 100 and 150 advantage and the Filleul's first opening in English", () => {
+    const advantage = String(messageAt(en, "Referral.advantage")).toLowerCase();
+    expect(advantage).toContain("100");
+    expect(advantage).toContain("150");
+    expect(advantage).toContain("first opening");
+  });
+
+  it("labels the profile's Parrainage tab in English", () => {
+    const label = messageAt(en, "Profile.hub.tabs.referral");
+    expect(typeof label === "string" && label.trim().length > 0).toBe(true);
+  });
+});
+
+describe("Referral rewards messages", () => {
+  // The Parrain's two counters and the Filleul's two statuses (CYR-125).
+  const keys = [
+    "Referral.referrerPendingLabel",
+    "Referral.referrerRewardedLabel",
+    "Referral.refereeStatusPending",
+    "Referral.refereeStatusSettled",
+  ];
+
+  it.each(keys)("%s differs between fr and en", (key) => {
+    const french = messageAt(fr, key);
+    const english = messageAt(en, key);
+    expect(french).not.toEqual(english);
+  });
+});
+
 describe("Legal messages", () => {
   it("has the same keys in fr and en, none empty (the failure message included)", () => {
     const section = (messages: unknown) => (messages as Record<string, unknown>).Legal;
@@ -291,5 +360,165 @@ describe("Legal messages", () => {
       });
       expect(empty).toEqual([]);
     }
+  });
+});
+
+describe("Chat messages", () => {
+  // The error.* keys, loginToWrite and title are checked one by one below: leaving them out here
+  // means a removed key fails one test only.
+  const checkedApart = (key: string) =>
+    key.startsWith("error.") || key === "loginToWrite" || key === "title";
+
+  it("has the same keys in fr and en, none empty", () => {
+    const chat = (messages: unknown) => (messages as Record<string, unknown>).Chat;
+    expect(chat(fr)).toBeDefined();
+    expect(chat(en)).toBeDefined();
+    const keys = (messages: unknown) =>
+      flatKeys(chat(messages))
+        .filter((key) => !checkedApart(key))
+        .sort();
+    expect(keys(en)).toEqual(keys(fr));
+    expect(keys(fr).length).toBeGreaterThan(0);
+    for (const messages of [fr, en]) {
+      const empty = keys(messages).filter((key) => {
+        const value = messageAt(chat(messages), key);
+        return typeof value !== "string" || value.trim().length === 0;
+      });
+      expect(empty).toEqual([]);
+    }
+  });
+
+  it.each(
+    Object.keys(salonSendErrorCodes).flatMap((code) => [
+      ["fr", code],
+      ["en", code],
+    ]),
+  )("has a non-empty %s message for the salon send error %s", (locale, code) => {
+    const messages = (locale === "fr" ? fr : en) as unknown as {
+      Chat: { error?: Record<string, unknown> };
+    };
+    const message = messages.Chat.error?.[code];
+    expect(typeof message === "string" && message.trim().length > 0).toBe(true);
+  });
+
+  it.each([["fr"], ["en"]])("has a non-empty %s loginToWrite invitation", (locale) => {
+    const messages = (locale === "fr" ? fr : en) as unknown as { Chat: Record<string, unknown> };
+    const text = messages.Chat.loginToWrite;
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it("has a different title in fr and en", () => {
+    const title = (messages: unknown) => (messages as { Chat: { title: string } }).Chat.title;
+    expect(title(fr)).toBeTruthy();
+    expect(title(en)).toBeTruthy();
+    expect(title(fr)).not.toBe(title(en));
+  });
+
+  it.each(
+    ["title", "quantity", "perHour"].flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s Chat.pull.%s message for the mythic pull announcement", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, `Chat.pull.${key}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it.each([["fr"], ["en"]])("has a %s Chat.pull.quantity that takes the count", (locale) => {
+    const text = messageAt(locale === "fr" ? fr : en, "Chat.pull.quantity");
+    expect(text).toContain("×{count}");
+  });
+
+  it.each([["fr"], ["en"]])("has a %s Chat.pull.title that takes the rarity", (locale) => {
+    const text = messageAt(locale === "fr" ? fr : en, "Chat.pull.title");
+    expect(text).toContain("{rarity}");
+  });
+
+  it.each([["fr"], ["en"]])('has a %s Chat.pull.perHour spelled "/ h" with a space', (locale) => {
+    expect(messageAt(locale === "fr" ? fr : en, "Chat.pull.perHour")).toBe("/ h");
+  });
+
+  it("no longer holds the fake salon messages", () => {
+    for (const messages of [fr, en]) {
+      const keys = flatKeys((messages as Record<string, unknown>).Chat);
+      expect(keys.filter((key) => /^(m\d_|pullUser|rarePull|perHour)/.test(key))).toEqual([]);
+    }
+  });
+});
+
+describe("Profile private page messages", () => {
+  it.each(
+    ["title", "body", "back"].flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s Profile.privatePage.%s message", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, `Profile.privatePage.${key}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+});
+
+// Contract of CYR-121 (the pseudo is chosen, never derived from the e-mail): the sign-up field,
+// its errors, the settings errors and the global banner that invites a signed-in player without
+// a pseudo to choose one.
+describe("Display name messages", () => {
+  const keys = [
+    "Auth.displayName",
+    "Auth.errorDisplayNameInvalid",
+    "Auth.errorDisplayNameReserved",
+    "Auth.errorDisplayNameTaken",
+    "Profile.error.display_name_taken",
+    "Profile.error.display_name_reserved",
+    "Profile.error.display_name_required",
+    "Profile.pseudoBanner.title",
+    "Profile.pseudoBanner.message",
+    "Profile.pseudoBanner.cta",
+  ];
+
+  it.each(
+    keys.flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s message for %s", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, key);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it.each(keys)("has a %s message that differs between fr and en", (key) => {
+    expect(messageAt(fr, key)).not.toBe(messageAt(en, key));
+  });
+});
+
+// Contract of CYR-124 (a Code de parrainage typed at sign-up): the field's label and hint, the
+// message of the check-email screen and the one of the acceptance screen for a code that could not
+// be applied. A key missing from both files fails too.
+describe("Sign-up referral messages", () => {
+  const keys = [
+    "Auth.referralCode",
+    "Auth.referralCodeHint",
+    "Auth.referralNotApplied",
+    "Auth.acceptance.referralNotApplied",
+    "Auth.advantageCode",
+    "Auth.advantageCodeHint",
+    "Auth.advantageNotApplied",
+    "Auth.acceptance.advantageNotApplied",
+    "Auth.errorAdvantageInvalid",
+  ];
+
+  it.each(
+    keys.flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s message for %s", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, key);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+
+  it.each(keys)("has a %s message that differs between fr and en", (key) => {
+    const french = messageAt(fr, key);
+    expect(typeof french).toBe("string");
+    expect(french).not.toBe(messageAt(en, key));
   });
 });

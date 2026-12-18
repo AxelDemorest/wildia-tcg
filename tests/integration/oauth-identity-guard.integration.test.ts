@@ -13,7 +13,11 @@ import {
   cleanup,
   confirmWithoutClick,
   createProviderAccount,
+  createPlayer,
   createSignedUpAccount,
+  acceptedVersionOf,
+  referralCodeOf,
+  setAcceptedVersion,
   linkProviderIdentity,
   signUpPublicly,
   sql,
@@ -21,6 +25,27 @@ import {
 } from "./supabase";
 
 afterAll(cleanup);
+
+/** Gives `refereeId` a Parrainage to a new player, through the attach function (service role). */
+async function referredByANewPlayer(refereeId: string): Promise<string> {
+  const referrer = await createPlayer();
+  const { data, error } = await admin.rpc("attach_referral", {
+    p_user_id: refereeId,
+    p_code: await referralCodeOf(referrer.id),
+  });
+  expect(error).toBeNull();
+  expect(data).toBe(true);
+  return referrer.id;
+}
+
+async function referralsOf(refereeId: string) {
+  const { data, error } = await admin
+    .from("referrals")
+    .select("referrer_id")
+    .eq("referee_id", refereeId);
+  expect(error).toBeNull();
+  return data;
+}
 
 function identitiesOf(userId: string): string[] {
   return sql<{ provider: string }>(
@@ -82,6 +107,56 @@ describe("OAuth identity on an account with a password (R2)", () => {
     linkProviderIdentity(account.id, "google");
 
     expect(identitiesOf(account.id)).toEqual(["email", "google"]);
+  });
+});
+
+describe("legal acceptance when a provider identity is linked to a password account", () => {
+  // B2 (account never confirmed): the address may belong to someone else, who must accept anew.
+  it("deletes the recorded acceptance when a Discord identity is linked to an unconfirmed account", async () => {
+    const account = await createSignedUpAccount({ confirmed: false });
+    await setAcceptedVersion(account.id, "2026-01-01");
+
+    linkProviderIdentity(account.id, "discord");
+
+    expect(identitiesOf(account.id)).toContain("discord");
+    expect(await acceptedVersionOf(account.id)).toBeNull();
+  });
+
+  // Guards the condition: deleting without checking email_confirmed_at turns it red.
+  it("keeps the recorded acceptance when a Google identity is linked to a confirmed account (B1)", async () => {
+    const account = await createSignedUpAccount({ confirmed: true });
+    await setAcceptedVersion(account.id, "2026-01-01");
+
+    linkProviderIdentity(account.id, "google");
+
+    expect(identitiesOf(account.id)).toContain("google");
+    expect(await acceptedVersionOf(account.id)).toBe("2026-01-01");
+  });
+});
+
+describe("Parrainage when a provider identity is linked to a password account", () => {
+  // B2 (account never confirmed): the address may belong to someone else, who did not choose
+  // the Parrain.
+  it("forgets the Parrainage of an unconfirmed account when a Discord identity is linked to it", async () => {
+    const account = await createSignedUpAccount({ confirmed: false });
+    await referredByANewPlayer(account.id);
+    expect(await referralsOf(account.id)).toHaveLength(1);
+
+    linkProviderIdentity(account.id, "discord");
+
+    expect(identitiesOf(account.id)).toContain("discord");
+    expect(await referralsOf(account.id)).toEqual([]);
+  });
+
+  // Guards the condition: deleting without checking email_confirmed_at turns it red.
+  it("keeps the Parrainage of a confirmed account when a Google identity is linked to it (B1)", async () => {
+    const account = await createSignedUpAccount({ confirmed: true });
+    const referrerId = await referredByANewPlayer(account.id);
+
+    linkProviderIdentity(account.id, "google");
+
+    expect(identitiesOf(account.id)).toContain("google");
+    expect(await referralsOf(account.id)).toEqual([{ referrer_id: referrerId }]);
   });
 });
 

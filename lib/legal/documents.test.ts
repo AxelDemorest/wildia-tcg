@@ -23,8 +23,12 @@ function bodyOf(slug: string, locale: AppLocale): string {
 
 describe("the content of the new legal documents", () => {
   it.each([
-    ["privacy", "fr", ["Supabase", "Vercel", "Google", "Discord", PUBLISHER.rgpdEmail]],
-    ["privacy", "en", ["Supabase", "Vercel", "Google", "Discord", PUBLISHER.rgpdEmail]],
+    [
+      "privacy",
+      "fr",
+      ["Supabase", "Vercel", "Google", "Discord", "parrainage", PUBLISHER.rgpdEmail],
+    ],
+    ["privacy", "en", ["Supabase", "Vercel", "Google", "Discord", "referral", PUBLISHER.rgpdEmail]],
     ["terms", "fr", ["boutique boosters", "pièces", "16", PUBLISHER.contentReportEmail]],
     ["terms", "en", ["booster shop", "coins", "16", PUBLISHER.contentReportEmail]],
     ["credits", "fr", ["Wikipédia", "CC BY-SA", "Wikidata", "Pixabay"]],
@@ -32,9 +36,9 @@ describe("the content of the new legal documents", () => {
     [
       "draw-transparency",
       "fr",
-      ["fenêtre boutique", "offre boutique", "emplacement", "pièces", "180"],
+      ["fenêtre boutique", "offre boutique", "emplacement", "pièces", "600"],
     ],
-    ["draw-transparency", "en", ["coins", "180"]],
+    ["draw-transparency", "en", ["coins", "600"]],
   ] as [string, AppLocale, string[]][])(
     "the %s body in %s mentions %j",
     (slug, locale, expected) => {
@@ -44,13 +48,19 @@ describe("the content of the new legal documents", () => {
   );
 });
 
+describe("the privacy policy's description of the salon", () => {
+  it("no longer calls the chat a simple décoration that keeps no message", () => {
+    expect(bodyOf("privacy", "fr")).not.toContain("simple décoration");
+  });
+});
+
 // The fixed prose states no figure that Paramètres du jeu can change: the only number it writes
-// is the 180 s of the shop window, and it has no percentage (the chances are in the dynamic part).
+// is the 600 s of the shop window, and it has no percentage (the chances are in the dynamic part).
 describe("the draw transparency prose", () => {
-  it.each(LOCALES)("writes no number but 180 and no percentage in %s", (locale) => {
+  it.each(LOCALES)("writes no number but 600 and no percentage in %s", (locale) => {
     const body = bodyOf("draw-transparency", locale);
     const numbers = [...body.matchAll(/\d+/g)].map((match) => match[0]);
-    expect(numbers.filter((number) => number !== "180")).toEqual([]);
+    expect(numbers.filter((number) => number !== "600")).toEqual([]);
     expect(body).not.toContain("%");
   });
 });

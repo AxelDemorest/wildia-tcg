@@ -1,14 +1,23 @@
 import { expect, test, type Page } from "./fixtures";
 import {
+  PRODUCT_BOOSTER_SLUGS,
+  PRODUCT_RARITY_WEIGHTS,
+} from "../lib/boosters/product-rarity-weights";
+import {
   addTeamMember,
   admin,
   boosterBySlug,
   cleanup,
   createPlayer,
   economyConfigValue,
+  PRODUCT_BOOSTER_COST,
+  PRODUCT_BOOSTER_SHOP_WEIGHT,
+  rarityWeightsList,
   setBoosterDefinition,
   setEconomyConfigValue,
+  setProductBoosterDefinitions,
   type Player,
+  uniqueName,
 } from "../tests/integration/supabase";
 
 // The settings page of the espace administration (CYR-117): a super administrator changes the
@@ -54,9 +63,12 @@ const EN_RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
 
 type BoosterSnapshot = Awaited<ReturnType<typeof boosterBySlug>>;
 
-/** Every value of the two real boosters, to put them back (they are global to the database). */
+/** Every value of the product boosters, to put them back (they are global to the database). */
 async function snapshotBoosters() {
-  return { standard: await boosterBySlug("standard"), premium: await boosterBySlug("premium") };
+  const entries = await Promise.all(
+    PRODUCT_BOOSTER_SLUGS.map(async (slug) => [slug, await boosterBySlug(slug)] as const),
+  );
+  return Object.fromEntries(entries) as Record<(typeof PRODUCT_BOOSTER_SLUGS)[number], BoosterSnapshot>;
 }
 
 async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<void> {
@@ -69,22 +81,15 @@ async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<vo
   });
 }
 
-/** The values of the validated mockup (Standard 150 coins, weight 70; Premium 500, weight 30). */
+async function putAllBoostersBack(
+  original: Awaited<ReturnType<typeof snapshotBoosters>>,
+): Promise<void> {
+  await Promise.all(PRODUCT_BOOSTER_SLUGS.map((slug) => putBoosterBack(slug, original[slug])));
+}
+
+/** Product booster defaults from migrations (weights sum to 100). */
 async function setMockupValues(): Promise<void> {
-  await setBoosterDefinition("standard", {
-    costCoins: 150,
-    slots: 5,
-    shopWeight: 70,
-    isActive: true,
-    rarityWeights: { common: 55, uncommon: 28, rare: 12, epic: 4, legendary: 1, mythic: 0 },
-  });
-  await setBoosterDefinition("premium", {
-    costCoins: 500,
-    slots: 5,
-    shopWeight: 30,
-    isActive: true,
-    rarityWeights: { common: 35, uncommon: 30, rare: 20, epic: 10, legendary: 5, mythic: 0 },
-  });
+  await setProductBoosterDefinitions();
 }
 
 /** How many history rows an author wrote: a refused change writes none. */
@@ -101,7 +106,8 @@ const NO_BOOSTER_LEFT =
   "Au moins un booster doit rester actif, avec un poids boutique supérieur à 0.";
 
 test("a super administrator changes the farm multiplier", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staffName = uniqueName("Chef E2E");
+  const staff = await createPlayer({ display_name: staffName });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const m0 = await economyConfigValue("farm_global_multiplier");
@@ -142,7 +148,7 @@ test("a super administrator changes the farm multiplier", async ({ page }) => {
     const first = page.getByRole("table").locator("tbody tr").first();
     const cells = first.locator("td, th");
     await expect(cells.nth(0)).toHaveText(/^\d{1,2} \S+ \d{4}, \d{2}:\d{2}$/, { timeout: 20_000 });
-    await expect(cells.nth(1)).toHaveText("Chef E2E");
+    await expect(cells.nth(1)).toHaveText(staffName);
     await expect(cells.nth(2)).toHaveText("Multiplicateur du farm");
     await expect(cells.nth(3)).toHaveText(frNumber(m0));
     await expect(cells.nth(4)).toHaveText(frNumber(m1));
@@ -166,7 +172,8 @@ async function arrangeMultiplierChange(authorId: string, to: number): Promise<vo
 const firstRow = (page: Page) => page.getByRole("table").locator("tbody tr").first();
 
 test("a super administrator restores a change after confirming", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staffName = uniqueName("Chef E2E");
+  const staff = await createPlayer({ display_name: staffName });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const m0 = await economyConfigValue("farm_global_multiplier");
@@ -205,7 +212,7 @@ test("a super administrator restores a change after confirming", async ({ page }
     await expect(restored.nth(2)).toContainText("Restauration");
     await expect(restored.nth(3)).toHaveText(frNumber(m1));
     await expect(restored.nth(4)).toHaveText(frNumber(m0));
-    await expect(restored.nth(1)).toHaveText("Chef E2E");
+    await expect(restored.nth(1)).toHaveText(staffName);
 
     const arranged = page.getByRole("table").locator("tbody tr").nth(1).locator("td, th");
     await expect(arranged.nth(2)).toContainText("Multiplicateur du farm");
@@ -218,7 +225,7 @@ test("a super administrator restores a change after confirming", async ({ page }
 });
 
 test("a moderator has no Paramètres entry and is sent to the admin home", async ({ page }) => {
-  const moderator = await createPlayer({ display_name: "Modo E2E" });
+  const moderator = await createPlayer({ display_name: uniqueName("Modo E2E") });
   await addTeamMember(moderator.id, "moderator");
   await signIn(page, moderator);
 
@@ -243,7 +250,7 @@ test("a moderator has no Paramètres entry and is sent to the admin home", async
 test("an out-of-bounds multiplier is refused; the Boutique card saves the emplacements", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const m0 = await economyConfigValue("farm_global_multiplier");
@@ -289,7 +296,7 @@ test("an out-of-bounds multiplier is refused; the Boutique card saves the emplac
 });
 
 test("on a phone and in English", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const m0 = await economyConfigValue("farm_global_multiplier");
@@ -382,7 +389,7 @@ test("on a phone and in English", async ({ page }) => {
 });
 
 test("a super administrator changes the Premium price, then restores it", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const before = await boosterBySlug("premium");
@@ -432,7 +439,7 @@ test("a super administrator changes the Premium price, then restores it", async 
 test("the Boosters section shows the mockup's values, and saving a card updates the totals and the history", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
@@ -453,14 +460,34 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
       .getByRole("article")
       .getByRole("heading", { level: 3 })
       .allTextContents();
-    expect(headings).toEqual(["Standard", "Premium"]);
+    expect(headings).toEqual(["Standard", "Premium", "Élite", "Prestige", "Apex", "Relique"]);
 
     const standard = boosterCard(page, "Standard");
     const premium = boosterCard(page, "Premium");
-    const mockup = [
-      { card: standard, price: "150", weight: "70", chances: [55, 28, 12, 4, 1, 0], share: "70" },
-      { card: premium, price: "500", weight: "30", chances: [35, 30, 20, 10, 5, 0], share: "30" },
-    ];
+    const shopWeightTotal = PRODUCT_BOOSTER_SLUGS.reduce(
+      (sum, slug) => sum + PRODUCT_BOOSTER_SHOP_WEIGHT[slug],
+      0,
+    );
+    const boosterTitles: Record<(typeof PRODUCT_BOOSTER_SLUGS)[number], string> = {
+      standard: "Standard",
+      premium: "Premium",
+      elite: "Élite",
+      prestige: "Prestige",
+      apex: "Apex",
+      relic: "Relique",
+    };
+    const mockup = PRODUCT_BOOSTER_SLUGS.map((slug) => ({
+      card:
+        slug === "standard"
+          ? standard
+          : slug === "premium"
+            ? premium
+            : boosterCard(page, boosterTitles[slug]),
+      price: String(PRODUCT_BOOSTER_COST[slug]),
+      weight: String(PRODUCT_BOOSTER_SHOP_WEIGHT[slug]),
+      chances: rarityWeightsList(PRODUCT_RARITY_WEIGHTS[slug]),
+      share: frShare(PRODUCT_BOOSTER_SHOP_WEIGHT[slug], shopWeightTotal),
+    }));
     for (const { card: booster, price, weight, chances, share } of mockup) {
       await expect(booster.getByRole("switch", { name: "Actif" })).toHaveAttribute(
         "aria-checked",
@@ -473,7 +500,7 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
         "5",
       );
       await expect(booster.getByRole("spinbutton", { name: "Poids boutique" })).toHaveValue(weight);
-      await expect(booster.getByText(`${share} % des emplacements`)).toBeVisible();
+      await expect(booster.getByText(`${share} des emplacements`)).toBeVisible();
       // Each chance's percentage is the description of its field.
       const total = chances.reduce((sum, chance) => sum + chance, 0);
       for (const [index, label] of FR_RARITIES.entries()) {
@@ -484,7 +511,7 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
       await expect(booster.getByText("Total des chances : 100")).toBeVisible();
     }
 
-    // Standard: 6 cards, Rare 12 -> 20, switched off.
+    // Standard: 6 cards, Rare 9 -> 20, switched off.
     await standard.getByRole("spinbutton", { name: "Cartes par booster" }).fill("6");
     await standard.getByRole("spinbutton", { name: "Rare", exact: true }).fill("20");
     await standard.getByRole("switch", { name: "Actif" }).click();
@@ -498,21 +525,21 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
         isActive: false,
         rarityWeights: { rare: 20 },
       });
-    // The total and the percentages follow the values saved: 55 + 28 + 20 + 4 + 1 = 108.
-    await expect(standard.getByText("Total des chances : 108")).toBeVisible({ timeout: 20_000 });
+    // The total and the percentages follow the values saved: 63 + 27.5 + 20 + 0.4 + 0.08 + 0.02 = 111.
+    await expect(standard.getByText("Total des chances : 111")).toBeVisible({ timeout: 20_000 });
     await expect(
       standard.getByRole("spinbutton", { name: "Rare", exact: true }),
-    ).toHaveAccessibleDescription(frShare(20, 108));
+    ).toHaveAccessibleDescription(frShare(20, 111));
     await expect(
       standard.getByRole("spinbutton", { name: "Commune", exact: true }),
-    ).toHaveAccessibleDescription(frShare(55, 108));
+    ).toHaveAccessibleDescription(frShare(63, 111));
     await expect(standard.getByRole("switch", { name: "Actif" })).toHaveAttribute(
       "aria-checked",
       "false",
     );
-    // A booster that is off leaves the emplacements to the others.
-    await expect(standard.getByText("0 % des emplacements")).toBeVisible();
-    await expect(premium.getByText("100 % des emplacements")).toBeVisible();
+    // A booster that is off leaves the emplacements to the others (weights sum 376).
+    await expect(standard.getByText(`${frShare(0, 376)} des emplacements`)).toBeVisible();
+    await expect(premium.getByText(`${frShare(250, 376)} des emplacements`)).toBeVisible();
 
     const rows = page.getByRole("table").locator("tbody tr");
     const rowOf = (label: string) =>
@@ -520,20 +547,19 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
     const cells = (label: string) => rowOf(label).first().locator("td, th");
     await expect(cells("Standard · cartes").nth(3)).toHaveText("5", { timeout: 20_000 });
     await expect(cells("Standard · cartes").nth(4)).toHaveText("6");
-    await expect(cells("Standard · chances Rare").nth(3)).toHaveText("12");
+    await expect(cells("Standard · chances Rare").nth(3)).toHaveText("9");
     await expect(cells("Standard · chances Rare").nth(4)).toHaveText("20");
     await expect(cells("Standard · actif").nth(3)).toHaveText("Oui");
     await expect(cells("Standard · actif").nth(4)).toHaveText("Non");
     // Nothing else changed: no row for the unchanged values.
     expect(await changeCount(staff.id)).toBe(3);
   } finally {
-    await putBoosterBack("standard", original.standard);
-    await putBoosterBack("premium", original.premium);
+    await putAllBoostersBack(original);
   }
 });
 
 test("a refused price is shown under the field, and nothing is written", async ({ page }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
@@ -563,7 +589,7 @@ test("a refused price is shown under the field, and nothing is written", async (
 test("six chances at 0 are refused with a message under the chances, and nothing is written", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
@@ -593,14 +619,17 @@ test("six chances at 0 are refused with a message under the chances, and nothing
 test("the last available booster cannot be switched off: the card says so and nothing is written", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
 
   try {
     await setMockupValues();
-    await setBoosterDefinition("standard", { isActive: false });
+    // Leave Premium alone so switching it off would empty the shop.
+    for (const slug of ["standard", "elite", "prestige", "apex", "relic"] as const) {
+      await setBoosterDefinition(slug, { isActive: false });
+    }
     await page.goto("/fr/admin/settings");
 
     // An inactive booster stays listed, so it can be switched on again.
@@ -619,27 +648,29 @@ test("the last available booster cannot be switched off: the card says so and no
     expect((await boosterBySlug("premium")).isActive).toBe(true);
     expect(await changeCount(staff.id)).toBe(0);
   } finally {
-    await putBoosterBack("standard", original.standard);
-    await putBoosterBack("premium", original.premium);
+    await putAllBoostersBack(original);
   }
 });
 
 test("restoring a value that would empty the shop is refused in the dialog, which stays open", async ({
   page,
 }) => {
-  const staff = await createPlayer({ display_name: "Chef E2E" });
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
   await signIn(page, staff);
   const original = await snapshotBoosters();
 
   try {
     await setMockupValues();
-    // The row "Premium · poids boutique 0 -> 30", then Standard switched off: restoring the row
+    for (const slug of ["elite", "prestige", "apex", "relic"] as const) {
+      await setBoosterDefinition(slug, { isActive: false, shopWeight: 0 });
+    }
+    // The row "Premium · poids boutique 0 -> 250", then Standard switched off: restoring the row
     // would leave no booster available.
     await setBoosterDefinition("premium", { shopWeight: 0 });
     const { error } = await admin.rpc("admin_set_booster_definition", {
       p_slug: "premium",
-      p_changes: { shop_weight: 30 },
+      p_changes: { shop_weight: 250 },
       p_author_id: staff.id,
       p_restored_from: null,
     });
@@ -656,11 +687,10 @@ test("restoring a value that would empty the shop is refused in the dialog, whic
 
     await expect(dialog.getByText(NO_BOOSTER_LEFT)).toBeVisible({ timeout: 20_000 });
     await expect(dialog).toBeVisible();
-    expect((await boosterBySlug("premium")).shopWeight).toBe(30);
+    expect((await boosterBySlug("premium")).shopWeight).toBe(250);
     // Only the row arranged above: the refused restore wrote none.
     expect(await changeCount(staff.id)).toBe(1);
   } finally {
-    await putBoosterBack("standard", original.standard);
-    await putBoosterBack("premium", original.premium);
+    await putAllBoostersBack(original);
   }
 });

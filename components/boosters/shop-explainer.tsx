@@ -66,12 +66,8 @@ export function ShopExplainer() {
       {STEPS.map(({ key, art }) => (
         <li
           key={key}
-          className="relative isolate flex min-h-36 items-center gap-4 overflow-hidden rounded-lg border border-white/[0.06] bg-surface py-4 pl-5 pr-3"
+          className="relative flex min-h-36 items-center gap-4 overflow-hidden rounded-lg bg-white/[0.04] py-4 pl-5 pr-3"
         >
-          <div
-            aria-hidden
-            className="absolute -right-10 top-1/2 -z-10 size-44 -translate-y-1/2 rounded-full bg-brand/15 blur-3xl"
-          />
           <div className="min-w-0 flex-1">
             <h2 className="text-base font-bold text-foreground">{t(`${key}.title`)}</h2>
             <p className="mt-1 text-pretty text-sm leading-relaxed text-muted">{t(`${key}.body`)}</p>

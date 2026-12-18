@@ -121,6 +121,11 @@ L’inscription par e-mail envoie un lien de confirmation ; le lien mène à `/{
    - **Minimum interval between emails** (`max_frequency`) à 60 s.
 4. Tester le SMTP avec un autre mail (réinitialisation de mot de passe : aucun mail de confirmation n’est envoyé tant que « Confirm email » est désactivé), puis activer **Authentication → Sign In / Providers → Email → Confirm email** **en dernier**, et vérifier tout de suite le français et l’anglais avec deux inscriptions.
 
+Le mail du gagnant du concours d’ouverture n’est pas un mail d’authentification : il part de l’application (nodemailer), depuis `contact@wildiatcg.com`, et contient le code avantage choisi par le super administrateur avant le tirage. Il lui faut `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` et `SMTP_PASSWORD`.
+
+- **Production (Vercel)** : l’envoi est actif dès que ces quatre variables sont renseignées.
+- **Local** : ajoute `CONTEST_WINNER_MAIL=true` dans `.env.local` avec les mêmes `SMTP_*`, puis redémarre `npm run dev`. Pour voir le mail sans hébergeur, pointe vers Mailpit : `SMTP_HOST=127.0.0.1`, `SMTP_PORT=54325`, identifiants quelconques (`local` / `local`). L’interface Mailpit est sur http://127.0.0.1:54324 ; le port SMTP 54325 est dans `supabase/config.toml` (après modification : `npx supabase stop && npx supabase start`). Sans `CONTEST_WINNER_MAIL`, le tirage affiche seulement le gagnant.
+
 Détails sécurité : [`docs/security.md`](docs/security.md).
 
 ### Lancer l’app

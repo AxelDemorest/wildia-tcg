@@ -422,9 +422,12 @@ test.describe("with reduced motion", () => {
     const player = await createPlayer();
     await giveCoins(player.id, 1000);
     const premium = await boosterBySlug("premium");
+    const standard = await boosterBySlug("standard");
     const { data: offer, error } = await player.client.rpc("get_booster_shop_offer");
     if (error) throw error;
     await setShopSlot(player.id, Number(offer.window_index), 0, premium.id);
+    // Slot 1 is opened later: a standard one so the 1000 coins always cover both.
+    await setShopSlot(player.id, Number(offer.window_index), 1, standard.id);
     await signIn(page, player);
     await page.goto("/fr/boosters");
 
@@ -504,11 +507,7 @@ test.describe("with reduced motion", () => {
 
     // Opening another emplacement from the shop that carries the notice, then Back: a clean shop.
     expect(new URL(page.url()).searchParams.has("notice")).toBe(true);
-    await page
-      .getByRole("main")
-      .getByRole("button", { name: /^Ouvrir/, disabled: false })
-      .first()
-      .click();
+    await page.getByRole("button", { name: "Ouvrir Booster standard, emplacement 2" }).click();
     await expect(page).toHaveURL(CEREMONY_URL, { timeout: 20_000 });
 
     // A mouse click on the pack opens it at once: the top card shows, still face down.
@@ -523,6 +522,48 @@ test.describe("with reduced motion", () => {
     await expect(page.getByRole("timer")).toBeVisible();
     expect(new URL(page.url()).searchParams.has("notice")).toBe(false);
     await expect(page.getByRole("status")).toHaveCount(0);
+  });
+
+  test("the recap shows at once and stays when reduced motion is turned off", async ({ page }) => {
+    test.setTimeout(180_000);
+    await waitForShopWindowMargin(60);
+
+    const player = await createPlayer();
+    await giveCoins(player.id, 1000);
+    const premium = await boosterBySlug("premium");
+    const { data: offer, error } = await player.client.rpc("get_booster_shop_offer");
+    if (error) throw error;
+    await setShopSlot(player.id, Number(offer.window_index), 0, premium.id);
+    await signIn(page, player);
+    await page.goto("/fr/boosters");
+    await page.getByRole("button", { name: "Ouvrir Booster premium, emplacement 1" }).click();
+    await expect(page).toHaveURL(CEREMONY_URL, { timeout: 20_000 });
+
+    // Enter opens the pack, then turns and sets aside each card in turn.
+    await expect(packButton(page, "premium")).toBeFocused();
+    await page.keyboard.press("Enter");
+    for (let position = 1; position <= premium.slots; position += 1) {
+      await expect(
+        page.getByRole("button", { name: `Retourner la carte ${position} sur ${premium.slots}` }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("button", {
+          name: new RegExp(`^Écarter .+ \\(${position} sur ${premium.slots}\\)$`),
+        }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
+    }
+
+    const heading = page.getByRole("heading", { name: "Récapitulatif de l’ouverture" });
+    await expect(heading).toBeVisible();
+
+    // No retrying assertion: the recap must still be there right after the switch, not once the
+    // glide's 680 ms have passed.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.waitForTimeout(150);
+    expect(await heading.isVisible()).toBe(true);
+    expect(await page.getByRole("button", { name: /^Écarter / }).count()).toBe(0);
   });
 });
 

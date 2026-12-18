@@ -1,20 +1,23 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "./fixtures";
 import { waitForConfirmLink } from "../tests/integration/mailpit";
-import { admin, adoptUserByEmail, cleanup } from "../tests/integration/supabase";
+import { admin, adoptUserByEmail, cleanup, uniqueName } from "../tests/integration/supabase";
 
 test.afterAll(cleanup);
 
-test("a visitor signs up, confirms the e-mail, fills their public profile and sees it on their player page", async ({
+test("a visitor signs up with a pseudo, confirms the e-mail, fills their public profile and sees it on their player page", async ({
   page,
 }) => {
   const email = `test-${randomUUID().slice(0, 8)}@example.test`;
   const password = randomUUID();
+  const pseudo = uniqueName("Testeur E2E");
 
   await test.step("sign up", async () => {
     await page.goto("/fr/signup");
     await page.getByLabel("E-mail").fill(email);
+    await page.getByLabel("Pseudo", { exact: true }).fill(pseudo);
     await page.getByLabel("Mot de passe").fill(password);
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "S'inscrire" }).click();
 
     await expect(
@@ -32,7 +35,8 @@ test("a visitor signs up, confirms the e-mail, fills their public profile and se
     await page.goto(`/fr/players/${userId}/settings`);
     await expect(page).toHaveURL(new RegExp(`/fr/players/${userId}/settings`));
 
-    await page.getByLabel("Pseudo affiché").fill("Testeur E2E");
+    // The pseudo chosen at the sign-up is already there.
+    await expect(page.getByLabel("Pseudo affiché")).toHaveValue(pseudo);
     await page.getByLabel("Bio").fill("Fan de loutres et de pandas.");
     await page.getByLabel("Profil visible par tous").check();
     await page.getByRole("button", { name: "Enregistrer" }).click();
@@ -44,12 +48,12 @@ test("a visitor signs up, confirms the e-mail, fills their public profile and se
     await page.context().clearCookies();
     await page.goto(`/fr/players/${userId}`);
 
-    await expect(page.getByText("Testeur E2E").first()).toBeVisible();
+    await expect(page.getByText(pseudo).first()).toBeVisible();
     await expect(page.getByText("Fan de loutres et de pandas.")).toBeVisible();
   });
   await test.step("open their public collection while signed out", async () => {
     await page.goto(`/fr/players/${userId}/collection`);
-    await expect(page.getByText("Classeur de Testeur E2E")).toBeVisible();
+    await expect(page.getByText(`Classeur de ${pseudo}`)).toBeVisible();
   });
 });
 
@@ -60,7 +64,9 @@ test("signing up in English asks to check the inbox and stores the English local
 
   await page.goto("/en/signup");
   await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Display name", { exact: true }).fill(uniqueName("Tester E2E"));
   await page.getByLabel("Password").fill(randomUUID());
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Sign up" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: /check your inbox/i })).toBeVisible();
@@ -78,7 +84,9 @@ test("an e-mail signup started with a returnTo has no session until the link, wh
 
   await page.goto("/fr/signup?returnTo=%2Ffr%2Fboosters");
   await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Pseudo", { exact: true }).fill(uniqueName("Testeur E2E"));
   await page.getByLabel("Mot de passe").fill(randomUUID());
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "S'inscrire" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: /vérifiez votre boîte/i })).toBeVisible();
@@ -100,6 +108,11 @@ test("an e-mail signup whose hidden returnTo is forged lands on the home after t
   const email = `test-${randomUUID().slice(0, 8)}@example.test`;
 
   await page.goto("/fr/signup?returnTo=%2Ffr%2Fboosters");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Pseudo", { exact: true }).fill(uniqueName("Testeur E2E"));
+  await page.getByLabel("Mot de passe").fill(randomUUID());
+  // Ticking the box re-renders the form, which would put the hidden field back: forge it last.
+  await page.getByRole("checkbox").check();
   // The e-mail form is the one holding the password field.
   const emailForm = page.locator("form").filter({ has: page.getByLabel("Mot de passe") });
   await emailForm
@@ -107,8 +120,6 @@ test("an e-mail signup whose hidden returnTo is forged lands on the home after t
     .evaluate((input: HTMLInputElement) => (input.value = "//evil.com"), undefined, {
       timeout: 5_000,
     });
-  await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Mot de passe").fill(randomUUID());
   await page.getByRole("button", { name: "S'inscrire" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: /vérifiez votre boîte/i })).toBeVisible();

@@ -17,6 +17,27 @@ export const COMING_SOON_COLUMN_MIN_ITEMS = 24;
 /** Where each column starts in its deck, so the four strips are not aligned. */
 export const COMING_SOON_COLUMN_PHASES = [0, 0.27, 0.51, 0.73] as const;
 
+/** Deterministic [0, 1) generator so the wall matches between SSR and hydration. */
+export function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(1_664_525, state) + 1_013_904_223) >>> 0;
+    return state / 0x1_0000_0000;
+  };
+}
+
+/** Stable seed from catalogue ids so the wall layout is fixed until the catalogue changes. */
+export function catalogWallSeed(cards: readonly { id: string }[]): number {
+  let hash = 2_166_136_261;
+  for (const card of cards) {
+    for (let index = 0; index < card.id.length; index += 1) {
+      hash ^= card.id.charCodeAt(index);
+      hash = Math.imul(hash, 16_777_619);
+    }
+  }
+  return hash >>> 0;
+}
+
 /** `random` returns a number in [0, 1), the same contract as `Math.random`. */
 export function shuffle<T>(items: readonly T[], random: () => number = Math.random): T[] {
   const copy = items.slice();

@@ -100,9 +100,11 @@ describe("parseBoosterCard", () => {
     });
   });
 
-  it.each(CARD_RARITIES.flatMap((rarity) => ["0", "1000"].map((raw) => [rarity, raw] as const)))(
-    "accepts the %s chance %s",
-    (rarity, raw) => {
+  it.each(
+    CARD_RARITIES.flatMap((rarity) =>
+      ["0", "1000", "0.3", "0,5"].map((raw) => [rarity, raw] as const),
+    ),
+  )("accepts the %s chance %s", (rarity, raw) => {
       // Another rarity stays positive: the card has a positive chance either way.
       const base = rarity === "common" ? "uncommon" : "common";
       const result = parseBoosterCard({
@@ -110,7 +112,8 @@ describe("parseBoosterCard", () => {
         rarityWeights: { ...cardWithChance(rarity, raw).rarityWeights, [base]: "1" },
       });
 
-      expect(result.ok && result.values.rarityWeights[rarity]).toBe(Number(raw));
+      const expected = raw.includes(",") ? Number(raw.replace(",", ".")) : Number(raw);
+      expect(result.ok && result.values.rarityWeights[rarity]).toBe(expected);
     },
   );
 
@@ -162,7 +165,36 @@ describe("parseBoosterCard", () => {
         costCoins: "out_of_range",
         slots: "out_of_range",
         shopWeight: "out_of_range",
-        rarityWeights: { rare: "out_of_range", epic: "out_of_range" },
+        rarityWeights: { rare: "out_of_range" },
+      },
+    });
+  });
+
+  it("reads decimal chances", () => {
+    const result = parseBoosterCard({
+      ...validCard,
+      rarityWeights: {
+        ...validCard.rarityWeights,
+        legendary: "0.1",
+        mythic: "0,3",
+      },
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      values: {
+        costCoins: 450,
+        slots: 5,
+        shopWeight: 30,
+        isActive: true,
+        rarityWeights: {
+          common: 35,
+          uncommon: 30,
+          rare: 20,
+          epic: 10,
+          legendary: 0.1,
+          mythic: 0.3,
+        },
       },
     });
   });

@@ -86,30 +86,40 @@
     "faq": "FAQ",
     "rules": "How to play",
     "language": "Language",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "close": "Close",
+    "notificationsMenu": {
+      "tabs": {
+        "all": "All",
+        "following": "Following",
+        "archive": "Archive"
+      },
+      "markAllRead": "Mark all as read",
+      "viewAll": "View all notifications",
+      "empty": "No notifications yet."
+    }
   },
   "Chat": {
     "title": "English chat",
     "label": "Player chat",
-    "rarePull": "{rarity} pull",
-    "perHour": "/ h",
+    "feedLabel": "Chat messages",
     "placeholder": "Type a message…",
     "send": "Send",
-    "m1_user": "Lynx_Nomad",
-    "m1_text": "three boosters in a row and no rare… the savanna hates me",
-    "m2_user": "mara.wild",
-    "m2_text": "the red panda looks so good in person 😍",
-    "m3_user": "Okapi42",
-    "m3_text": "anyone seen a mythic this week?",
-    "m4_user": "SelvaJo",
-    "m4_text": "gg on that pull!!",
-    "m5_user": "fennec_fan",
-    "m5_text": "tip: keep your duplicates, they farm too",
-    "m6_user": "RedIbis",
-    "m6_text": "4 species left to finish the Arctic page",
-    "m7_user": "Taiga",
-    "m7_text": "the new card back is amazing",
-    "pullUser": "Koalaa"
+    "loginToWrite": "Sign in to write",
+    "error": {
+      "empty": "Write a message before sending.",
+      "too_long": "Your message is over 500 characters.",
+      "invalid_chars": "Your message contains a character that is not allowed (line break, tab…).",
+      "invalid": "Invalid message.",
+      "unauthenticated": "Sign in to write in the chat.",
+      "rate_limited": "Too many messages: wait a minute.",
+      "failed": "The message could not be sent. Try again."
+    },
+    "pull": {
+      "title": "{rarity} pull",
+      "quantity": "×{count}",
+      "perHour": "/ h"
+    }
   },
   "Economy": {
     "currencyShort": "coins",
@@ -120,6 +130,17 @@
     "justFarmed": "+{amount} coins since your last visit"
   },
   "Auth": {
+    "displayName": "Display name",
+    "referralCode": "Referral code (optional)",
+    "referralCodeHint": "Did a friend give you their code? Enter it: you get 150 coins after your first booster opening.",
+    "referralNotApplied": "The referral code you entered was not recognized: your account is created without a referral.",
+    "advantageCode": "Advantage code (optional)",
+    "advantageCodeHint": "A code other than a referral? Enter it: the advantage is added when the account is created.",
+    "advantageNotApplied": "The advantage code you entered could not be used: your account is created without that advantage.",
+    "errorAdvantageInvalid": "This advantage code is not valid. Correct it, or leave the field empty.",
+    "errorDisplayNameInvalid": "The display name must be 1 to 40 characters long.",
+    "errorDisplayNameReserved": "This display name is reserved: pick another one.",
+    "errorDisplayNameTaken": "This display name is already taken: pick another one.",
     "email": "Email",
     "password": "Password",
     "loginTitle": "Log in",
@@ -140,6 +161,7 @@
     "resendFailed": "Sending the link failed. Try again in a moment.",
     "errorEmailNotConfirmed": "Your password is right, but the address is not confirmed yet: confirm your address with the link we sent by e-mail.",
     "errorSignUpFailed": "Signing up failed. Try again in a moment.",
+    "errorTermsRequired": "Tick the box to sign up: you must accept the Terms of use and the Privacy policy.",
     "errorRateLimited": "Too many attempts. Wait a minute and try again.",
     "oauthError": {
       "access_denied": "You declined access to your account. Try again or use your e-mail.",
@@ -147,6 +169,23 @@
       "account_refused": "Sign-in refused: your e-mail is not verified with that service, or an account with a password already uses this address. Log in with your e-mail and password.",
       "link_expired": "Log in with your e-mail and password: if the address is still waiting for its confirmation, you can get a new link.",
       "failed": "Signing in failed. Try again."
+    },
+    "acceptTermsAge": "The game is intended for people aged 16 and over.",
+    "acceptTermsHint": "Tick the box to continue.",
+    "acceptTerms": "I accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>",
+    "acceptance": {
+      "title": "Before you play",
+      "newAccount": "Your player account is created. To play, accept the Terms of use and the Privacy policy.",
+      "referralNotApplied": "The referral code you entered could not be used: your account is created without a referral.",
+      "advantageNotApplied": "The advantage code you entered could not be used: your account is created without that advantage.",
+      "updated": "The Terms of use or the Privacy policy have changed. The new version applies from {date}. To keep playing, accept both texts.",
+      "submit": "Accept and continue",
+      "error": {
+        "terms_required": "Tick the box to continue: you must accept the Terms of use and the Privacy policy.",
+        "unauthenticated": "Your session has expired. Log in again.",
+        "failed": "Saving failed. Try again in a moment."
+      },
+      "signOut": "Log out"
     }
   },
   "Catalog": {
@@ -184,6 +223,46 @@
       "EX": "Extinct",
       "DD": "Data Deficient",
       "NE": "Not Evaluated"
+    },
+    "report": {
+      "open": "Report",
+      "title": "Report",
+      "intro": "Tell us what is wrong with this card's content.",
+      "section": "Report",
+      "reasonsLabel": "Reasons",
+      "reasons": {
+        "image_framing": "Badly framed image",
+        "wrong_animal": "Wrong animal",
+        "false_description": "Wrong description",
+        "other": "Other"
+      },
+      "reasonHint": {
+        "image_framing": "The illustration is cropped or off-centre",
+        "wrong_animal": "The photo does not show this species",
+        "false_description": "The text does not match the animal",
+        "other": "A problem outside the other reasons"
+      },
+      "commentLabel": "Comment",
+      "commentOptional": "Optional",
+      "commentRequired": "Required for “Other”",
+      "commentPlaceholder": "What you noticed",
+      "cancel": "Cancel",
+      "submit": "Send report",
+      "pending": "Sending…",
+      "thanksTitle": "Thank you",
+      "thanks": "Your report was sent. The team has been told.",
+      "close": "Close",
+      "alreadyOpen": "You already have an open report on this card.",
+      "loginCta": "Sign in to report a content problem.",
+      "loginAction": "Sign in",
+      "error": {
+        "unauthorized": "Sign in to send a report.",
+        "rate_limited": "You have reached the report limit. Try again in 24 hours.",
+        "already_open": "You already have an open report on this card.",
+        "not_found": "This card is no longer in the catalogue.",
+        "validation_error": "Choose at least one reason. A comment is required for “Other” and cannot exceed 500 characters.",
+        "failed": "The report could not be sent. Try again in a moment."
+      }
     }
   },
   "Collection": {
@@ -265,6 +344,22 @@
       "premium": {
         "name": "Premium booster",
         "short": "Premium"
+      },
+      "elite": {
+        "name": "Elite booster",
+        "short": "Elite"
+      },
+      "prestige": {
+        "name": "Prestige booster",
+        "short": "Prestige"
+      },
+      "apex": {
+        "name": "Apex booster",
+        "short": "Apex"
+      },
+      "relic": {
+        "name": "Relic booster",
+        "short": "Relic"
       }
     },
     "error": {
@@ -298,6 +393,17 @@
   "DevCards": {
     "title": "Card chrome",
     "subtitle": "One card per rarity, front and back. Local development only."
+  },
+  "Referral": {
+    "title": "Your referral code",
+    "advantage": "Your friend enters this code when signing up. After their first opening of a booster, you get 100 coins and they get 150.",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "copyFailed": "Could not copy the code: select it and copy it by hand.",
+    "referrerPendingLabel": "Pending friends",
+    "referrerRewardedLabel": "Rewarded friends",
+    "refereeStatusPending": "The referral code you entered when signing up is taken into account: you will get 150 coins at your first opening of a booster.",
+    "refereeStatusSettled": "You received the 150 coins of your referral."
   },
   "AccountDeletion": {
     "title": "Delete my player account",
@@ -334,6 +440,30 @@
     "bannerUploading": "Uploading…",
     "bannerSaved": "Banner updated.",
     "bannerPreview": "Banner preview",
+    "pseudoBanner": {
+      "title": "Choose a display name",
+      "message": "Without one, you show up as “Player” across the site.",
+      "cta": "Choose my display name"
+    },
+    "advantage": {
+      "title": "Advantage code",
+      "hint": "Enter a code to receive coins or cards.",
+      "label": "Code",
+      "submit": "Activate",
+      "pending": "Activating…",
+      "grantedCoins": "You received {count} coins.",
+      "grantedCards": "You received {count} cards, added to your binder.",
+      "error": {
+        "invalid": "This advantage code is not valid.",
+        "unknown": "This advantage code is unknown.",
+        "inactive": "This advantage code is no longer active.",
+        "exhausted": "This advantage code has already been used.",
+        "already_redeemed": "You have already used this advantage code.",
+        "rate_limited": "Too many attempts. Wait a minute and try again.",
+        "unauthenticated": "Your session has expired. Log in again.",
+        "failed": "Activation failed. Try again in a moment."
+      }
+    },
     "anonymousName": "Player",
     "noBio": "This player has not written a bio yet.",
     "editProfile": "Edit my profile",
@@ -369,12 +499,16 @@
         "collection": "Collection",
         "showcase": "Showcase",
         "stats": "Stats",
+        "referral": "Referral",
         "settings": "Settings"
       }
     },
     "error": {
       "invalid": "Invalid input.",
       "featured_not_owned": "You must own the selected showcase card.",
+      "display_name_taken": "This display name is already taken: pick another one.",
+      "display_name_reserved": "This display name is reserved: pick another one.",
+      "display_name_required": "Your display name can't be empty.",
       "showcase_not_owned": "You must own every card selected in the showcase.",
       "failed": "Could not save profile."
     },
@@ -383,6 +517,11 @@
       "too_large": "File too large (max 2 MB).",
       "invalid_type": "Unsupported format.",
       "failed": "Upload failed."
+    },
+    "privatePage": {
+      "title": "This profile is private",
+      "body": "This player has chosen not to show their profile.",
+      "back": "Back to home"
     }
   },
   "Legal": {
@@ -412,7 +551,7 @@
     "contestSubmit": "Enter",
     "contestSubmitting": "Sending…",
     "contestSuccess": "You’re in, good luck!",
-    "contestNote": "Email used only for this contest, no account created. If you win, an email code lets you claim the card when you sign up. <link>Contest privacy policy</link>",
+    "contestNote": "Email used only for this contest, no account created. If you win, an email gives you an advantage code for the card. <link>Contest privacy policy</link>",
     "legalNoticeLink": "Legal notice",
     "contestPrivacyLink": "Contest privacy policy",
     "cookiesLink": "Cookie policy",
@@ -421,7 +560,12 @@
     "contestErrorRateLimited": "Too many attempts. Please wait a minute.",
     "contestErrorAlreadyEntered": "An entry from this connection is already registered.",
     "contestErrorFailed": "Couldn’t register your entry right now. Please try again later.",
-    "notice": "Every card reveals a species to discover, collect them and dive into the secrets of wildlife."
+    "notice": "Every card reveals a species to discover, collect them and dive into the secrets of wildlife.",
+    "staffBanner": {
+      "title": "Coming-soon mode on",
+      "message": "The public sees the waiting page; only super administrators see the site.",
+      "cta": "Manage"
+    }
   },
   "Maintenance": {
     "title": "WILDIA TCG — Maintenance",
@@ -442,9 +586,12 @@
     "nav": {
       "home": "Home",
       "accounts": "Account registry",
+      "boosters": "Boosters",
       "contest": "Launch contest",
       "settings": "Settings",
       "cards": "Card art",
+      "reports": "Reports",
+      "advantageCodes": "Advantage codes",
       "backToSite": "Back to site",
       "signOut": "Log out"
     },
@@ -523,6 +670,11 @@
         "granted": "{amount} coins added to {name}."
       }
     },
+    "boosters": {
+      "title": "Booster preview",
+      "subtitle": "Every booster, at rest, on the shop background.",
+      "loadFailed": "Prices could not be loaded. The packs are still shown."
+    },
     "cards": {
       "title": "Re-centre card art",
       "subtitle": "Click the photo where the animal's head is: the card preview follows.",
@@ -544,12 +696,85 @@
         "enteredAt": "Entered",
         "empty": "No one has entered yet."
       },
+      "draw": {
+        "title": "Winner",
+        "helpHeld": "Choose the advantage code, then draw one entry, once. Until sending is enabled, the winner is shown and no email is sent.",
+        "helpSending": "Choose the advantage code, then draw one entry, once. The email is sent from contact@wildiatcg.com.",
+        "draw": "Draw a winner",
+        "drawing": "Drawing…",
+        "mailSent": "An email was sent to them from contact@wildiatcg.com.",
+        "mailHeld": "The winner is shown; sending is off (not production and no CONTEST_WINNER_MAIL).",
+        "mailPending": "The winner is drawn. The email has not been sent yet.",
+        "mailFailed": "The winner is drawn, but the email was not sent. Try again.",
+        "mailUnconfigured": "The winner is drawn. Set SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASSWORD.",
+        "empty": "No one has entered, so there is no one to draw.",
+        "failed": "The draw failed. Try again in a moment.",
+        "loadFailed": "The winner could not be loaded. Try again in a moment.",
+        "code": "Advantage code",
+        "choose": "Advantage code to send",
+        "choosePlaceholder": "Choose a code",
+        "noCode": "Create an advantage code before the draw.",
+        "codeRequired": "Choose an advantage code before the draw.",
+        "unknownCode": "This advantage code can no longer be used."
+      },
       "pagination": {
         "range": "{count, plural, one {{from}–{to} of {total} entry} other {{from}–{to} of {total} entries}}",
         "page": "Page {page} of {pageCount}",
         "rangeAndPage": "{count, plural, one {{from}–{to} of {total} entry} other {{from}–{to} of {total} entries}} · page {page} of {pageCount}",
         "previous": "Previous",
         "next": "Next"
+      }
+    },
+    "advantageCodes": {
+      "title": "Advantage codes",
+      "subtitle": "A code gives coins or cards. A player activates it on their profile or when they sign up.",
+      "loadFailed": "The advantage codes could not be loaded. Try again in a moment.",
+      "form": {
+        "title": "New code",
+        "help": "Single use: one activation in total. Otherwise: one activation per player.",
+        "code": "Code",
+        "codeHint": "3 to 32 letters, digits or hyphens, with no hyphen at either end.",
+        "usage": "Use",
+        "usageSingle": "Single use",
+        "usagePerPlayer": "Once per player",
+        "reward": "Advantage",
+        "rewardCoins": "Coins",
+        "rewardCards": "Cards",
+        "amount": "Number of coins",
+        "amountUnit": "coins",
+        "card": "Card",
+        "quantity": "Quantity",
+        "addCard": "Add a card",
+        "removeCard": "Remove",
+        "save": "Create the code",
+        "saved": "Code created",
+        "duplicate": "This code already exists.",
+        "unknownCard": "One of the cards no longer exists.",
+        "failed": "Creating the code failed. Try again in a moment.",
+        "codeInvalid": "The code must be 3 to 32 characters: letters, digits and hyphens, with no hyphen at either end.",
+        "amountInvalid": "The number of coins must be a whole number of at least 1.",
+        "cardsInvalid": "Choose at least one card, each only once, with a quantity from 1 to 99.",
+        "noCards": "The catalogue has no card to give."
+      },
+      "table": {
+        "caption": "Advantage codes",
+        "code": "Code",
+        "reward": "Advantage",
+        "usage": "Use",
+        "redemptions": "Activations",
+        "state": "State",
+        "created": "Created",
+        "action": "Action",
+        "coins": "{amount} coins",
+        "single": "Single use",
+        "perPlayer": "Once per player",
+        "active": "Active",
+        "inactive": "Inactive",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "updateFailed": "The change failed. Try again in a moment.",
+        "unknownCard": "Unknown card",
+        "empty": "No advantage code yet."
       }
     },
     "settings": {
@@ -562,6 +787,28 @@
       "loadFailed": "The settings could not be loaded. Try again in a moment.",
       "economy": "Economy",
       "shop": "Shop",
+      "site": {
+        "title": "Site",
+        "coming_soon": {
+          "label": "Coming-soon mode",
+          "help": "On: visitors and players see the waiting page, only super administrators see the site. Legal pages and sign-in stay open. A change applies within 10 seconds.",
+          "on": "On",
+          "off": "Off",
+          "close": {
+            "button": "Close the site",
+            "title": "Close the site to the public?",
+            "text": "Coming-soon mode will be turned on: within 10 seconds, visitors and players will see the waiting page and only super administrators will still see the site. The change will be added to the history.",
+            "confirm": "Close the site"
+          },
+          "open": {
+            "button": "Open the site",
+            "title": "Open the site to everyone?",
+            "text": "Coming-soon mode will be turned off: within 10 seconds, every visitor will see the site. The change will be added to the history.",
+            "confirm": "Open the site"
+          },
+          "restoreText": "Coming-soon mode will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies within 10 seconds and will be added to the history."
+        }
+      },
       "fields": {
         "farm_global_multiplier": {
           "label": "Farm multiplier",
@@ -583,7 +830,7 @@
         "slotShare": "{share} of the slots",
         "chances": "Odds by rarity",
         "chancesTotal": "Total odds: {total}",
-        "chanceOutOfRange": "Odds must be whole numbers between 0 and 1,000.",
+        "chanceOutOfRange": "Each weight must be a number from 0 to 1,000 (use a dot or comma for decimals, up to 4 fractional digits).",
         "noPositiveChance": "At least one rarity must have odds above 0.",
         "noAvailableBooster": "At least one booster must stay active, with a shop weight above 0.",
         "fields": {
@@ -660,6 +907,60 @@
         "title": "Restore this value?",
         "cancel": "Cancel",
         "confirm": "Restore"
+      }
+    },
+    "reports": {
+      "title": "Card reports",
+      "subtitle": "{count, plural, one {{total} report} other {{total} reports}}",
+      "loadFailed": "Reports could not be loaded. Try again in a moment.",
+      "status": {
+        "open": "Open",
+        "resolved": "Resolved",
+        "rejected": "Rejected"
+      },
+      "table": {
+        "caption": "Reports, newest first",
+        "card": "Card",
+        "player": "Player",
+        "reasons": "Reasons",
+        "status": "Status",
+        "createdAt": "Reported",
+        "empty": "No reports.",
+        "noPlayer": "No display name"
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} of {total} report} other {{from}–{to} of {total} reports}}",
+        "page": "Page {page} of {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} of {total} report} other {{from}–{to} of {total} reports}} · page {page} of {pageCount}",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "detail": {
+        "back": "All reports",
+        "notFound": "This report does not exist.",
+        "player": "Player",
+        "locale": "Language",
+        "createdAt": "Reported",
+        "card": "Card page",
+        "openCard": "Open the card",
+        "missingCard": "Card not found",
+        "reasons": "Reasons",
+        "comment": "Comment",
+        "noComment": "No comment.",
+        "note": "Internal note",
+        "notePlaceholder": "What was done, visible to the team only",
+        "noNote": "No note.",
+        "resolve": "Mark as resolved",
+        "pending": "Saving…",
+        "resolved": "This report is resolved.",
+        "rejected": "This report is rejected.",
+        "error": {
+          "forbidden": "Team members only.",
+          "invalid": "The note is too long.",
+          "not_found": "This report no longer exists.",
+          "already_closed": "This report is already closed.",
+          "failed": "The report could not be updated. Try again."
+        }
       }
     }
   }

@@ -82,6 +82,10 @@ _Avoid_: Collection (comme nom d’écran), binder
 Identité affichée d’un compte (nom, bio, bannière, carte vitrine) ; peut être rendu visible aux autres ou gardé privé par le titulaire.
 _Avoid_: Page user, profil compte
 
+**Pseudo** :
+Nom public qu’un joueur choisit lui-même (1 à 40 caractères), unique sans tenir compte de la casse, jamais tiré de son e-mail ; « Joueur » et « Player » sont réservés. Un joueur qui en a un peut le changer mais pas le vider. Un joueur sans pseudo est affiché « Joueur » (« Player » en anglais) et un bandeau, sur tout le site, l’invite à en choisir un.
+_Avoid_: Nom d’utilisateur, display name
+
 **Visibilité du classeur (autres joueurs)** :
 Un visiteur ne peut parcourir le classeur d’un autre joueur (y compris en vitrine 3D) que si le profil de ce titulaire est **public** ; le titulaire accède toujours à son propre classeur, même profil privé.
 _Avoid_: Partage collection, toggle classeur
@@ -93,6 +97,34 @@ _Avoid_: Featured card, carte du profil
 **Monde classeur** :
 Vitrine 3D partagée (même décor pour tous) où flottent les espèces du classeur, disposées en anneaux selon la rareté ; au plus **80** espèces y sont montrées, les plus rares en priorité (carte vitrine réservée), avec indication du total et renvoi vers le classeur 2D. Classeur vide : décor sans cartes et message invitant le titulaire à ouvrir des boosters. Accessible depuis le profil (`Voir le monde classeur`), y compris pour un visiteur non connecté si le profil est public.
 _Avoid_: Binder world, galerie 3D, scène WebGL
+
+## Parrainage
+
+**Code de parrainage** :
+Identifiant opaque et stable d’un **Compte joueur**, généré à la création du compte, non modifiable, destiné à être copié et saisi à l’**Inscription** d’un autre compte. Visible seulement du titulaire sur son **Profil joueur**, avec le texte d’avantage pour le **Parrain** et le **Filleul**. Distinct de tout code lié au **Concours**.
+_Avoid_: Referral code, invite code, code d’invitation, affiliate
+
+**Parrain** :
+Compte joueur dont le **Code de parrainage** a été utilisé lors de l’**Inscription** d’un autre compte.
+_Avoid_: Referrer, sponsor, inviter
+
+**Filleul** :
+Compte joueur qui a saisi un **Code de parrainage** valide à son **Inscription**.
+_Avoid_: Parrainé, referred, invitee, referral
+
+**Parrainage** :
+Lien créé entre un **Parrain** et un **Filleul** à la création du compte du filleul, lorsqu’un code valide a été consommé. Un compte n’a au plus un parrainage en tant que filleul ; l’auto-parrainage est exclu. Les **Pièces** dues au parrain et au filleul ne sont versées au **Journal des pièces** qu’après la première **Ouverture** réussie du filleul.
+_Avoid_: Referral, affiliation, invitation
+
+## Code avantage
+
+**Code avantage** :
+Code choisi par le **super administrateur**, distinct du **code de parrainage**, qu’un joueur saisit dans son **profil joueur** ou à l’**inscription**. Il donne soit un nombre de **pièces**, soit une ou plusieurs **cartes**. Il est à usage unique (une seule activation en tout) ou non (une activation par **compte joueur**). Un code inactif ne s’active plus ; les avantages déjà donnés restent.
+_Avoid_: Code promo, coupon, gift code, code cadeau
+
+**Activation d’un code avantage** :
+Moment où un joueur saisit un **code avantage** encore valable et reçoit tout de suite l’avantage configuré. Les pièces entrent au **journal des pièces** ; les cartes entrent au **classeur**. Un même compte n’active pas deux fois le même code.
+_Avoid_: Redeem, claim, encaissement
 
 ## Signalement et qualité des cartes
 
@@ -119,7 +151,7 @@ Monnaie gagnée en jeu (farming, bonus) et dépensée pour ouvrir des boosters.
 _Avoid_: Crédits, gems, gold
 
 **Journal des pièces** :
-Liste, en ajout seul, de tous les mouvements de pièces d’un compte (farm, achat de booster, ajout de pièces) ; le solde d’un joueur est la somme de son journal. Le joueur lit ses propres lignes.
+Liste, en ajout seul, de tous les mouvements de pièces d’un compte (farm, achat de booster, ajout de pièces, récompenses de **Parrainage**) ; le solde d’un joueur est la somme de son journal. Le joueur lit ses propres lignes.
 _Avoid_: Ledger (libellé métier), historique (réservé aux paramètres), transactions
 
 **Multiplicateur global du farm** :
@@ -155,7 +187,7 @@ Espace où le joueur voit les packs proposés contre des pièces et peut les ouv
 _Avoid_: Catalogue, shop (trop vague)
 
 **Fenêtre boutique** :
-Intervalle de temps global (ex. trois minutes) auquel la vitrine de chaque joueur peut être renouvelée.
+Intervalle de temps global (ex. dix minutes) auquel la vitrine de chaque joueur peut être renouvelée.
 _Avoid_: Rotation (seul), saison
 
 **Offre boutique** :
@@ -169,6 +201,32 @@ _Avoid_: Slot (dans l’UI seulement si besoin)
 **Boutique premium** (futur) :
 Achats en monnaie réelle, séparés de la boutique boosters et du catalogue cartes.
 _Avoid_: IAP shop, store
+
+## Magasin
+
+**Magasin** :
+Espace modulaire où les joueurs achètent et vendent des cartes entre eux en pièces ; distinct de la boutique boosters et de la boutique premium.
+_Avoid_: Shop (trop vague), marketplace (libellé UI)
+
+**Annonce** :
+Offre de vente d’un seul exemplaire d’une espèce, publiée par un joueur avec un prix en pièces et une date de publication ; visible sur l’onglet Achats du magasin.
+_Avoid_: Listing, offre (réservé à l’offre boutique)
+
+**Exemplaire mis en vente** :
+Copie d’une espèce que le vendeur a engagée dans une annonce : elle reste à lui dans le classeur mais ne participe plus au farm jusqu’à vente ou retrait de l’annonce.
+_Avoid_: Réservation (technique), locked
+
+**Transaction (magasin)** :
+Transfert d’un exemplaire et des pièces entre vendeur et acheteur à la suite d’un achat direct au prix affiché ou de l’acceptation d’une offre de négociation ; enregistré dans le journal des pièces des deux comptes et conservé comme fait accompli pour un futur historique des ventes et achats.
+_Avoid_: Échange (réservé au futur échange carte-contre-carte), vente (seul), achat (seul)
+
+**Offre de négociation** :
+Proposition d’un montant en pièces par un acheteur sur une annonce en attente de décision du vendeur ; au plus une offre en attente par annonce et par acheteur.
+_Avoid_: Contre-offre (libellé UI si besoin), bid
+
+**Échange** (futur) :
+Échange de cartes entre joueurs hors simple paiement en pièces sur une annonce ; pas confondu avec une transaction (magasin).
+_Avoid_: Trade (libellé UI), swap
 
 ## Administration (équipe Wildia)
 
@@ -200,9 +258,27 @@ _Avoid_: Ajustement (sans précision), don, cadeau
 Réglages qui valent pour tous les joueurs (multiplicateur global du farm, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
 _Avoid_: Config, settings (libellé métier), réglages admin
 
+**Mode coming soon** :
+État du site où visiteurs et joueurs ne voient que la page d’attente (avec le concours d’ouverture), les pages légales et la connexion. Seul le **super administrateur** voit le site, avec un bandeau qui le rappelle ; il active ou désactive le mode depuis les **paramètres du jeu** (carte « Site »), et le changement entre à l’**historique des paramètres**.
+_Avoid_: Maintenance (écran distinct, réglé par variable d’env), pré-lancement, site fermé (sans précision)
+
 **Historique des paramètres** :
 Trace de chaque changement d’un paramètre du jeu (qui, quand, valeur avant et après), du plus récent au plus ancien ; une ligne peut être **restaurée** après confirmation, ce qui remet sa valeur « Avant » et ajoute elle-même une ligne.
 _Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces)
+
+## Salon
+
+**Salon joueur** :
+Fil de messages public de l’accueil, un par langue d’interface (`fr` et `en`) : tout visiteur le lit, seul un joueur connecté y écrit. Un message garde le pseudo et l’avatar que son auteur avait à l’envoi, et un joueur en envoie au plus 10 par minute.
+_Avoid_: Chat (pour le fil lui-même), forum, messagerie privée
+
+**Annonce de tirage mythique** :
+Entrée du salon écrite par l’ouverture d’un booster, dans le salon de la langue de l’interface du joueur, pour chaque espèce mythique tirée (« ×N » si elle est sortie N fois dans le même tirage). Elle ne se crée pas à la main, ne compte pas dans la limite de messages et garde le pseudo et l’avatar du joueur au moment du tirage.
+_Avoid_: Notification, message système
+
+**Rétention du salon** :
+Durée de conservation du fil du salon : 24 heures. Passé ce délai, une entrée (message ou annonce) n’est plus lisible par personne sauf le serveur, et une purge horaire la supprime définitivement.
+_Avoid_: Archivage, historique du salon
 
 ## Pages légales et concours
 
@@ -219,5 +295,5 @@ Ce qui est fait de l’adresse e-mail d’un participant au concours, qui n’a 
 _Avoid_: Privacy du concours, RGPD concours
 
 **Concours** :
-Jeu promotionnel où un visiteur participe avec sa seule adresse e-mail, sans compte joueur ; chaque concours a sa propre liste de participants. Une même connexion ne participe qu’une fois : l’adresse IP n’est pas gardée, seulement une empreinte, le temps de la participation.
-_Avoid_: Giveaway, tirage au sort (le mode de désignation n’est pas défini ici)
+Jeu promotionnel où un visiteur participe avec sa seule adresse e-mail, sans compte joueur ; chaque concours a sa propre liste de participants. Une même connexion ne participe qu’une fois : l’adresse IP n’est pas gardée, seulement une empreinte, le temps de la participation. Un super administrateur choisit un code avantage, puis désigne le gagnant au hasard parmi les inscrits de ce concours, une seule fois. L’e-mail envoyé à l’adresse inscrite contient ce code (depuis contact@wildiatcg.com) en production ou en local quand l’envoi est activé.
+_Avoid_: Giveaway, tirage (réservé aux boosters)

@@ -18,7 +18,7 @@ Le solde affiché est **toujours** `SUM(currency_ledger.amount)` pour l’utilis
 5. Si `accrued > 0`, insert ledger `farm_accrual` + metadata (`delta_seconds`, `farm_rate_per_sec`).
 6. Met `last_economy_sync_at = now()`.
 
-Pas de cron par joueur : le farm offline est rattrapé au prochain sync.
+Pas de cron par joueur : le farm offline est rattrapé au prochain sync. Le seul cron est la purge horaire du salon (`pg_cron`, CYR-110), qui ne touche ni pièces ni farm.
 
 Le multiplicateur est lu à chaque sync et s’applique à tout `Δt`, le temps écoulé depuis la dernière synchronisation du joueur : un changement vaut donc aussi pour le temps d’avant le changement. Un joueur absent trois jours reçoit ces trois jours au multiplicateur en vigueur à son retour (choix accepté, CYR-117).
 
@@ -43,8 +43,18 @@ Le multiplicateur est lu à chaque sync et s’applique à tout `Δt`, le temps 
 | `booster_purchase` | − achat booster (Sprint 5) |
 | `stripe_purchase` | + achat réel (Sprint 8) |
 | `admin_adjust` | + ajout de pièces par le super administrateur (`admin_grant_coins`, voir `docs/admin.md`) ; `reference_id` = la ligne d’`admin_coin_grants`, `metadata` vide |
+| `referral_reward` | + récompense de **Parrainage** (CYR-125, voir plus bas) : 150 au filleul, 100 au parrain ; `reference_id` = la ligne de `referrals` (jamais l’identifiant de l’autre compte), `metadata` vide |
+| `advantage_code` | + **activation d’un code avantage** qui donne des pièces ; `reference_id` = la ligne d’`advantage_code_redemptions`, `metadata` vide |
 
 Le ledger est **append-only** (triggers bloquent UPDATE/DELETE). Seule exception : la suppression d’un compte efface ses lignes, en cascade.
+
+## Récompenses du Parrainage (ADR 0006)
+
+- La première **Ouverture** réussie d’un filleul règle son Parrainage, dans la transaction de l’ouverture (`private.open_booster_for`, donc par `open_booster_shop_slot` comme par `open_booster_pack`) et après son débit : `referrals.rewarded_at` est posé s’il est encore vide, puis une ligne `referral_reward` de +150 pour le filleul et une de +100 pour le parrain. Le solde que renvoie l’ouverture compte les 150.
+- Une seule fois par Parrainage : les ouvertures suivantes ne versent rien. Un parrain reçoit 100 pour chacun de ses filleuls, sans plafond en v1.
+- Une ouverture refusée (`insufficient_balance` ou un autre refus) ne verse rien ; une ligne de récompense qui ne peut pas s’écrire fait échouer l’ouverture.
+- Parrain supprimé avant le versement (`referrer_id` vide) : seul le filleul est payé.
+- Montants fixes, constantes de la fonction (`c_referee_reward`, `c_referrer_reward`) : ils ne se règlent pas dans les Paramètres du jeu. Le filleul paie sa première ouverture sans le bonus.
 
 ## Boutique boosters
 
@@ -54,7 +64,8 @@ Le ledger est **append-only** (triggers bloquent UPDATE/DELETE). Seule exception
 - Ouvrir un emplacement débite le prix **courant** du booster (pas celui du moment où l’offre a été tirée) et l’emplacement reste **épuisé** jusqu’à la fin de la fenêtre.
 - Refus, sans rien débiter : `window_closed`, `slot_not_found`, `slot_exhausted`, `booster_unavailable` (définition désactivée, y compris après le tirage de l’offre : l’emplacement reste affiché jusqu’à la fin de sa fenêtre), `insufficient_balance`.
 - `open_booster_pack` n’est plus appelable par un joueur : la vitrine est la seule entrée, et la fonction reste pour le serveur (service role).
-- Les poids de rareté *dans* chaque définition (`rarity_weights`) n’ont pas été recalibrés par la boutique : voir la note de l’ADR [`0001-booster-shop-rotation`](adr/0001-booster-shop-rotation.md). Ils sont relatifs (une rareté à 55 sur un total de 100 sort 55 fois sur 100) ; une rareté absente vaut 0 (les boosters semés n’ont pas de clé `mythic`).
+- Annonces de tirages mythiques (CYR-109) : `open_booster_shop_slot` et `open_booster_pack` reçoivent `p_salon_locale` (`fr` ou `en`, `null` par défaut). Avec une langue, l’ouverture écrit dans la même transaction une annonce `mythic_pull` dans le salon de cette langue **par espèce mythique distincte** du tirage ; `pull_count` dit combien de fois elle est sortie (le bloc affiche « ×N » et le farm total au-delà de 1). Sans langue, aucune annonce ; une langue inconnue est refusée (`invalid_locale`) avant tout débit. Legendary et epic ne sont pas annoncées.
+- Les poids de rareté *dans* chaque définition (`rarity_weights`, migration `20261215120000_booster_rarity_weights.sql`, source `lib/boosters/product-rarity-weights.ts`) sont relatifs (décimales autorisées en admin) ; le **relic** ne tire que **épique et au-dessus** (commune / peu commune / rare à 0). Une clé absente vaut 0.
 
 ### Parcours manuel : fenêtre, ouverture, reset, offre persistante
 
@@ -62,7 +73,7 @@ Chaque étape est couverte par des tests automatisés.
 
 | Étape | Ce qu’on vérifie | Tests |
 |-------|------------------|-------|
-| Fenêtre | Le compte à rebours suit l’horloge de la base et repart du serveur | `e2e/booster-shop.spec.ts` : « the timer counts down to the end of the window, as the database sees it », « coming back with the browser's Back button reloads the offer: the timer is fresh » ; `tests/integration/booster-shop.integration.test.ts` : « is measured on the database clock, in 180 s windows ending on a boundary » |
+| Fenêtre | Le compte à rebours suit l’horloge de la base et repart du serveur | `e2e/booster-shop.spec.ts` : « the timer counts down to the end of the window, as the database sees it », « coming back with the browser's Back button reloads the offer: the timer is fresh » ; `tests/integration/booster-shop.integration.test.ts` : « is measured on the database clock, in 600 s windows ending on a boundary » |
 | Ouverture | Ouvrir un emplacement, révéler les cartes, les retrouver dans le classeur | `e2e/open-booster.spec.ts` : « a player opens one emplacement of their shop offer, reveals the cards and finds them in their binder » |
 | Reset | À la nouvelle fenêtre, nouvelle offre sans emplacement épuisé | `e2e/booster-shop.spec.ts` : « a new window brings a new offer, with no emplacement exhausted », « at the end of the window the page reloads the offer and the timer restarts from the server » ; `tests/integration/booster-shop.integration.test.ts` : « gives a new offre in the next fenêtre boutique and purges the player's past ones » ; `tests/integration/booster-shop-open.integration.test.ts` : « flags only the opened emplacement as exhausted, and a new window offre has none exhausted » |
 | Offre persistante | Dans la même fenêtre, l’offre et les emplacements épuisés sont conservés | `e2e/open-booster.spec.ts` : « find the emplacement still exhausted when coming back in the same window » ; `tests/integration/booster-shop.integration.test.ts` : « stores one row per emplacement for the fenêtre boutique, and a second read returns the same offre » |
@@ -71,4 +82,4 @@ Chaque étape est couverte par des tests automatisés.
 
 - `sync_user_economy` : uniquement pour `auth.uid() = p_user_id` (ou service role).
 - `profiles.last_economy_sync_at` n’est pas modifiable par le joueur (droits par colonne) : la reculer créditerait le temps écoulé depuis cette date.
-- Écritures ledger hors farm : Server Actions + service role (Sprint 5+). Un ajout de pièces passe par `admin_grant_coins`, exécutable par le service role seul, après que `grantCoins` a relu la session et vérifié le rôle `super_admin` ; l’auteur et le motif restent dans `admin_coin_grants`, que le joueur ne lit pas (voir `docs/security.md`).
+- Écritures ledger hors farm : Server Actions + service role (Sprint 5+). Les récompenses de Parrainage ne sont écrites que par `private.open_booster_for`, qu’aucun rôle de l’API n’exécute. Un ajout de pièces passe par `admin_grant_coins`, exécutable par le service role seul, après que `grantCoins` a relu la session et vérifié le rôle `super_admin` ; l’auteur et le motif restent dans `admin_coin_grants`, que le joueur ne lit pas (voir `docs/security.md`).

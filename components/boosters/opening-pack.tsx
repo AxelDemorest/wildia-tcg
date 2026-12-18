@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type Dispatch,
   type PointerEvent,
+  type Ref,
 } from "react";
 import { useTranslations } from "next-intl";
 import { BoosterPack } from "@/components/boosters/booster-pack";
@@ -52,13 +53,15 @@ type Props = {
   dispatch: Dispatch<CeremonyAction>;
   /** The booster whose pack this is. */
   slug: string;
+  /** The pile the burst lays out, for the révélation's pile to take over from where it lies. */
+  pileRef?: Ref<HTMLDivElement>;
 };
 
 /**
  * The pack of an ouverture, before its pile: held, it charges then bursts into the face-down pile;
  * its activation (keyboard, screen reader, a quick click) runs the charge by itself.
  */
-export function OpeningPack({ ceremony, dispatch, slug }: Props) {
+export function OpeningPack({ ceremony, dispatch, slug, pileRef }: Props) {
   const t = useTranslations("Boosters");
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
@@ -144,8 +147,8 @@ export function OpeningPack({ ceremony, dispatch, slug }: Props) {
       <p aria-live="polite" className="sr-only">
         {step === "rest" ? "" : t("packOpening")}
       </p>
-      {/* The pack's scene: the burst lays the pile of backs at the pack's centre, exactly where
-          the révélation shows it. */}
+      {/* The pack's scene: the burst lays the pile of backs at the pack's centre, where the
+          révélation's pile takes over and glides on to its own place. */}
       <div className="reveal-scene reveal-scene-pack">
         <button
           ref={packRef}
@@ -175,7 +178,7 @@ export function OpeningPack({ ceremony, dispatch, slug }: Props) {
         {step === "bursting" && (
           <div aria-hidden>
             <div className="reveal-pack-pile absolute inset-0 grid place-items-center">
-              <CardPile under={cardCount - 1}>
+              <CardPile ref={pileRef} under={cardCount - 1}>
                 <TradingCard side="back" />
               </CardPile>
             </div>
@@ -194,7 +197,12 @@ export function OpeningPack({ ceremony, dispatch, slug }: Props) {
         {hint && t(hint)}
       </p>
       {!reducedMotion && (
-        <Button variant="secondary" size="sm" onClick={() => dispatch({ type: "skip" })}>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="reveal-pack-skip"
+          onClick={() => dispatch({ type: "skip" })}
+        >
           {t("skip")}
         </Button>
       )}

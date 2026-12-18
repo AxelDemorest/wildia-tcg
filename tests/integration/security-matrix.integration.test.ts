@@ -16,6 +16,7 @@ import {
   createPlayer,
   giveCoins,
   grantCard,
+  referralCodeOf,
   visitor,
   waitForShopWindowMargin,
   setShopSlot,
@@ -124,6 +125,12 @@ describe.each<OwnedTableCase>([
     }),
     // Also "un-exhausts" the opened emplacement: a player must not get it back that way.
     update: () => ({ booster_id: inactiveBoosterId, opened_at: null, draw_id: null }),
+  },
+  {
+    // The version accepted (CYR-103): recorded by createPlayer, written by the server only.
+    table: "legal_acceptances",
+    insert: () => ({ user_id: owner.id, version: "2026-01-01" }),
+    update: () => ({ version: "2026-01-01" }),
   },
 ])("$table: a player's own rows", ({ table, insert, update }) => {
   it("are visible to their owner only", async () => {
@@ -238,6 +245,118 @@ describe("profiles", () => {
     await visitor.from("profiles").delete().eq("id", owner.id);
 
     expect(await snapshot("profiles", "id", owner.id)).toBe(before);
+  });
+});
+
+describe("referral_codes", () => {
+  it("shows the Code de parrainage of a public-profile holder to the holder only, and keeps it out of the public profile row", async () => {
+    const code = await referralCodeOf(publicPlayer.id);
+    expect(code).toBeTruthy();
+
+    const own = await publicPlayer.client
+      .from("referral_codes")
+      .select("*")
+      .eq("user_id", publicPlayer.id);
+    expect(own.error).toBeNull();
+    expect(own.data).toHaveLength(1);
+    expect(own.data![0].code).toBe(code);
+
+    const asOther = await other.client
+      .from("referral_codes")
+      .select("*")
+      .eq("user_id", publicPlayer.id);
+    expect(asOther.error).toBeNull();
+    expect(asOther.data).toHaveLength(0);
+
+    const asVisitor = await visitor
+      .from("referral_codes")
+      .select("*")
+      .eq("user_id", publicPlayer.id);
+    expect(asVisitor.error?.code).toBe("42501");
+
+    for (const client of [visitor, other.client]) {
+      const { data, error } = await client.from("profiles").select("*").eq("id", publicPlayer.id);
+      expect(error).toBeNull();
+      expect(data).toHaveLength(1);
+      expect(Object.values(data![0])).not.toContain(code);
+    }
+  });
+
+  it("cannot be added, changed or deleted through the API, even by the holder", async () => {
+    const code = await referralCodeOf(publicPlayer.id);
+    const before = await snapshot("referral_codes", "user_id", publicPlayer.id);
+
+    for (const client of [publicPlayer.client, other.client, visitor]) {
+      const inserted = await client
+        .from("referral_codes")
+        .insert({ user_id: publicPlayer.id, code: "AAAAAAAA" });
+      expect(inserted.error?.code).toBe("42501");
+    }
+    const updated = await publicPlayer.client
+      .from("referral_codes")
+      .update({ code: "BBBBBBBB" })
+      .eq("user_id", publicPlayer.id);
+    expect(updated.error?.code).toBe("42501");
+    const deleted = await publicPlayer.client
+      .from("referral_codes")
+      .delete()
+      .eq("user_id", publicPlayer.id);
+    expect(deleted.error?.code).toBe("42501");
+
+    expect(await snapshot("referral_codes", "user_id", publicPlayer.id)).toBe(before);
+    expect(await referralCodeOf(publicPlayer.id)).toBe(code);
+  });
+});
+
+describe("salon_messages", () => {
+  const body = `matrice ${randomUUID()}`;
+
+  beforeAll(async () => {
+    // The owner has a private profile: the thread must still show who wrote.
+    const { error } = await owner.client.rpc("send_salon_message", {
+      p_body: body,
+      p_locale: "fr",
+    });
+    if (error) throw error;
+  });
+
+  it("shows a message with its author_id to a visitor, another player and its author, even for a private profile", async () => {
+    for (const client of [visitor, other.client, owner.client]) {
+      const { data, error } = await client
+        .from("salon_messages")
+        .select("author_id, body")
+        .eq("body", body);
+      expect(error).toBeNull();
+      expect(data).toEqual([{ author_id: owner.id, body }]);
+    }
+  });
+
+  it("cannot be inserted directly by a visitor, another player or the author, with 42501", async () => {
+    for (const [client, authorId] of [
+      [visitor, owner.id],
+      [other.client, other.id],
+      [owner.client, owner.id],
+    ] as const) {
+      const { error } = await client.from("salon_messages").insert({
+        kind: "text",
+        salon_locale: "fr",
+        author_id: authorId,
+        author_display_name: "Faux",
+        body: "direct",
+      });
+      expect(error?.code).toBe("42501");
+    }
+  });
+
+  it("cannot be updated nor deleted by a visitor, another player or the author", async () => {
+    const before = await snapshot("salon_messages", "author_id", owner.id);
+
+    for (const client of [visitor, other.client, owner.client]) {
+      await client.from("salon_messages").update({ body: "modifié" }).eq("author_id", owner.id);
+      await client.from("salon_messages").delete().eq("author_id", owner.id);
+    }
+
+    expect(await snapshot("salon_messages", "author_id", owner.id)).toBe(before);
   });
 });
 
@@ -405,6 +524,46 @@ describe("contest_entries (e-mails of the launch contest)", () => {
       expect(malformed.error).not.toBeNull();
     } finally {
       await admin.from("contest_entries").delete().eq("contest_key", "test-ip");
+    }
+  });
+});
+
+describe("contest_draws (winner of a contest)", () => {
+  const email = `draw-${randomUUID()}@example.test`;
+  let entryId = "";
+
+  beforeAll(async () => {
+    const inserted = await admin
+      .from("contest_entries")
+      .insert({ contest_key: "test-draw", email })
+      .select("id")
+      .single();
+    if (inserted.error || !inserted.data) throw inserted.error ?? new Error("entry missing");
+    entryId = inserted.data.id;
+    const draw = await admin.from("contest_draws").insert({
+      contest_key: "test-draw",
+      entry_id: entryId,
+    });
+    if (draw.error) throw draw.error;
+  });
+
+  afterAll(async () => {
+    await admin.from("contest_draws").delete().eq("contest_key", "test-draw");
+    await admin.from("contest_entries").delete().eq("email", email);
+  });
+
+  it("cannot be read or written by players or visitors", async () => {
+    for (const client of [owner.client, visitor]) {
+      const read = await client
+        .from("contest_draws")
+        .select("contest_key")
+        .eq("contest_key", "test-draw");
+      expect(read.error?.code).toBe("42501");
+      const write = await client.from("contest_draws").insert({
+        contest_key: "test-draw-hack",
+        entry_id: entryId,
+      });
+      expect(write.error?.code).toBe("42501");
     }
   });
 });

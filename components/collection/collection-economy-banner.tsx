@@ -13,9 +13,8 @@ export async function CollectionEconomyBanner({ userId }: Props) {
   const { balance, accrued } = economy;
 
   return (
-    <Surface className="relative flex flex-wrap items-center justify-between gap-3 overflow-hidden px-5 py-4">
-      <div aria-hidden className="absolute -left-10 -top-16 size-48 rounded-full bg-amber-400/10 blur-3xl" />
-      <div className="relative flex items-center gap-3">
+    <Surface className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+      <div className="flex items-center gap-3">
         <CoinIcon className="size-9" />
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-muted">{t("yourBalance")}</p>
@@ -26,7 +25,7 @@ export async function CollectionEconomyBanner({ userId }: Props) {
         </div>
       </div>
       {accrued > 0 && (
-        <p className="relative rounded-md bg-amber-300/10 px-3 py-1.5 text-sm font-semibold text-amber-300">
+        <p className="rounded-md bg-white/[0.04] px-3 py-1.5 text-sm font-semibold text-amber-300">
           {t("justFarmed", { amount: Math.floor(accrued) })}
         </p>
       )}

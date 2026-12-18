@@ -3,6 +3,8 @@ import "server-only";
 import { runOAuthCallback, type ExchangedUser } from "@/lib/auth/oauth-callback";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { redeemAdvantageCode } from "@/server/advantage/redeem";
+import { attachReferral } from "@/server/referral/sign-up";
 
 async function exchangeCode(code: string): Promise<ExchangedUser> {
   const supabase = await createClient();
@@ -26,6 +28,8 @@ export function completeOAuthSignIn(input: {
   locale: string;
   code: string | null;
   returnTo: string | null;
+  referralCode: string | null;
+  advantageCode: string | null;
   error: string | null;
   errorCode: string | null;
   errorDescription: string | null;
@@ -33,6 +37,8 @@ export function completeOAuthSignIn(input: {
   return runOAuthCallback(input, {
     exchangeCode,
     writeLocale,
+    attachReferral,
+    redeemAdvantage: redeemAdvantageCode,
     logError: (error) => console.error("OAuth callback failed.", error),
   });
 }

@@ -86,30 +86,40 @@
     "faq": "FAQ",
     "rules": "Règles du jeu",
     "language": "Langue",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "close": "Fermer",
+    "notificationsMenu": {
+      "tabs": {
+        "all": "Toutes",
+        "following": "Abonnements",
+        "archive": "Archives"
+      },
+      "markAllRead": "Tout marquer comme lu",
+      "viewAll": "Voir toutes les notifications",
+      "empty": "Aucune notification pour le moment."
+    }
   },
   "Chat": {
     "title": "Salon francophone",
     "label": "Discussion des joueurs",
-    "rarePull": "Tirage {rarity}",
-    "perHour": "/ h",
+    "feedLabel": "Messages du salon",
     "placeholder": "Écrire un message…",
     "send": "Envoyer",
-    "m1_user": "Lynx_Nomade",
-    "m1_text": "trois boosters d’affilée sans rare… la savane me boude",
-    "m2_user": "mara.wild",
-    "m2_text": "le panda roux est trop beau en vrai 😍",
-    "m3_user": "Okapi42",
-    "m3_text": "quelqu’un a déjà vu un mythique cette semaine ?",
-    "m4_user": "SelvaJo",
-    "m4_text": "gg pour le tirage !!",
-    "m5_user": "fennec_fan",
-    "m5_text": "astuce : gardez vos doublons, ils farment aussi",
-    "m6_user": "Ibis.Rouge",
-    "m6_text": "il me manque 4 espèces pour finir la page Arctique",
-    "m7_user": "Taiga",
-    "m7_text": "le nouveau dos de carte est incroyable",
-    "pullUser": "Koalaa"
+    "loginToWrite": "Connectez-vous pour écrire",
+    "error": {
+      "empty": "Écrivez un message avant d’envoyer.",
+      "too_long": "Votre message dépasse 500 caractères.",
+      "invalid_chars": "Votre message contient un caractère non autorisé (retour à la ligne, tabulation…).",
+      "invalid": "Message invalide.",
+      "unauthenticated": "Connectez-vous pour écrire dans le salon.",
+      "rate_limited": "Trop de messages : patientez une minute.",
+      "failed": "Le message n’a pas pu être envoyé. Réessayez."
+    },
+    "pull": {
+      "title": "Tirage {rarity}",
+      "quantity": "×{count}",
+      "perHour": "/ h"
+    }
   },
   "Economy": {
     "currencyShort": "pièces",
@@ -120,6 +130,17 @@
     "justFarmed": "+{amount} pièces depuis votre dernière visite"
   },
   "Auth": {
+    "displayName": "Pseudo",
+    "referralCode": "Code de parrainage (facultatif)",
+    "referralCodeHint": "Un ami vous a donné son code ? Saisissez-le : vous recevrez 150 pièces après votre première ouverture de booster.",
+    "referralNotApplied": "Le code de parrainage saisi n’a pas été reconnu : votre compte est créé sans parrainage.",
+    "advantageCode": "Code avantage (facultatif)",
+    "advantageCodeHint": "Un code hors parrainage ? Saisissez-le : l’avantage est ajouté à la création du compte.",
+    "advantageNotApplied": "Le code avantage saisi n’a pas pu être utilisé : votre compte est créé sans cet avantage.",
+    "errorAdvantageInvalid": "Ce code avantage n’est pas valide. Corrigez-le ou laissez le champ vide.",
+    "errorDisplayNameInvalid": "Le pseudo doit faire de 1 à 40 caractères.",
+    "errorDisplayNameReserved": "Ce pseudo est réservé : choisissez-en un autre.",
+    "errorDisplayNameTaken": "Ce pseudo est déjà pris : choisissez-en un autre.",
     "email": "E-mail",
     "password": "Mot de passe",
     "loginTitle": "Connexion",
@@ -140,6 +161,7 @@
     "resendFailed": "L’envoi du lien a échoué. Réessayez dans un instant.",
     "errorEmailNotConfirmed": "Votre mot de passe est bon, mais l’adresse n’est pas confirmée : confirmez votre adresse avec le lien reçu par e-mail.",
     "errorSignUpFailed": "L’inscription a échoué. Réessayez dans un instant.",
+    "errorTermsRequired": "Cochez la case pour vous inscrire : vous devez accepter les CGU et la politique de confidentialité.",
     "errorRateLimited": "Trop de tentatives. Patientez une minute.",
     "oauthError": {
       "access_denied": "Vous avez refusé l’accès à votre compte. Réessayez ou utilisez votre e-mail.",
@@ -147,6 +169,23 @@
       "account_refused": "Connexion refusée : votre e-mail n’est pas vérifié chez ce service, ou un compte avec mot de passe utilise déjà cette adresse. Connectez-vous avec votre e-mail et votre mot de passe.",
       "link_expired": "Connectez-vous avec votre e-mail et votre mot de passe : si l’adresse attend encore sa confirmation, vous pourrez recevoir un nouveau lien.",
       "failed": "La connexion a échoué. Réessayez."
+    },
+    "acceptTermsAge": "Le jeu est destiné aux 16 ans et plus.",
+    "acceptTermsHint": "Cochez la case pour continuer.",
+    "acceptTerms": "J’accepte les <terms>CGU</terms> et la <privacy>politique de confidentialité</privacy>",
+    "acceptance": {
+      "title": "Avant de jouer",
+      "newAccount": "Votre compte joueur est créé. Pour jouer, acceptez les CGU et la politique de confidentialité.",
+      "referralNotApplied": "Le code de parrainage saisi n’a pas pu être utilisé : votre compte est créé sans parrainage.",
+      "advantageNotApplied": "Le code avantage saisi n’a pas pu être utilisé : votre compte est créé sans cet avantage.",
+      "updated": "Les CGU ou la politique de confidentialité ont changé. La nouvelle version s’applique à partir du {date}. Pour continuer à jouer, acceptez les deux textes.",
+      "submit": "Accepter et continuer",
+      "error": {
+        "terms_required": "Cochez la case pour continuer : vous devez accepter les CGU et la politique de confidentialité.",
+        "unauthenticated": "Votre connexion a expiré. Connectez-vous de nouveau.",
+        "failed": "L’enregistrement a échoué. Réessayez dans un instant."
+      },
+      "signOut": "Se déconnecter"
     }
   },
   "Catalog": {
@@ -184,6 +223,46 @@
       "EX": "Éteint",
       "DD": "Données insuffisantes",
       "NE": "Non évalué"
+    },
+    "report": {
+      "open": "Signaler",
+      "title": "Signaler",
+      "intro": "Dites-nous ce qui ne va pas dans le contenu de cette carte.",
+      "section": "Signalement",
+      "reasonsLabel": "Motifs",
+      "reasons": {
+        "image_framing": "Image mal cadrée",
+        "wrong_animal": "Mauvais animal",
+        "false_description": "Description fausse",
+        "other": "Autre"
+      },
+      "reasonHint": {
+        "image_framing": "L'illustration est coupée ou mal centrée",
+        "wrong_animal": "La photo ne montre pas cette espèce",
+        "false_description": "Le texte ne correspond pas à l'animal",
+        "other": "Un problème hors des autres motifs"
+      },
+      "commentLabel": "Commentaire",
+      "commentOptional": "Facultatif",
+      "commentRequired": "Obligatoire pour « Autre »",
+      "commentPlaceholder": "Ce que vous avez vu",
+      "cancel": "Annuler",
+      "submit": "Envoyer le signalement",
+      "pending": "Envoi…",
+      "thanksTitle": "Merci",
+      "thanks": "Votre signalement a bien été envoyé. L'équipe en a été informée.",
+      "close": "Fermer",
+      "alreadyOpen": "Vous avez déjà un signalement ouvert sur cette carte.",
+      "loginCta": "Connectez-vous pour signaler un problème de contenu.",
+      "loginAction": "Se connecter",
+      "error": {
+        "unauthorized": "Connectez-vous pour envoyer un signalement.",
+        "rate_limited": "Vous avez atteint la limite de signalements. Réessayez dans 24 heures.",
+        "already_open": "Vous avez déjà un signalement ouvert sur cette carte.",
+        "not_found": "Cette carte n'est plus dans le catalogue.",
+        "validation_error": "Choisissez au moins un motif. Le commentaire est obligatoire pour « Autre » et ne dépasse pas 500 caractères.",
+        "failed": "L'envoi n'a pas abouti. Réessayez dans un moment."
+      }
     }
   },
   "Collection": {
@@ -265,6 +344,22 @@
       "premium": {
         "name": "Booster premium",
         "short": "Premium"
+      },
+      "elite": {
+        "name": "Booster élite",
+        "short": "Élite"
+      },
+      "prestige": {
+        "name": "Booster prestige",
+        "short": "Prestige"
+      },
+      "apex": {
+        "name": "Booster apex",
+        "short": "Apex"
+      },
+      "relic": {
+        "name": "Booster relique",
+        "short": "Relique"
       }
     },
     "error": {
@@ -298,6 +393,17 @@
   "DevCards": {
     "title": "Chrome des cartes",
     "subtitle": "Une carte par rareté, face et dos. Réservé au développement local."
+  },
+  "Referral": {
+    "title": "Votre code de parrainage",
+    "advantage": "Votre ami saisit ce code à son inscription. Après sa première ouverture de booster, vous recevez 100 pièces et lui 150.",
+    "copy": "Copier le code",
+    "copied": "Code copié",
+    "copyFailed": "Impossible de copier le code : sélectionnez-le et copiez-le à la main.",
+    "referrerPendingLabel": "Filleuls en attente",
+    "referrerRewardedLabel": "Filleuls récompensés",
+    "refereeStatusPending": "Le code de parrainage saisi à votre inscription est pris en compte : vous recevrez 150 pièces à votre première ouverture de booster.",
+    "refereeStatusSettled": "Vous avez reçu les 150 pièces de votre parrainage."
   },
   "AccountDeletion": {
     "title": "Supprimer mon compte",
@@ -334,6 +440,30 @@
     "bannerUploading": "Envoi…",
     "bannerSaved": "Bannière mise à jour.",
     "bannerPreview": "Aperçu bannière",
+    "pseudoBanner": {
+      "title": "Choisissez un pseudo",
+      "message": "Sans pseudo, vous apparaissez comme « Joueur » sur tout le site.",
+      "cta": "Choisir mon pseudo"
+    },
+    "advantage": {
+      "title": "Code avantage",
+      "hint": "Saisissez un code pour recevoir des pièces ou des cartes.",
+      "label": "Code",
+      "submit": "Activer",
+      "pending": "Activation…",
+      "grantedCoins": "Vous avez reçu {count} pièces.",
+      "grantedCards": "Vous avez reçu {count} cartes, ajoutées à votre classeur.",
+      "error": {
+        "invalid": "Ce code avantage n’est pas valide.",
+        "unknown": "Ce code avantage est inconnu.",
+        "inactive": "Ce code avantage n’est plus actif.",
+        "exhausted": "Ce code avantage a déjà été utilisé.",
+        "already_redeemed": "Vous avez déjà utilisé ce code avantage.",
+        "rate_limited": "Trop de tentatives. Patientez une minute.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
+        "failed": "L’activation a échoué. Réessayez dans un instant."
+      }
+    },
     "anonymousName": "Joueur",
     "noBio": "Ce joueur n’a pas encore rédigé de bio.",
     "editProfile": "Modifier mon profil",
@@ -369,12 +499,16 @@
         "collection": "Collection",
         "showcase": "Vitrine",
         "stats": "Statistiques",
+        "referral": "Parrainage",
         "settings": "Paramètres"
       }
     },
     "error": {
       "invalid": "Données invalides.",
       "featured_not_owned": "Vous devez posséder la carte vitrine choisie.",
+      "display_name_taken": "Ce pseudo est déjà pris : choisissez-en un autre.",
+      "display_name_reserved": "Ce pseudo est réservé : choisissez-en un autre.",
+      "display_name_required": "Votre pseudo ne peut pas être vide.",
       "showcase_not_owned": "Vous devez posséder chaque carte choisie dans la vitrine.",
       "failed": "Impossible d’enregistrer le profil."
     },
@@ -383,6 +517,11 @@
       "too_large": "Fichier trop volumineux (max 2 Mo).",
       "invalid_type": "Format non supporté.",
       "failed": "Échec de l’envoi."
+    },
+    "privatePage": {
+      "title": "Ce profil est privé",
+      "body": "Ce joueur a choisi de ne pas afficher son profil.",
+      "back": "Retour à l’accueil"
     }
   },
   "Legal": {
@@ -413,7 +552,7 @@
     "contestSubmit": "Je participe",
     "contestSubmitting": "Envoi…",
     "contestSuccess": "C’est noté, bonne chance !",
-    "contestNote": "E-mail réservé à ce concours, aucun compte créé. Si tu gagnes, un code par e-mail pour récupérer la carte à l’inscription. <link>Politique de confidentialité concours</link>",
+    "contestNote": "E-mail réservé à ce concours, aucun compte créé. Si tu gagnes, un e-mail te donne un code avantage pour la carte. <link>Politique de confidentialité concours</link>",
     "legalNoticeLink": "Mentions légales",
     "contestPrivacyLink": "Politique de confidentialité concours",
     "cookiesLink": "Politique cookies",
@@ -421,7 +560,12 @@
     "contestErrorInvalid": "Saisis une adresse e-mail valide.",
     "contestErrorRateLimited": "Trop de tentatives. Patiente une minute.",
     "contestErrorAlreadyEntered": "Une participation a déjà été enregistrée depuis cette connexion.",
-    "contestErrorFailed": "Inscription impossible pour le moment. Réessaie plus tard."
+    "contestErrorFailed": "Inscription impossible pour le moment. Réessaie plus tard.",
+    "staffBanner": {
+      "title": "Mode coming soon actif",
+      "message": "Le public voit la page d’attente ; seuls les super administrateurs voient le site.",
+      "cta": "Gérer"
+    }
   },
   "Maintenance": {
     "title": "WILDIA TCG — Maintenance",
@@ -442,9 +586,12 @@
     "nav": {
       "home": "Accueil",
       "accounts": "Registre des comptes",
+      "boosters": "Boosters",
       "contest": "Concours d'ouverture",
       "settings": "Paramètres",
       "cards": "Illustrations",
+      "reports": "Signalements",
+      "advantageCodes": "Codes avantage",
       "backToSite": "Retour au site",
       "signOut": "Se déconnecter"
     },
@@ -523,6 +670,11 @@
         "granted": "{amount} pièces ajoutées à {name}."
       }
     },
+    "boosters": {
+      "title": "Aperçu des boosters",
+      "subtitle": "Chaque booster, au repos, sur le fond de la boutique.",
+      "loadFailed": "Les prix n’ont pas pu être chargés. Les paquets restent affichés."
+    },
     "cards": {
       "title": "Recentrer les illustrations",
       "subtitle": "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit.",
@@ -544,12 +696,85 @@
         "enteredAt": "Inscription",
         "empty": "Personne n’est inscrit pour l’instant."
       },
+      "draw": {
+        "title": "Désignation du gagnant",
+        "helpHeld": "Choisissez le code avantage, puis tirez au sort un inscrit, une seule fois. Tant que l’envoi n’est pas activé, le gagnant s’affiche et aucun e-mail ne part.",
+        "helpSending": "Choisissez le code avantage, puis tirez au sort un inscrit, une seule fois. L’e-mail part depuis contact@wildiatcg.com.",
+        "draw": "Tirer au sort",
+        "drawing": "Tirage…",
+        "mailSent": "Un e-mail lui a été envoyé depuis contact@wildiatcg.com.",
+        "mailHeld": "Le gagnant est affiché ; l’envoi est désactivé (pas de production ni de CONTEST_WINNER_MAIL).",
+        "mailPending": "Le gagnant est désigné. L’e-mail n’est pas encore parti.",
+        "mailFailed": "Le gagnant est désigné, mais l’e-mail n’est pas parti. Réessayez.",
+        "mailUnconfigured": "Le gagnant est désigné. Renseigne SMTP_HOST, SMTP_PORT, SMTP_USER et SMTP_PASSWORD.",
+        "empty": "Personne n’est inscrit : le tirage est impossible.",
+        "failed": "Le tirage a échoué. Réessayez dans un instant.",
+        "loadFailed": "Le gagnant n’a pas pu être lu. Réessayez dans un instant.",
+        "code": "Code avantage",
+        "choose": "Code avantage à envoyer",
+        "choosePlaceholder": "Choisir un code",
+        "noCode": "Créez un code avantage avant le tirage.",
+        "codeRequired": "Choisissez un code avantage avant le tirage.",
+        "unknownCode": "Ce code avantage n’est plus utilisable."
+      },
       "pagination": {
         "range": "{count, plural, one {{from}–{to} sur {total} inscrit} other {{from}–{to} sur {total} inscrits}}",
         "page": "Page {page} sur {pageCount}",
         "rangeAndPage": "{count, plural, one {{from}–{to} sur {total} inscrit} other {{from}–{to} sur {total} inscrits}} · page {page} sur {pageCount}",
         "previous": "Précédent",
         "next": "Suivant"
+      }
+    },
+    "advantageCodes": {
+      "title": "Codes avantage",
+      "subtitle": "Un code donne des pièces ou des cartes. Il s’active dans le profil ou à l’inscription.",
+      "loadFailed": "Les codes avantage n’ont pas pu être chargés. Réessayez dans un instant.",
+      "form": {
+        "title": "Nouveau code",
+        "help": "Usage unique : une seule activation au total. Sinon : une activation par joueur.",
+        "code": "Code",
+        "codeHint": "3 à 32 lettres, chiffres ou tirets, sans tiret au début ni à la fin.",
+        "usage": "Usage",
+        "usageSingle": "Usage unique",
+        "usagePerPlayer": "Une fois par joueur",
+        "reward": "Avantage",
+        "rewardCoins": "Des pièces",
+        "rewardCards": "Des cartes",
+        "amount": "Nombre de pièces",
+        "amountUnit": "pièces",
+        "card": "Carte",
+        "quantity": "Quantité",
+        "addCard": "Ajouter une carte",
+        "removeCard": "Retirer",
+        "save": "Créer le code",
+        "saved": "Code créé",
+        "duplicate": "Ce code existe déjà.",
+        "unknownCard": "Une des cartes n’existe plus.",
+        "failed": "La création a échoué. Réessayez dans un instant.",
+        "codeInvalid": "Le code doit faire de 3 à 32 caractères : lettres, chiffres et tirets, sans tiret au début ni à la fin.",
+        "amountInvalid": "Le nombre de pièces doit être un entier supérieur ou égal à 1.",
+        "cardsInvalid": "Choisissez au moins une carte, une seule fois, avec une quantité de 1 à 99.",
+        "noCards": "Le catalogue ne contient aucune carte à offrir."
+      },
+      "table": {
+        "caption": "Codes avantage",
+        "code": "Code",
+        "reward": "Avantage",
+        "usage": "Usage",
+        "redemptions": "Activations",
+        "state": "État",
+        "created": "Créé",
+        "action": "Action",
+        "coins": "{amount} pièces",
+        "single": "Usage unique",
+        "perPlayer": "Une fois par joueur",
+        "active": "Actif",
+        "inactive": "Inactif",
+        "activate": "Activer",
+        "deactivate": "Désactiver",
+        "updateFailed": "Le changement a échoué. Réessayez dans un instant.",
+        "unknownCard": "Carte inconnue",
+        "empty": "Aucun code avantage pour l’instant."
       }
     },
     "settings": {
@@ -562,6 +787,28 @@
       "loadFailed": "Les paramètres n’ont pas pu être chargés. Réessayez dans un instant.",
       "economy": "Économie",
       "shop": "Boutique",
+      "site": {
+        "title": "Site",
+        "coming_soon": {
+          "label": "Mode coming soon",
+          "help": "Actif : visiteurs et joueurs voient la page d’attente, seuls les super administrateurs voient le site. Les pages légales et la connexion restent ouvertes. Un changement s’applique en 10 secondes au plus.",
+          "on": "Actif",
+          "off": "Inactif",
+          "close": {
+            "button": "Fermer le site",
+            "title": "Fermer le site au public ?",
+            "text": "Le mode coming soon sera activé : dans les 10 secondes, visiteurs et joueurs verront la page d’attente et seuls les super administrateurs verront encore le site. Le changement sera ajouté à l’historique.",
+            "confirm": "Fermer le site"
+          },
+          "open": {
+            "button": "Ouvrir le site",
+            "title": "Ouvrir le site à tous ?",
+            "text": "Le mode coming soon sera désactivé : dans les 10 secondes, tous les visiteurs verront le site. Le changement sera ajouté à l’historique.",
+            "confirm": "Ouvrir le site"
+          },
+          "restoreText": "Le mode coming soon passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique en 10 secondes au plus et sera ajouté à l’historique."
+        }
+      },
       "fields": {
         "farm_global_multiplier": {
           "label": "Multiplicateur du farm",
@@ -583,7 +830,7 @@
         "slotShare": "{share} des emplacements",
         "chances": "Chances par rareté",
         "chancesTotal": "Total des chances : {total}",
-        "chanceOutOfRange": "Chaque chance doit être un entier compris entre 0 et 1 000.",
+        "chanceOutOfRange": "Chaque chance doit être un nombre compris entre 0 et 1 000 (point ou virgule pour les décimales, 4 chiffres max après la virgule).",
         "noPositiveChance": "Au moins une chance doit être supérieure à 0.",
         "noAvailableBooster": "Au moins un booster doit rester actif, avec un poids boutique supérieur à 0.",
         "fields": {
@@ -660,6 +907,60 @@
         "title": "Restaurer cette valeur ?",
         "cancel": "Annuler",
         "confirm": "Restaurer"
+      }
+    },
+    "reports": {
+      "title": "Signalements de cartes",
+      "subtitle": "{count, plural, one {{total} signalement} other {{total} signalements}}",
+      "loadFailed": "Les signalements n’ont pas pu être chargés. Réessayez dans un instant.",
+      "status": {
+        "open": "Ouvert",
+        "resolved": "Traité",
+        "rejected": "Rejeté"
+      },
+      "table": {
+        "caption": "Signalements, du plus récent au plus ancien",
+        "card": "Carte",
+        "player": "Joueur",
+        "reasons": "Motifs",
+        "status": "État",
+        "createdAt": "Signalé le",
+        "empty": "Aucun signalement.",
+        "noPlayer": "Sans nom affiché"
+      },
+      "pagination": {
+        "range": "{count, plural, one {{from}–{to} sur {total} signalement} other {{from}–{to} sur {total} signalements}}",
+        "page": "Page {page} sur {pageCount}",
+        "rangeAndPage": "{count, plural, one {{from}–{to} sur {total} signalement} other {{from}–{to} sur {total} signalements}} · page {page} sur {pageCount}",
+        "previous": "Précédent",
+        "next": "Suivant"
+      },
+      "detail": {
+        "back": "Tous les signalements",
+        "notFound": "Ce signalement n’existe pas.",
+        "player": "Joueur",
+        "locale": "Langue",
+        "createdAt": "Signalé le",
+        "card": "Fiche",
+        "openCard": "Voir la fiche",
+        "missingCard": "Carte introuvable",
+        "reasons": "Motifs",
+        "comment": "Commentaire",
+        "noComment": "Aucun commentaire.",
+        "note": "Note interne",
+        "notePlaceholder": "Ce qui a été fait, visible seulement par l’équipe",
+        "noNote": "Aucune note.",
+        "resolve": "Marquer comme traité",
+        "pending": "Enregistrement…",
+        "resolved": "Ce signalement est traité.",
+        "rejected": "Ce signalement est rejeté.",
+        "error": {
+          "forbidden": "Action réservée à l’équipe.",
+          "invalid": "La note est trop longue.",
+          "not_found": "Ce signalement n’existe plus.",
+          "already_closed": "Ce signalement est déjà clos.",
+          "failed": "Le signalement n’a pas pu être mis à jour. Réessayez."
+        }
       }
     }
   }

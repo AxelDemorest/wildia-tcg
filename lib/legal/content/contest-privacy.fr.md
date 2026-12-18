@@ -12,7 +12,7 @@ Pour limiter les tentatives répétées, votre adresse IP est aussi gardée envi
 
 ## Pourquoi
 
-Nous utilisons votre adresse e-mail pour enregistrer votre participation au concours, vous prévenir si vous gagnez et vous envoyer le code qui permet de récupérer la carte à votre inscription. Ce traitement repose sur votre consentement, que vous pouvez retirer à tout moment.
+Nous utilisons votre adresse e-mail pour enregistrer votre participation au concours et, si vous gagnez, vous envoyer un code avantage pour récupérer la carte. Ce traitement repose sur votre consentement, que vous pouvez retirer à tout moment.
 
 ## Combien de temps
 
@@ -20,7 +20,7 @@ Votre adresse e-mail et l’empreinte de votre adresse IP sont supprimées au pl
 
 ## Qui y a accès
 
-L’équipe de {{publisher.name}} a accès à votre adresse e-mail. L’empreinte de l’adresse IP est dans la même base, pour le contrôle décrit plus haut ; elle n’apparaît pas dans la liste des inscrits. Nous faisons appel à deux sous-traitants : Supabase, qui héberge la base de données, et Vercel, qui héberge le site.
+L’équipe de {{publisher.name}} a accès à votre adresse e-mail. L’empreinte de l’adresse IP est dans la même base, pour le contrôle décrit plus haut ; elle n’apparaît pas dans la liste des inscrits. Quand un gagnant est désigné et que le site est en production, un e-mail part de contact@wildiatcg.com vers l’adresse inscrite. Nous faisons appel à deux sous-traitants : Supabase, qui héberge la base de données, et Vercel, qui héberge le site.
 
 ## Concours et compte joueur
 

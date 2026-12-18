@@ -49,7 +49,7 @@ export async function DrawTransparencyBoosters({ locale }: Props) {
             <article
               key={booster.slug}
               aria-labelledby={headingId}
-              className="rounded-md border border-border bg-white/[0.03] p-4"
+              className="rounded-md bg-white/[0.04] p-4"
             >
               <h3 id={headingId} className="text-lg font-semibold text-foreground">
                 {boosterName(booster.slug, tPack)}

@@ -23,18 +23,6 @@ type BackProps = {
 
 type Props = FrontProps | BackProps;
 
-/* Drawn on a 200×300 grid, the card's own 2:3 ratio, so nothing gets stretched. */
-function CornerBands() {
-  return (
-    <svg className="tcg-card-deco" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden>
-      <path d="M0 0H128C78 12 36 48 16 108C10 126 5 146 0 166Z" opacity="0.45" />
-      <path d="M0 0H84C50 14 24 42 10 86C6 98 3 110 0 122Z" opacity="0.5" />
-      <path d="M200 136C196 204 170 262 104 300H200Z" opacity="0.45" />
-      <path d="M200 196C194 244 174 278 140 300H200Z" opacity="0.5" />
-    </svg>
-  );
-}
-
 function Divider() {
   return (
     <div className="tcg-card-divider" aria-hidden>
@@ -122,7 +110,6 @@ export function CardFace({ rarity, edition, shine, name, art, badge }: FaceProps
       data-shine={shine}
       className="tcg-card"
     >
-      <CornerBands />
       <CardRim />
 
       <div className="tcg-card-body">

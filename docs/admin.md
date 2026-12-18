@@ -64,7 +64,7 @@ Supprimer un compte supprime aussi son rôle (suppression en cascade). Le garde-
 
 ## Paramètres du jeu
 
-La page « Paramètres » (`/{locale}/admin/settings`) règle deux paramètres d’`economy_config` et les définitions de booster, qui ne se changeaient qu’en SQL. Elle est réservée au **super administrateur** : un modérateur ou un lecteur n’a pas l’entrée dans la navigation, et l’URL le renvoie vers l’accueil admin, sans page d’erreur.
+La page « Paramètres » (`/{locale}/admin/settings`) règle le mode coming soon, deux paramètres d’`economy_config` et les définitions de booster, qui ne se changeaient qu’en SQL ou par variable d’env. Elle est réservée au **super administrateur** : un modérateur ou un lecteur n’a pas l’entrée dans la navigation, et l’URL le renvoie vers l’accueil admin, sans page d’erreur.
 
 | Paramètre              | Clé                       | Bornes                        | Prise d’effet                                                                                                                          |
 | ---------------------- | ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,6 +76,18 @@ La page « Paramètres » (`/{locale}/admin/settings`) règle deux paramètres d
 - Aucun cache à invalider : `economy_config` est relue à chaque calcul du farm et à chaque création d’offre.
 - Les bornes de l’interface sont plus étroites que le garde-fou SQL de la boutique (emplacements arrondis et bornés entre 0 et 20) : une valeur posée en SQL hors des bornes de la page reste lue par le jeu, mais ne peut pas être restaurée depuis la page.
 
+### Mode coming soon
+
+La carte « Site » active ou désactive le mode coming soon (`public.site_settings.coming_soon`, CYR-133). Il remplace la variable d’env `COMING_SOON_MODE`, qui n’est plus lue : elle se supprime des variables Vercel.
+
+- Actif : le proxy renvoie visiteurs, joueurs, modérateurs et lecteurs vers `/{locale}/coming-soon`, quelle que soit la méthode (une Server Action aussi). Restent ouverts : la page coming soon, les pages légales (`/{locale}/legal/…`), les routes d’auth (`/{locale}/auth/…`) et la connexion (`/{locale}/login`). L’inscription reste fermée.
+- Le **super administrateur** voit le site, avec le bandeau « Mode coming soon actif » en haut de chaque page du site et un lien « Gérer » vers cette page. Il se connecte par `/{locale}/login`, ou par Google ou Discord.
+- « Fermer le site » ou « Ouvrir le site » ouvre une boîte de confirmation. Le changement ajoute une ligne à l’historique (« Mode coming soon », Avant et Après « Oui » / « Non »), qui se restaure comme les autres.
+- Prise d’effet : chaque instance serveur garde le mode lu pendant 10 s (`COMING_SOON_TTL_MS`, `lib/supabase/site-settings.ts`), donc un changement atteint tout le site en 10 s au plus. Une lecture en échec garde le dernier mode lu, ou ferme le site si l’instance n’en a encore lu aucun. Un rôle qui ne peut pas être lu laisse le site fermé à ce compte.
+- La migration `20261218100000_site_settings.sql` crée le mode **actif** : la prod reste fermée au `npm run db:migrate`. `supabase/seed.sql` le désactive sur les bases locales (`supabase start` sur une base vide, `supabase db reset`). Une base locale déjà en place qui reçoit la migration par `supabase migration up` est fermée jusqu’à `update public.site_settings set coming_soon = false;`.
+- En SQL d’exploitation, la même requête change le mode sans ligne d’historique : préférer la page, qui trace le changement.
+- `MAINTENANCE_MODE` reste une variable d’env : l’écran de maintenance doit s’afficher même quand Supabase est en panne.
+
 ### Boosters
 
 La section « Boosters » a une carte par définition de booster (`booster_definitions`, dans l’ordre `sort_order`), un booster inactif compris pour pouvoir le réactiver. La carte est titrée par le nom court du booster (`Boosters.pack.<slug>.short`) ; un booster ajouté en base sans ce message affiche son slug, dans sa carte, dans l’historique et dans la boîte de restauration. Le nom, le slug et l’ordre ne se changent pas depuis la page.
@@ -86,20 +98,20 @@ La section « Boosters » a une carte par définition de booster (`booster_defin
 | Prix                                    | Entier de 1 à 100 000 pièces                         | À la prochaine ouverture, qui débite le nouveau prix ; une vitrine déjà affichée montre l’ancien jusqu’à son rechargement (`docs/economy.md`) |
 | Cartes par booster                      | Entier de 1 à 10                                     | À la prochaine ouverture                                                                                                                      |
 | Poids boutique                          | Entier de 0 à 1 000 ; à 0, le booster n’est pas tiré | Aux offres créées ensuite                                                                                                                     |
-| Chances par rareté (Commune à Mythique) | Entiers de 0 à 1 000, au moins une au-dessus de 0    | À la prochaine ouverture                                                                                                                      |
+| Chances par rareté (Commune à Mythique) | Nombre de 0 à 1 000 (décimales avec point ou virgule, 4 chiffres max après la virgule), au moins une au-dessus de 0 | À la prochaine ouverture                                                                                                                      |
 
-- Un seul « Enregistrer » par carte, l’interrupteur compris : un clic sur « Actif » ne s’enregistre pas seul. Le navigateur envoie toute la carte et ne contrôle rien lui-même ; le serveur refuse toute valeur hors bornes ou qui n’est pas un entier écrit en chiffres (« 5.0 », « 0,5 », « 1e3 »), et signale toutes les valeurs refusées à la fois, chacune sous son champ (une chance refusée : un message sous la grille des chances), sans rien écrire.
+- Un seul « Enregistrer » par carte, l’interrupteur compris : un clic sur « Actif » ne s’enregistre pas seul. Le navigateur envoie toute la carte et ne contrôle rien lui-même ; le serveur refuse toute valeur hors bornes (prix, cartes et poids boutique : entiers en chiffres ; chances : nombre décimal autorisé, pas « 1e3 »), et signale toutes les valeurs refusées à la fois, chacune sous son champ (une chance refusée : un message sous la grille des chances), sans rien écrire.
 - Les valeurs inchangées n’écrivent rien : seules les valeurs changées ont leur ligne d’historique, toutes écrites ou aucune.
 - Les chances sont relatives : chaque rareté affiche sa part du total des chances (« 55 % », une décimale au plus), et la carte affiche ce total (« Total des chances : 100 »). Sous le poids boutique, la part des emplacements (« 70 % des emplacements ») est calculée sur les boosters actifs de poids positif seulement, comme le tirage de l’offre : un booster inactif ou de poids 0 affiche 0 % et sort du total des autres. Ces nombres viennent des valeurs enregistrées : ils changent après « Enregistrer », pas pendant la saisie.
 - Deux règles sont vérifiées en SQL par `admin_set_booster_definition`, sur l’état des boosters après le changement et sous un verrou de toute la table `booster_definitions` (deux désactivations simultanées des deux derniers boosters disponibles ne passent pas toutes les deux). Il reste toujours au moins un booster actif avec un poids boutique positif, sinon l’offre boutique serait vide : « Au moins un booster doit rester actif, avec un poids boutique supérieur à 0. », dans la carte. Chaque booster garde au moins une chance positive, même inactif : « Au moins une chance doit être supérieure à 0. », sous les chances. Un changement refusé n’écrit rien.
-- Désactiver un booster ou mettre son poids à 0 l’écarte des offres créées ensuite. Les emplacements déjà tirés dans l’offre en cours d’un joueur restent affichés avec « Ouvrir » jusqu’à la fin de leur fenêtre boutique (180 s au plus). Après une désactivation, ils ne s’ouvrent plus : « Ce booster n’est plus disponible. » (`booster_unavailable`), sans rien débiter, jusqu’à la fenêtre suivante ou une réactivation. Une ouverture en cours au moment du changement se termine d’abord (verrou `FOR SHARE` d’`open_booster_shop_slot`). Les joueurs ne voient pas un booster inactif (RLS). La page ne le rappelle pas.
+- Désactiver un booster ou mettre son poids à 0 l’écarte des offres créées ensuite. Les emplacements déjà tirés dans l’offre en cours d’un joueur restent affichés avec « Ouvrir » jusqu’à la fin de leur fenêtre boutique (600 s au plus). Après une désactivation, ils ne s’ouvrent plus : « Ce booster n’est plus disponible. » (`booster_unavailable`), sans rien débiter, jusqu’à la fenêtre suivante ou une réactivation. Une ouverture en cours au moment du changement se termine d’abord (verrou `FOR SHARE` d’`open_booster_shop_slot`). Les joueurs ne voient pas un booster inactif (RLS). La page ne le rappelle pas.
 - Les chances publiées aux joueurs (page « Transparence des tirages », CYR-104) lisent les mêmes définitions, à chaque visite, et calculent les parts avec le même code (`rarityTotal`, `slotShares`) : rien n’est à recopier quand elles changent ici. Seule différence d’affichage : une chance positive sous 0,05 % y est écrite « < 0,1 % » au lieu de « 0 % ».
 
 ### Historique des paramètres
 
-Chaque valeur changée ajoute une ligne à `public.admin_setting_changes`, dans la même transaction que la mise à jour : la fonction `admin_set_economy_config` (`admin_set_booster_definition` pour un booster) lit l’ancienne valeur sous verrou (de la ligne d’`economy_config`, de toute la table `booster_definitions`), change la valeur et écrit la ligne. Deux changements simultanés s’appliquent l’un après l’autre (le dernier l’emporte), et chaque ligne garde la valeur que le précédent avait laissée.
+Chaque valeur changée ajoute une ligne à `public.admin_setting_changes`, dans la même transaction que la mise à jour : la fonction `admin_set_economy_config` (`admin_set_booster_definition` pour un booster, `admin_set_coming_soon` pour le mode coming soon) lit l’ancienne valeur sous verrou (de la ligne d’`economy_config`, de toute la table `booster_definitions`, de la ligne de `site_settings`), change la valeur et écrit la ligne. Deux changements simultanés s’appliquent l’un après l’autre (le dernier l’emporte), et chaque ligne garde la valeur que le précédent avait laissée.
 
-- Une ligne : `scope` / `target` / `field` nomment le paramètre (`('economy_config', 'farm_global_multiplier', null)`, ou `('booster_definition', 'premium', 'cost_coins')` pour le prix du booster Premium, affiché « Premium · prix »), `old_value` et `new_value` sont des scalaires JSON (un booléen reste un booléen), plus l’auteur, la date et `restored_from`.
+- Une ligne : `scope` / `target` / `field` nomment le paramètre (`('economy_config', 'farm_global_multiplier', null)`, `('booster_definition', 'premium', 'cost_coins')` pour le prix du booster Premium, affiché « Premium · prix », ou `('site_settings', 'coming_soon', null)`, affiché « Mode coming soon »), `old_value` et `new_value` sont des scalaires JSON (un booléen reste un booléen), plus l’auteur, la date et `restored_from`.
 - Les champs d’un booster : `cost_coins` (« Premium · prix »), `slots` (« · cartes »), `shop_weight` (« · poids boutique »), `is_active` (« · actif », Avant et Après « Oui » / « Non ») et `rarity_weights.<rareté>` (« Standard · chances Rare »). Un « Enregistrer » qui change plusieurs valeurs écrit ses lignes dans cet ordre, à la même date, celle aussi de `updated_at` du booster. Une rareté absente de `rarity_weights` (les boosters semés n’ont pas de clé `mythic`) vaut 0 : sa première ligne a un Avant de 0, et la clé n’est ajoutée qu’une fois la chance changée.
 - La page affiche les 20 derniers changements, du plus récent au plus ancien (ordre des identifiants), sans pagination : date à l’heure de Paris, auteur, paramètre, Avant, Après. L’auteur est son nom affiché, « Membre équipe » sans nom, « Compte supprimé » quand son compte a été supprimé (la ligne reste, sans auteur). Jamais l’e-mail.
 - Les lignes ne sont jamais purgées. Il n’y a pas de trigger « ajout seulement » : il bloquerait la mise à `null` de l’auteur quand son compte est supprimé, et les tests effacent leurs propres lignes.
@@ -147,3 +159,29 @@ order by g.created_at desc;
 ```
 
 Un auteur vide : son compte a été supprimé. Pour un seul compte, ajouter `where lower(target.email) = lower('prenom.nom@example.com')` avant `order by`.
+
+## Concours d'ouverture
+
+La page « Concours d'ouverture » (`/{locale}/admin/contest`) est réservée au **super administrateur**. Avant le tirage, il choisit un code avantage actif (un code à usage unique déjà utilisé n’apparaît pas). Le bouton « Tirer au sort » désigne ensuite un inscrit au hasard, une seule fois pour le concours en cours, et le mail contient ce code. Un second clic ne change pas le gagnant.
+
+L’e-mail part depuis `contact@wildiatcg.com`, avec le SMTP de l’hébergeur (distinct du SMTP d’authentification Supabase) :
+
+- `SMTP_HOST`
+- `SMTP_PORT` (465 pour TLS implicite, sinon STARTTLS ; en local vers Mailpit : `54325`)
+- `SMTP_USER`
+- `SMTP_PASSWORD`
+
+En **production** (`VERCEL_ENV=production` sur Vercel), l’envoi est tenté dès que ces quatre variables sont là. En **local**, ajoute aussi `CONTEST_WINNER_MAIL=true` dans `.env.local` et redémarre le serveur de dev ; Mailpit (`127.0.0.1:54325`, interface http://127.0.0.1:54324) convient pour un essai. Sur un aperçu Vercel, le gagnant s’affiche sans mail tant que ce n’est pas la prod.
+
+Sans SMTP complet, le gagnant est quand même désigné et la page le dit. Un clic suivant réessaie l’envoi.
+
+## Codes avantage
+
+La page « Codes avantage » (`/{locale}/admin/advantage-codes`) est réservée au **super administrateur**. Un modérateur ou un lecteur n’a pas l’entrée, et l’URL le renvoie vers l’accueil admin.
+
+Un **code avantage** donne soit un nombre de pièces, soit une ou plusieurs cartes (une quantité par espèce, de 1 à 99, au plus 10 espèces). Pas les deux. Le code fait de 3 à 32 caractères : lettres, chiffres et tirets, sans tiret au début ni à la fin, sans tenir compte de la casse.
+
+- **Usage unique** : une seule activation au total. Supprimer le compte qui l’a activé ne libère pas le code. Un compte dont l’adresse n’a jamais été confirmée, supprimé puis réinscrit, libère le code : l’avantage part avec ce compte.
+- **Une fois par joueur** : chaque compte peut l’activer une fois.
+
+Le joueur active le code dans les paramètres de son profil, ou le saisit à l’inscription (e-mail ou Google / Discord), à côté du code de parrainage. L’avantage est donné tout de suite : une ligne `advantage_code` au journal des pièces, ou les cartes dans le classeur. Un code inconnu, inactif ou épuisé ne refuse pas l’inscription ; le joueur est prévenu que le code n’a pas été utilisé. Désactiver un code empêche les activations suivantes et ne retire rien de déjà donné.

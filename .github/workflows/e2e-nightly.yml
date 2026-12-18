@@ -1,0 +1,111 @@
+# Browser journeys (Playwright), once a day instead of on every push and PR, where they
+# took most of the CI time. Against a local Supabase built from supabase/migrations, as
+# the integration job of ci.yml.
+#
+# GitHub reads a schedule only from the default branch (main): this workflow starts
+# running once this file reaches main, and a change to it on dev applies after the next
+# release. The scheduled run tests dev, where the day's work lands. "Run workflow"
+# (Actions tab) tests the branch picked in its menu.
+# A failed scheduled run is posted on Discord (notify-failure below).
+
+name: E2E nightly
+
+on:
+  schedule:
+    # 21:05 Paris time, summer and winter. Not on the hour: GitHub delays, and under
+    # heavy load drops, the runs scheduled at the start of each hour.
+    - cron: "5 21 * * *"
+      timezone: Europe/Paris
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.tested.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+
+      # A scheduled run page shows main's commit, not the one tested.
+      - name: Tested commit
+        id: tested
+        run: |
+          git log -1 --format='Tested `%h` %s' >> "$GITHUB_STEP_SUMMARY"
+          echo "commit=$(git log -1 --format='%h %s')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Start local Supabase
+        run: npx supabase start -x studio,postgres-meta,imgproxy,supavisor
+
+      # Local demo keys (the same on every machine), not secrets.
+      - name: Point the app and the tests at it
+        run: |
+          npx supabase status -o env \
+            | sed -n -e 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p' \
+                     -e 's/^ANON_KEY=/NEXT_PUBLIC_SUPABASE_ANON_KEY=/p' \
+                     -e 's/^SERVICE_ROLE_KEY=/SUPABASE_SERVICE_ROLE_KEY=/p' \
+            | tr -d '"' >> "$GITHUB_ENV"
+
+      - run: npx playwright install --with-deps chromium
+      # GitHub sets CI: Playwright builds and serves the production app.
+      - run: npm run test:e2e
+
+      - name: Keep Playwright traces of failed journeys
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+
+  # GitHub e-mails a failed scheduled run only to whoever last changed the cron line:
+  # tell the team. A manual run is watched by whoever started it. In its own job, so the
+  # webhook URL stays out of the steps that install and run packages. Same webhook and
+  # role as discord-pr.yml (setup there); without the secret the job does nothing.
+  notify-failure:
+    needs: e2e
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - name: Post to Discord
+        if: env.DISCORD_WEBHOOK_URL != ''
+        # The commit subject goes through env, never straight into the script.
+        env:
+          COMMIT: ${{ needs.e2e.outputs.commit }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OWNERS_ROLE_ID: ${{ vars.DISCORD_OWNERS_ROLE_ID }}
+        run: |
+          # Only a numeric role ID is used; anything else means no mention.
+          role=""
+          case "$OWNERS_ROLE_ID" in
+            ''|*[!0-9]*) ;;
+            *) role="$OWNERS_ROLE_ID" ;;
+          esac
+          jq -n \
+            --arg title "dev · ${COMMIT:-commit inconnu}" \
+            --arg url "$RUN_URL" \
+            --arg role "$role" \
+            '{
+              allowed_mentions: {parse: [], roles: (if $role == "" then [] else [$role] end)},
+              embeds: [{
+                author: {name: "❌ E2E du soir en échec"},
+                title: ($title | .[0:256]),
+                url: $url,
+                description: "Traces Playwright jointes au run (7 jours).",
+                color: 15158332
+              }]
+            } + (if $role == "" then {} else {content: "<@&\($role)>"} end)' \
+          | curl --fail-with-body -sS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"

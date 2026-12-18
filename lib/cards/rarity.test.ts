@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardShine, compareRarity } from "@/lib/cards/rarity";
+import { cardShine, compareRarity, countByRarity } from "@/lib/cards/rarity";
 import { CARD_RARITIES, type CardRarity } from "@/lib/cards/types";
 
 describe("compareRarity", () => {
@@ -19,6 +19,19 @@ describe("compareRarity", () => {
     for (const rarity of CARD_RARITIES) {
       expect(compareRarity(rarity, rarity)).toBe(0);
     }
+  });
+});
+
+describe("countByRarity", () => {
+  it("counts each rarity and keeps the ones that are absent at zero", () => {
+    expect(countByRarity([{ rarity: "rare" }, { rarity: "rare" }, { rarity: "mythic" }])).toEqual({
+      common: 0,
+      uncommon: 0,
+      rare: 2,
+      epic: 0,
+      legendary: 0,
+      mythic: 1,
+    });
   });
 });
 
