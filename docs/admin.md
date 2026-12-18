@@ -64,7 +64,7 @@ Supprimer un compte supprime aussi son rôle (suppression en cascade). Le garde-
 
 ## Paramètres du jeu
 
-La page « Paramètres » (`/{locale}/admin/settings`) règle deux paramètres d’`economy_config` et les définitions de booster, qui ne se changeaient qu’en SQL. Elle est réservée au **super administrateur** : un modérateur ou un lecteur n’a pas l’entrée dans la navigation, et l’URL le renvoie vers l’accueil admin, sans page d’erreur.
+La page « Paramètres » (`/{locale}/admin/settings`) règle le mode coming soon, deux paramètres d’`economy_config` et les définitions de booster, qui ne se changeaient qu’en SQL ou par variable d’env. Elle est réservée au **super administrateur** : un modérateur ou un lecteur n’a pas l’entrée dans la navigation, et l’URL le renvoie vers l’accueil admin, sans page d’erreur.
 
 | Paramètre              | Clé                       | Bornes                        | Prise d’effet                                                                                                                          |
 | ---------------------- | ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,6 +75,18 @@ La page « Paramètres » (`/{locale}/admin/settings`) règle deux paramètres d
 - Enregistrer la valeur déjà en place n’écrit rien et n’ajoute pas de ligne ; la carte affiche quand même « Enregistré ».
 - Aucun cache à invalider : `economy_config` est relue à chaque calcul du farm et à chaque création d’offre.
 - Les bornes de l’interface sont plus étroites que le garde-fou SQL de la boutique (emplacements arrondis et bornés entre 0 et 20) : une valeur posée en SQL hors des bornes de la page reste lue par le jeu, mais ne peut pas être restaurée depuis la page.
+
+### Mode coming soon
+
+La carte « Site » active ou désactive le mode coming soon (`public.site_settings.coming_soon`, CYR-133). Il remplace la variable d’env `COMING_SOON_MODE`, qui n’est plus lue : elle se supprime des variables Vercel.
+
+- Actif : le proxy renvoie visiteurs, joueurs, modérateurs et lecteurs vers `/{locale}/coming-soon`, quelle que soit la méthode (une Server Action aussi). Restent ouverts : la page coming soon, les pages légales (`/{locale}/legal/…`), les routes d’auth (`/{locale}/auth/…`) et la connexion (`/{locale}/login`). L’inscription reste fermée.
+- Le **super administrateur** voit le site, avec le bandeau « Mode coming soon actif » en haut de chaque page du site et un lien « Gérer » vers cette page. Il se connecte par `/{locale}/login`, ou par Google ou Discord.
+- « Fermer le site » ou « Ouvrir le site » ouvre une boîte de confirmation. Le changement ajoute une ligne à l’historique (« Mode coming soon », Avant et Après « Oui » / « Non »), qui se restaure comme les autres.
+- Prise d’effet : chaque instance serveur garde le mode lu pendant 10 s (`COMING_SOON_TTL_MS`, `lib/supabase/site-settings.ts`), donc un changement atteint tout le site en 10 s au plus. Une lecture en échec garde le dernier mode lu, ou ferme le site si l’instance n’en a encore lu aucun. Un rôle qui ne peut pas être lu laisse le site fermé à ce compte.
+- La migration `20261218100000_site_settings.sql` crée le mode **actif** : la prod reste fermée au `npm run db:migrate`. `supabase/seed.sql` le désactive sur les bases locales (`supabase start` sur une base vide, `supabase db reset`). Une base locale déjà en place qui reçoit la migration par `supabase migration up` est fermée jusqu’à `update public.site_settings set coming_soon = false;`.
+- En SQL d’exploitation, la même requête change le mode sans ligne d’historique : préférer la page, qui trace le changement.
+- `MAINTENANCE_MODE` reste une variable d’env : l’écran de maintenance doit s’afficher même quand Supabase est en panne.
 
 ### Boosters
 
@@ -97,9 +109,9 @@ La section « Boosters » a une carte par définition de booster (`booster_defin
 
 ### Historique des paramètres
 
-Chaque valeur changée ajoute une ligne à `public.admin_setting_changes`, dans la même transaction que la mise à jour : la fonction `admin_set_economy_config` (`admin_set_booster_definition` pour un booster) lit l’ancienne valeur sous verrou (de la ligne d’`economy_config`, de toute la table `booster_definitions`), change la valeur et écrit la ligne. Deux changements simultanés s’appliquent l’un après l’autre (le dernier l’emporte), et chaque ligne garde la valeur que le précédent avait laissée.
+Chaque valeur changée ajoute une ligne à `public.admin_setting_changes`, dans la même transaction que la mise à jour : la fonction `admin_set_economy_config` (`admin_set_booster_definition` pour un booster, `admin_set_coming_soon` pour le mode coming soon) lit l’ancienne valeur sous verrou (de la ligne d’`economy_config`, de toute la table `booster_definitions`, de la ligne de `site_settings`), change la valeur et écrit la ligne. Deux changements simultanés s’appliquent l’un après l’autre (le dernier l’emporte), et chaque ligne garde la valeur que le précédent avait laissée.
 
-- Une ligne : `scope` / `target` / `field` nomment le paramètre (`('economy_config', 'farm_global_multiplier', null)`, ou `('booster_definition', 'premium', 'cost_coins')` pour le prix du booster Premium, affiché « Premium · prix »), `old_value` et `new_value` sont des scalaires JSON (un booléen reste un booléen), plus l’auteur, la date et `restored_from`.
+- Une ligne : `scope` / `target` / `field` nomment le paramètre (`('economy_config', 'farm_global_multiplier', null)`, `('booster_definition', 'premium', 'cost_coins')` pour le prix du booster Premium, affiché « Premium · prix », ou `('site_settings', 'coming_soon', null)`, affiché « Mode coming soon »), `old_value` et `new_value` sont des scalaires JSON (un booléen reste un booléen), plus l’auteur, la date et `restored_from`.
 - Les champs d’un booster : `cost_coins` (« Premium · prix »), `slots` (« · cartes »), `shop_weight` (« · poids boutique »), `is_active` (« · actif », Avant et Après « Oui » / « Non ») et `rarity_weights.<rareté>` (« Standard · chances Rare »). Un « Enregistrer » qui change plusieurs valeurs écrit ses lignes dans cet ordre, à la même date, celle aussi de `updated_at` du booster. Une rareté absente de `rarity_weights` (les boosters semés n’ont pas de clé `mythic`) vaut 0 : sa première ligne a un Avant de 0, et la clé n’est ajoutée qu’une fois la chance changée.
 - La page affiche les 20 derniers changements, du plus récent au plus ancien (ordre des identifiants), sans pagination : date à l’heure de Paris, auteur, paramètre, Avant, Après. L’auteur est son nom affiché, « Membre équipe » sans nom, « Compte supprimé » quand son compte a été supprimé (la ligne reste, sans auteur). Jamais l’e-mail.
 - Les lignes ne sont jamais purgées. Il n’y a pas de trigger « ajout seulement » : il bloquerait la mise à `null` de l’auteur quand son compte est supprimé, et les tests effacent leurs propres lignes.

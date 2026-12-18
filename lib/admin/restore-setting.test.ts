@@ -11,6 +11,7 @@ function deps(session: StaffSession | null = superAdmin, change: ChangeToRestore
     readChange: vi.fn(async (): Promise<ChangeToRestore | null> => change),
     writeSetting: vi.fn(async () => undefined),
     writeBooster: vi.fn(async () => undefined),
+    writeComingSoon: vi.fn(async () => undefined),
     refresh: vi.fn(),
   };
 }
@@ -217,6 +218,45 @@ describe("runRestoreSetting", () => {
     d.writeBooster.mockRejectedValueOnce(new Error("database down"));
 
     const result = await runRestoreSetting({ changeId: "43" }, d);
+
+    expect(result).toEqual({ ok: false, error: "failed" });
+    expect(d.refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("runRestoreSetting on a row of coming-soon mode", () => {
+  const comingSoonRow: ChangeToRestore = { id: 77, site: "coming_soon", before: true };
+
+  it("puts the mode of the row's Avant back, pointing at that row, then refreshes", async () => {
+    const d = deps(superAdmin, comingSoonRow);
+
+    const result = await runRestoreSetting({ changeId: "77" }, d);
+
+    expect(d.writeComingSoon).toHaveBeenCalledWith({
+      value: true,
+      authorId: "user-1",
+      restoredFrom: 77,
+    });
+    expect(d.writeSetting).not.toHaveBeenCalled();
+    expect(d.writeBooster).not.toHaveBeenCalled();
+    expect(d.refresh).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ ok: true });
+  });
+
+  it("refuses a moderator as forbidden, writing nothing", async () => {
+    const d = deps({ ...superAdmin, role: "moderator" }, comingSoonRow);
+
+    const result = await runRestoreSetting({ changeId: "77" }, d);
+
+    expect(result).toEqual({ ok: false, error: "forbidden" });
+    expect(d.writeComingSoon).not.toHaveBeenCalled();
+  });
+
+  it("answers failed, without refreshing, when the write throws", async () => {
+    const d = deps(superAdmin, comingSoonRow);
+    d.writeComingSoon.mockRejectedValue(new Error("database down"));
+
+    const result = await runRestoreSetting({ changeId: "77" }, d);
 
     expect(result).toEqual({ ok: false, error: "failed" });
     expect(d.refresh).not.toHaveBeenCalled();

@@ -71,6 +71,7 @@ function deps() {
   return {
     readBoosters: vi.fn(async () => boosters),
     readValues: vi.fn(async () => ({ farm_global_multiplier: 1.2, booster_shop_slot_count: 6 })),
+    readComingSoon: vi.fn(async () => true),
     readHistory: vi.fn(async () => rows),
     readAuthorNames: vi.fn(
       async () =>
@@ -98,6 +99,7 @@ describe("runLoadSettings", () => {
     expect(result).toEqual({
       kind: "loaded",
       values: { farm_global_multiplier: 1.2, booster_shop_slot_count: 6 },
+      comingSoon: true,
       boosters,
       history: [
         {
@@ -157,6 +159,56 @@ describe("runLoadSettings", () => {
     ]);
   });
 
+  it("returns a row of coming-soon mode with its Avant and Après", async () => {
+    const d = deps();
+    d.readHistory.mockResolvedValue([
+      {
+        id: 20,
+        scope: "site_settings",
+        target: "coming_soon",
+        field: null,
+        old_value: true,
+        new_value: false,
+        author_id: "user-1",
+        changed_at: "2026-12-18T10:00:00+00:00",
+        restored_from: null,
+      },
+    ]);
+
+    const result = await runLoadSettings(superAdmin, d);
+
+    expect(result.kind === "loaded" && result.history).toEqual([
+      {
+        id: 20,
+        site: "coming_soon",
+        before: true,
+        after: false,
+        author: { kind: "member", name: "Chef E2E" },
+        changedAt: "2026-12-18T10:00:00+00:00",
+        isRestore: false,
+      },
+    ]);
+  });
+
+  it("leaves out a row of a réglage du site this page does not edit", async () => {
+    const d = deps();
+    d.readHistory.mockResolvedValue([
+      { ...rows[1], id: 21, scope: "site_settings", target: "farm_global_multiplier" },
+      rows[1],
+    ]);
+
+    const result = await runLoadSettings(superAdmin, d);
+
+    expect(result.kind === "loaded" && result.history.map((change) => change.id)).toEqual([11]);
+  });
+
+  it("answers failed when coming-soon mode cannot be read", async () => {
+    const d = deps();
+    d.readComingSoon.mockRejectedValue(new Error("database down"));
+
+    expect(await runLoadSettings(superAdmin, d)).toEqual({ kind: "failed" });
+  });
+
   it("answers forbidden to a moderator, reading nothing", async () => {
     const d = deps();
 
@@ -164,6 +216,7 @@ describe("runLoadSettings", () => {
 
     expect(result).toEqual({ kind: "forbidden" });
     expect(d.readValues).not.toHaveBeenCalled();
+    expect(d.readComingSoon).not.toHaveBeenCalled();
     expect(d.readBoosters).not.toHaveBeenCalled();
     expect(d.readHistory).not.toHaveBeenCalled();
     expect(d.readAuthorNames).not.toHaveBeenCalled();

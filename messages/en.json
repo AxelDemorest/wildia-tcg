@@ -536,7 +536,12 @@
     "contestErrorRateLimited": "Too many attempts. Please wait a minute.",
     "contestErrorAlreadyEntered": "An entry from this connection is already registered.",
     "contestErrorFailed": "Couldn’t register your entry right now. Please try again later.",
-    "notice": "Every card reveals a species to discover, collect them and dive into the secrets of wildlife."
+    "notice": "Every card reveals a species to discover, collect them and dive into the secrets of wildlife.",
+    "staffBanner": {
+      "title": "Coming-soon mode on",
+      "message": "The public sees the waiting page; only super administrators see the site.",
+      "cta": "Manage"
+    }
   },
   "Maintenance": {
     "title": "WILDIA TCG — Maintenance",
@@ -684,6 +689,28 @@
       "loadFailed": "The settings could not be loaded. Try again in a moment.",
       "economy": "Economy",
       "shop": "Shop",
+      "site": {
+        "title": "Site",
+        "coming_soon": {
+          "label": "Coming-soon mode",
+          "help": "On: visitors and players see the waiting page, only super administrators see the site. Legal pages and sign-in stay open. A change applies within 10 seconds.",
+          "on": "On",
+          "off": "Off",
+          "close": {
+            "button": "Close the site",
+            "title": "Close the site to the public?",
+            "text": "Coming-soon mode will be turned on: within 10 seconds, visitors and players will see the waiting page and only super administrators will still see the site. The change will be added to the history.",
+            "confirm": "Close the site"
+          },
+          "open": {
+            "button": "Open the site",
+            "title": "Open the site to everyone?",
+            "text": "Coming-soon mode will be turned off: within 10 seconds, every visitor will see the site. The change will be added to the history.",
+            "confirm": "Open the site"
+          },
+          "restoreText": "Coming-soon mode will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies within 10 seconds and will be added to the history."
+        }
+      },
       "fields": {
         "farm_global_multiplier": {
           "label": "Farm multiplier",

@@ -4,6 +4,7 @@ import {
   type BoosterField,
   type BoosterValue,
 } from "@/lib/admin/booster-values";
+import type { SaveComingSoonDeps, SiteSetting } from "@/lib/admin/coming-soon-setting";
 import { boosterRuleOf, type BoosterRule, type SaveBoosterDeps } from "@/lib/admin/save-booster";
 import {
   writeThenRefresh,
@@ -14,16 +15,18 @@ import { parseSettingValue, SETTINGS_ROLE, type EditableSetting } from "@/lib/ad
 
 /**
  * A row of the historique des paramètres, read by the server to restore its Avant (`before`): of
- * a setting or of a booster's value. A row of a setting the Paramètres page does not edit has no
- * setting and nothing to restore.
+ * a setting, of a booster's value or of a réglage du site. A row of a setting the Paramètres page
+ * does not edit has no setting and nothing to restore.
  */
 export type ChangeToRestore =
   | { id: number; setting: EditableSetting; before: number }
   | { id: number; booster: { slug: string; field: BoosterField }; before: BoosterValue }
+  | { id: number; site: SiteSetting; before: boolean }
   | { id: number; setting: null };
 
 export type RestoreSettingDeps = SaveSettingDeps &
-  Pick<SaveBoosterDeps, "writeBooster"> & {
+  Pick<SaveBoosterDeps, "writeBooster"> &
+  Pick<SaveComingSoonDeps, "writeComingSoon"> & {
     /** The row, or null when there is none; throws when the read fails, after logging it. */
     readChange: (id: number) => Promise<ChangeToRestore | null>;
   };
@@ -56,6 +59,13 @@ export async function runRestoreSetting(
   // A row that cannot be read, no longer exists or belongs to another page: nothing to restore.
   const change = await deps.readChange(id).catch(() => null);
   if (change && "booster" in change) return restoreBooster(change, session.id, deps);
+  if (change && "site" in change) {
+    const { id: restoredFrom, before } = change;
+    return writeThenRefresh(
+      () => deps.writeComingSoon({ value: before, authorId: session.id, restoredFrom }),
+      deps.refresh,
+    );
+  }
   if (!change?.setting) return { ok: false, error: "failed" };
 
   // Checked like a typed value: a value set out of bounds in SQL is not put back.
