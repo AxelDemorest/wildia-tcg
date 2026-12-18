@@ -20,17 +20,27 @@ export type AcceptanceGateDeps = {
 /** The query value that makes the screen tell a Code de parrainage could not be applied. */
 export const REFERRAL_NOT_APPLIED = "not_applied";
 
+/** The query value that makes the screen tell a Code avantage could not be applied. */
+export const ADVANTAGE_NOT_APPLIED = "not_applied";
+
 /**
  * The screen of `locale` that sends the player on to `returnTo` (a path of this site) once
- * accepted; `referralNotApplied` adds the message about a Code de parrainage that was not used.
+ * accepted. A flag adds the message about a code typed at sign-up that was not used.
  */
 export function acceptanceHref(
   locale: string,
   returnTo: string,
-  { referralNotApplied = false }: { referralNotApplied?: boolean } = {},
+  {
+    referralNotApplied = false,
+    advantageNotApplied = false,
+  }: { referralNotApplied?: boolean; advantageNotApplied?: boolean } = {},
 ): string {
   const href = `/${knownLocaleOrDefault(locale)}/acceptance?returnTo=${encodeURIComponent(returnTo)}`;
-  return referralNotApplied ? `${href}&referral=${REFERRAL_NOT_APPLIED}` : href;
+  const flags = [
+    referralNotApplied ? `referral=${REFERRAL_NOT_APPLIED}` : null,
+    advantageNotApplied ? `advantage=${ADVANTAGE_NOT_APPLIED}` : null,
+  ].filter((flag) => flag !== null);
+  return flags.length === 0 ? href : `${href}&${flags.join("&")}`;
 }
 
 /**

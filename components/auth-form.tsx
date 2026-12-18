@@ -14,9 +14,11 @@ type Props = {
   returnTo?: string;
   /** The Code de parrainage typed on the sign-up, as typed; the action normalizes it. */
   referralCode?: string;
+  /** The Code avantage typed on the sign-up, as typed; the action normalizes it. */
+  advantageCode?: string;
 };
 
-export function AuthForm({ locale, mode, action, returnTo, referralCode }: Props) {
+export function AuthForm({ locale, mode, action, returnTo, referralCode, advantageCode }: Props) {
   const t = useTranslations("Auth");
   const boundAction = (prev: AuthActionState, formData: FormData) => action(locale, prev, formData);
   const [state, formAction, pending] = useActionState(boundAction, {});
@@ -47,6 +49,11 @@ export function AuthForm({ locale, mode, action, returnTo, referralCode }: Props
             {t("referralNotApplied")}
           </p>
         )}
+        {state.checkEmail.advantageNotApplied && (
+          <p className="text-sm text-white/85" role="status">
+            {t("advantageNotApplied")}
+          </p>
+        )}
         <ResendConfirmationForm
           locale={locale}
           email={state.checkEmail.email}
@@ -62,6 +69,7 @@ export function AuthForm({ locale, mode, action, returnTo, referralCode }: Props
       <form action={formAction} className="flex flex-col gap-4">
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         {referralCode && <input type="hidden" name="referralCode" value={referralCode} />}
+        {advantageCode && <input type="hidden" name="advantageCode" value={advantageCode} />}
         {mode === "signup" && (
           <label className="flex flex-col gap-1.5 text-sm font-medium text-white/85">
             {t("displayName")}

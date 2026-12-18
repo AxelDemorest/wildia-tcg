@@ -4,7 +4,7 @@
  * No markdown import: the proxy and the Playwright harness load this file.
  */
 export const TERMS_EFFECTIVE_DATE = "2026-12-01";
-export const PRIVACY_EFFECTIVE_DATE = "2026-12-17";
+export const PRIVACY_EFFECTIVE_DATE = "2026-12-18";
 
 /** The version of the pair: the later of the two effective dates (`YYYY-MM-DD` sorts as text). */
 export function legalVersion({ terms, privacy }: { terms: string; privacy: string }): string {

@@ -51,6 +51,7 @@ type SignUpArgs = {
   locale: string;
   displayName: string;
   referralCode?: string;
+  advantageCode?: string;
 };
 type SignUpReply = {
   data: { user: { id: string; identities: unknown[] } | null; session: unknown };
@@ -67,6 +68,7 @@ function deps() {
     ),
     deleteUnconfirmedAccount: vi.fn<(email: string) => Promise<void>>(async () => {}),
     isReferralCodeKnown: vi.fn<(code: string) => Promise<boolean>>(async () => true),
+    isAdvantageCodeClaimable: vi.fn<(code: string) => Promise<boolean>>(async () => true),
     logError: vi.fn<(error: unknown) => void>(() => {}),
     recordAcceptance: vi.fn<(userId: string) => Promise<void>>(async () => {}),
     signUp: vi.fn<(args: SignUpArgs) => Promise<SignUpReply>>(async () => ({
@@ -409,5 +411,40 @@ describe("runEmailSignUp", () => {
     expect(result).toEqual({ ok: true, state: "check_email", accountId: "new-account" });
     expect(d.signUp).toHaveBeenCalledTimes(1);
     expect(d.signUp.mock.calls[0][0].referralCode).toBe("ABCD2345");
+  });
+
+  it("sends a claimable Code avantage, normalized, and does not flag it", async () => {
+    const d = deps();
+
+    const result = await runEmailSignUp({ ...form, advantageCode: "  lancement " }, d);
+
+    expect(d.isAdvantageCodeClaimable).toHaveBeenCalledWith("LANCEMENT");
+    expect(d.signUp.mock.calls[0][0].advantageCode).toBe("LANCEMENT");
+    expect(result).toEqual({ ok: true, state: "check_email", accountId: "new-account" });
+  });
+
+  it("flags a Code avantage that cannot be activated, and does not send it", async () => {
+    const d = deps();
+    d.isAdvantageCodeClaimable.mockResolvedValue(false);
+
+    const result = await runEmailSignUp({ ...form, advantageCode: "LANCEMENT" }, d);
+
+    expect(result).toEqual({
+      ok: true,
+      state: "check_email",
+      accountId: "new-account",
+      advantageNotApplied: true,
+    });
+    expect(d.signUp.mock.calls[0][0].advantageCode ?? null).toBeNull();
+  });
+
+  it("flags a Code avantage that is not a code's shape, without asking the database", async () => {
+    const d = deps();
+
+    const result = await runEmailSignUp({ ...form, advantageCode: "??" }, d);
+
+    expect(d.isAdvantageCodeClaimable).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ advantageNotApplied: true });
+    expect(d.signUp.mock.calls[0][0].advantageCode ?? null).toBeNull();
   });
 });

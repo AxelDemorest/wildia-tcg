@@ -528,6 +528,46 @@ describe("contest_entries (e-mails of the launch contest)", () => {
   });
 });
 
+describe("contest_draws (winner of a contest)", () => {
+  const email = `draw-${randomUUID()}@example.test`;
+  let entryId = "";
+
+  beforeAll(async () => {
+    const inserted = await admin
+      .from("contest_entries")
+      .insert({ contest_key: "test-draw", email })
+      .select("id")
+      .single();
+    if (inserted.error || !inserted.data) throw inserted.error ?? new Error("entry missing");
+    entryId = inserted.data.id;
+    const draw = await admin.from("contest_draws").insert({
+      contest_key: "test-draw",
+      entry_id: entryId,
+    });
+    if (draw.error) throw draw.error;
+  });
+
+  afterAll(async () => {
+    await admin.from("contest_draws").delete().eq("contest_key", "test-draw");
+    await admin.from("contest_entries").delete().eq("email", email);
+  });
+
+  it("cannot be read or written by players or visitors", async () => {
+    for (const client of [owner.client, visitor]) {
+      const read = await client
+        .from("contest_draws")
+        .select("contest_key")
+        .eq("contest_key", "test-draw");
+      expect(read.error?.code).toBe("42501");
+      const write = await client.from("contest_draws").insert({
+        contest_key: "test-draw-hack",
+        entry_id: entryId,
+      });
+      expect(write.error?.code).toBe("42501");
+    }
+  });
+});
+
 describe("storage", () => {
   // Smallest valid PNG (1×1 transparent pixel).
   const png = Buffer.from(

@@ -23,7 +23,9 @@ export default async function AdminCardFocusPage({ params }: Props) {
   let cards: Awaited<ReturnType<typeof listCatalogCards>> = [];
   let failed = false;
   try {
-    cards = (await listCatalogCards(locale)).filter((card) => card.image_path);
+    cards = (await listCatalogCards(locale, { includeUnobtainable: true })).filter(
+      (card) => card.image_path,
+    );
   } catch (error) {
     console.error("Admin card focus: reading the catalogue failed.", error);
     failed = true;

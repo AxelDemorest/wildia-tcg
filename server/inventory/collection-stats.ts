@@ -27,11 +27,13 @@ export async function getProfileCollectionStats(
   ]);
 
   return computeCollectionStats(
-    items.map((card) => ({
-      rarity: card.rarity,
-      quantity: card.quantity,
-      name: card.name,
-    })),
+    items
+      .filter((card) => card.obtainable !== false)
+      .map((card) => ({
+        rarity: card.rarity,
+        quantity: card.quantity,
+        name: card.name,
+      })),
     catalogSpeciesCount,
     opens,
   );

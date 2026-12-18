@@ -11,6 +11,7 @@ Compteurs **en mémoire** (`lib/rate-limit/check.ts`), fenêtre fixe par clé. U
 | `resendConfirmation`                                         | `auth:{ip}`                   | 20 / minute (partagée avec `signIn`) |
 | `openShopSlot`                                               | `open_booster:{userId}`       | 12 / minute                          |
 | `submitCardReport`                                           | `card_report:{userId}`        | 20 / 24 h                            |
+| `redeemAdvantageCodeAction` (profil)                         | `advantage_code:{userId}`     | 20 / minute                          |
 | `send_salon_message` (salon joueur)                          | l’auteur (`auth.uid()`)       | 10 / minute, **appliquée en base**   |
 
 En cas de dépassement :

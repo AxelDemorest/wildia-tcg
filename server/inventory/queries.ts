@@ -20,6 +20,7 @@ type CardEmbed = {
   image_focus_y: number;
   farm_rate_base: number;
   stats: CardStats;
+  obtainable: boolean;
   card_translations: { locale: string; name: string; description: string }[];
 };
 
@@ -65,6 +66,7 @@ export async function listUserCollection(
         image_focus_y,
         farm_rate_base,
         stats,
+        obtainable,
         card_translations ( locale, name, description )
       )
     `,
@@ -75,8 +77,8 @@ export async function listUserCollection(
     throw new Error(error.message);
   }
 
-  const items: CollectionCard[] = (data as Row[])
-    .map((row) => {
+  const items = (data as Row[])
+    .map((row): CollectionCard | null => {
       const card = Array.isArray(row.cards) ? row.cards[0] : row.cards;
       if (!card) return null;
       const translation = pickTranslation(card.card_translations, locale);
@@ -93,6 +95,7 @@ export async function listUserCollection(
         image_focus_y: Number(card.image_focus_y),
         farm_rate_base: Number(card.farm_rate_base),
         stats: card.stats,
+        obtainable: card.obtainable,
         name: translation.name,
         description: translation.description,
         quantity: row.quantity,

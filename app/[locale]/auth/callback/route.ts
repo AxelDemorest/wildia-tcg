@@ -13,6 +13,7 @@ export async function GET(request: NextRequest, { params }: Props) {
     code: searchParams.get("code"),
     returnTo: searchParams.get("returnTo"),
     referralCode: searchParams.get("referralCode"),
+    advantageCode: searchParams.get("advantageCode"),
     error: searchParams.get("error"),
     errorCode: searchParams.get("error_code"),
     errorDescription: searchParams.get("error_description"),

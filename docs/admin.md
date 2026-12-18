@@ -159,3 +159,29 @@ order by g.created_at desc;
 ```
 
 Un auteur vide : son compte a été supprimé. Pour un seul compte, ajouter `where lower(target.email) = lower('prenom.nom@example.com')` avant `order by`.
+
+## Concours d'ouverture
+
+La page « Concours d'ouverture » (`/{locale}/admin/contest`) est réservée au **super administrateur**. Avant le tirage, il choisit un code avantage actif (un code à usage unique déjà utilisé n’apparaît pas). Le bouton « Tirer au sort » désigne ensuite un inscrit au hasard, une seule fois pour le concours en cours, et le mail contient ce code. Un second clic ne change pas le gagnant.
+
+L’e-mail part depuis `contact@wildiatcg.com`, avec le SMTP de l’hébergeur (distinct du SMTP d’authentification Supabase) :
+
+- `SMTP_HOST`
+- `SMTP_PORT` (465 pour TLS implicite, sinon STARTTLS ; en local vers Mailpit : `54325`)
+- `SMTP_USER`
+- `SMTP_PASSWORD`
+
+En **production** (`VERCEL_ENV=production` sur Vercel), l’envoi est tenté dès que ces quatre variables sont là. En **local**, ajoute aussi `CONTEST_WINNER_MAIL=true` dans `.env.local` et redémarre le serveur de dev ; Mailpit (`127.0.0.1:54325`, interface http://127.0.0.1:54324) convient pour un essai. Sur un aperçu Vercel, le gagnant s’affiche sans mail tant que ce n’est pas la prod.
+
+Sans SMTP complet, le gagnant est quand même désigné et la page le dit. Un clic suivant réessaie l’envoi.
+
+## Codes avantage
+
+La page « Codes avantage » (`/{locale}/admin/advantage-codes`) est réservée au **super administrateur**. Un modérateur ou un lecteur n’a pas l’entrée, et l’URL le renvoie vers l’accueil admin.
+
+Un **code avantage** donne soit un nombre de pièces, soit une ou plusieurs cartes (une quantité par espèce, de 1 à 99, au plus 10 espèces). Pas les deux. Le code fait de 3 à 32 caractères : lettres, chiffres et tirets, sans tiret au début ni à la fin, sans tenir compte de la casse.
+
+- **Usage unique** : une seule activation au total. Supprimer le compte qui l’a activé ne libère pas le code. Un compte dont l’adresse n’a jamais été confirmée, supprimé puis réinscrit, libère le code : l’avantage part avec ce compte.
+- **Une fois par joueur** : chaque compte peut l’activer une fois.
+
+Le joueur active le code dans les paramètres de son profil, ou le saisit à l’inscription (e-mail ou Google / Discord), à côté du code de parrainage. L’avantage est donné tout de suite : une ligne `advantage_code` au journal des pièces, ou les cartes dans le classeur. Un code inconnu, inactif ou épuisé ne refuse pas l’inscription ; le joueur est prévenu que le code n’a pas été utilisé. Désactiver un code empêche les activations suivantes et ne retire rien de déjà donné.

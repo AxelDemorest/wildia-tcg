@@ -12,6 +12,7 @@ Seules les données utiles au jeu sont collectées.
 - **Votre profil joueur** : votre nom affiché, votre bio, votre bannière, l’adresse de votre avatar, votre langue et le choix de rendre votre profil public ou privé. Un profil est public tant que vous ne le passez pas en privé. Votre bannière est un fichier stocké dans un espace de stockage lisible par tous.
 - **Vos données de jeu** : votre classeur, les cartes de la vitrine de votre profil, votre journal des pièces (chaque mouvement de pièces, en ajout seul), l’enregistrement de chaque ouverture de booster (les cartes obtenues et la graine du tirage) et les emplacements de votre boutique boosters.
 - **Votre parrainage** : si vous saisissez le code de parrainage d’un autre joueur à votre inscription, nous gardons le lien entre vous (le filleul) et ce joueur (le parrain). Le code que vous saisissez n’est utilisé que pour créer ce lien ; sans code, ou avec un code inconnu, aucun lien n’est créé. À la première ouverture de booster du filleul, nous notons la date du versement des pièces du parrainage, inscrites au journal des pièces du filleul et à celui du parrain.
+- **Vos codes avantage** : si vous saisissez un code avantage à l’inscription ou dans votre profil, nous gardons l’activation (quel code, quand). L’avantage est ajouté tout de suite : des pièces au journal des pièces, ou des cartes dans votre classeur. Un code inconnu, inactif ou déjà épuisé n’est pas enregistré.
 - **Vos messages du salon** : les messages que vous envoyez dans le salon du site, avec votre nom affiché et votre avatar du jour, et l’annonce d’une carte mythique obtenue à l’ouverture d’un booster (la carte, votre nom affiché et votre avatar). Le salon est public : tout visiteur le lit. Il ne garde que les dernières 24 heures : au-delà, messages et annonces sont masqués, puis supprimés de la base.
 - **Les traces techniques** : voir plus bas.
 
@@ -57,7 +58,7 @@ Quand une erreur se produit, le serveur écrit une ligne dans les traces techniq
 
 ## Combien de temps nous les gardons
 
-Nous gardons les données de votre compte joueur tant que votre compte existe. Quand vous le supprimez, elles sont supprimées avec lui : profil, classeur, cartes de vitrine, journal des pièces, enregistrements d’ouvertures, emplacements de boutique, messages du salon encore gardés et lien de parrainage. Si vous étiez le parrain d’un joueur, son lien reste, sans votre identité. La suppression est immédiate et irréversible. Vous la faites vous-même depuis les paramètres de votre profil, ou depuis l’écran d’acceptation si vous refusez les textes.
+Nous gardons les données de votre compte joueur tant que votre compte existe. Quand vous le supprimez, elles sont supprimées avec lui : profil, classeur, cartes de vitrine, journal des pièces, enregistrements d’ouvertures, emplacements de boutique, messages du salon encore gardés, lien de parrainage et activations de codes avantage. Si vous étiez le parrain d’un joueur, son lien reste, sans votre identité. La suppression est immédiate et irréversible. Vous la faites vous-même depuis les paramètres de votre profil, ou depuis l’écran d’acceptation si vous refusez les textes.
 
 La version acceptée des textes est gardée avec votre compte ; seuls vous et le serveur peuvent la lire.
 

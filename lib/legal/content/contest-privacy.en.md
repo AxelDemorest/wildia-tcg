@@ -12,7 +12,7 @@ To limit repeated attempts, your IP address is also kept in memory for about 60 
 
 ## Why
 
-We use your email address to record your entry in the contest, to tell you if you win, and to send you the code that lets you claim the card when you sign up. This processing is based on your consent, which you can withdraw at any time.
+We use your email address to record your entry in the contest and, if you win, to send you an advantage code to claim the card. This processing is based on your consent, which you can withdraw at any time.
 
 ## How long
 
@@ -20,7 +20,7 @@ Your email address and the fingerprint of your IP address are deleted at most 3 
 
 ## Who has access
 
-The {{publisher.name}} team has access to your email address. The IP address fingerprint is in the same database, for the check described above; it does not appear in the list of entries. We use two processors: Supabase, which hosts the database, and Vercel, which hosts the site.
+The {{publisher.name}} team has access to your email address. The IP address fingerprint is in the same database, for the check described above; it does not appear in the list of entries. When a winner is drawn and the site is in production, an email is sent from contact@wildiatcg.com to the address they entered. We use two processors: Supabase, which hosts the database, and Vercel, which hosts the site.
 
 ## Contest and player account
 

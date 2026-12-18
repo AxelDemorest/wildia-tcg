@@ -24,6 +24,8 @@ export async function signUpLikeTheApp(form: {
   displayName: string;
   /** The Code de parrainage typed, as typed; none by default. */
   referralCode?: string;
+  /** The Code avantage typed, as typed; none by default. */
+  advantageCode?: string;
   /** The origin the request tells; the local site by default. */
   origin?: string;
 }) {
@@ -64,18 +66,35 @@ export async function signUpLikeTheApp(form: {
         if (error) throw error;
         return data === true;
       },
+      isAdvantageCodeClaimable: async (code: string) => {
+        const { data, error } = await admin.rpc("advantage_code_claimable", { p_code: code });
+        if (error) throw error;
+        return data === true;
+      },
       logError: () => {},
       recordAcceptance: (userId: string) => setAcceptedVersion(userId, CURRENT_LEGAL_VERSION),
       deleteUnconfirmedAccount: async (email: string) => {
         const { error } = await admin.rpc("delete_unconfirmed_account", { p_email: email });
         if (error) throw error;
       },
-      signUp: ({ emailRedirectTo, locale, displayName, referralCode, ...credentials }) =>
+      signUp: ({
+        emailRedirectTo,
+        locale,
+        displayName,
+        referralCode,
+        advantageCode,
+        ...credentials
+      }) =>
         client.auth.signUp({
           ...credentials,
           options: {
             emailRedirectTo,
-            data: { locale, display_name: displayName, referral_code: referralCode },
+            data: {
+              locale,
+              display_name: displayName,
+              referral_code: referralCode,
+              ...(advantageCode ? { advantage_code: advantageCode } : {}),
+            },
           },
         }),
     },

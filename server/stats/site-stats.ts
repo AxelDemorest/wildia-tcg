@@ -23,7 +23,7 @@ export async function getSiteStats(): Promise<SiteStats | null> {
       .select("id", { count: "exact", head: true })
       .gte("created_at", startOfTodayUtc()),
     supabase.from("profiles").select("id", { count: "exact", head: true }),
-    supabase.from("cards").select("id", { count: "exact", head: true }),
+    supabase.from("cards").select("id", { count: "exact", head: true }).eq("obtainable", true),
   ]);
 
   if (draws.error || players.error || species.error) return null;

@@ -13,6 +13,7 @@ import { pathAfterSignIn } from "@/lib/legal/acceptance-gate";
 import { CURRENT_LEGAL_VERSION } from "@/lib/legal/legal-version";
 import { createClient } from "@/lib/supabase/server";
 import { readOwnAcceptedVersion, recordAcceptedVersion } from "@/server/legal/acceptances";
+import { isAdvantageCodeClaimable } from "@/server/advantage/redeem";
 import { isReferralCodeKnown } from "@/server/referral/sign-up";
 import { assertAuthRateLimit, assertSignUpAddressRateLimit } from "@/server/rate-limit/enforce";
 
@@ -24,7 +25,12 @@ export type AuthActionState = {
    * Set after an e-mail sign-up: the address typed, the account the sign-up created, and whether
    * the Code de parrainage typed belongs to no account.
    */
-  checkEmail?: { email: string; accountId: string; referralNotApplied?: true };
+  checkEmail?: {
+    email: string;
+    accountId: string;
+    referralNotApplied?: true;
+    advantageNotApplied?: true;
+  };
   /** Set when a password sign-in failed because the address is not confirmed yet. */
   unconfirmedEmail?: string;
   /** Set after a resend of the confirmation link, whatever became of the address. */
@@ -53,6 +59,7 @@ export async function signUp(
   const password = String(formData.get("password") ?? "");
   const displayName = String(formData.get("displayName") ?? "");
   const referralCode = String(formData.get("referralCode") ?? "");
+  const advantageCode = String(formData.get("advantageCode") ?? "");
   const returnTo = String(formData.get("returnTo") ?? "");
   const acceptTerms = formData.get("acceptTerms");
   const supabase = await createClient();
@@ -64,6 +71,7 @@ export async function signUp(
       password,
       displayName,
       referralCode,
+      advantageCode,
       acceptTerms: typeof acceptTerms === "string" ? acceptTerms : null,
     },
     {
@@ -87,6 +95,7 @@ export async function signUp(
         if (error) throw new Error(error.message);
       },
       isReferralCodeKnown,
+      isAdvantageCodeClaimable,
       logError: (error) => console.error("E-mail sign-up failed.", error),
       recordAcceptance: (userId) => recordAcceptedVersion(userId, CURRENT_LEGAL_VERSION),
       // handle_new_user stores the locale and the display name in the profile, and the new-user
@@ -96,13 +105,19 @@ export async function signUp(
         locale: signUpLocale,
         displayName: name,
         referralCode: code,
+        advantageCode,
         ...credentials
       }) =>
         supabase.auth.signUp({
           ...credentials,
           options: {
             emailRedirectTo,
-            data: { locale: signUpLocale, display_name: name, referral_code: code },
+            data: {
+              locale: signUpLocale,
+              display_name: name,
+              referral_code: code,
+              ...(advantageCode ? { advantage_code: advantageCode } : {}),
+            },
           },
         }),
     },
@@ -117,6 +132,7 @@ export async function signUp(
       email,
       accountId: result.accountId,
       referralNotApplied: result.referralNotApplied,
+      advantageNotApplied: result.advantageNotApplied,
     },
   };
 }
@@ -167,9 +183,10 @@ export async function signInWithProvider(
   // The clicked button's value; runOAuthStart refuses anything the site does not offer.
   const provider = String(formData.get("provider") ?? "");
   const referralCode = String(formData.get("referralCode") ?? "");
+  const advantageCode = String(formData.get("advantageCode") ?? "");
   const supabase = await createClient();
   const result = await runOAuthStart(
-    { locale, returnTo, provider, referralCode },
+    { locale, returnTo, provider, referralCode, advantageCode },
     {
       checkRateLimit: assertAuthRateLimit,
       getOrigin: requestOrigin,

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AdvantageCodeForm } from "@/components/profile/advantage-code-form";
 import { DeleteAccountSection } from "@/components/profile/delete-account-section";
 import { ProfileSettingsForm } from "@/components/profile/profile-settings-form";
 import { getProfileBannerPublicUrl } from "@/lib/profiles/banner-url";
@@ -60,6 +61,8 @@ export default async function PlayerSettingsPage({ params }: Props) {
         showcaseSlots={showcaseSlotsFromRows(showcaseRows)}
         ownedCards={ownedCards}
       />
+
+      <AdvantageCodeForm />
 
       <DeleteAccountSection locale={locale} />
     </div>

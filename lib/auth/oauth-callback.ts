@@ -1,6 +1,8 @@
+import { normalizeAdvantageCode } from "@/lib/advantage/code";
 import { oauthErrorCode, type OAuthErrorCode } from "@/lib/auth/oauth-error";
 import { knownLocaleOrDefault, safeReturnTo } from "@/lib/auth/return-to";
 import { acceptanceHref } from "@/lib/legal/acceptance-gate";
+import type { AdvantageRedeemReply } from "@/lib/advantage/redeem";
 import { normalizeReferralCode } from "@/lib/referrals/referral-code";
 
 /** How long an auth code lives in Supabase Auth: an account this young at sign-in is a new one. */
@@ -18,6 +20,8 @@ export type OAuthCallbackDeps = {
   writeLocale: (userId: string, locale: string) => Promise<void>;
   /** Makes the Parrainage of the new account to the holder of the code: true when it was made. */
   attachReferral: (userId: string, code: string) => Promise<boolean>;
+  /** Activates the Code avantage for the new account. Throws when the call itself fails. */
+  redeemAdvantage: (userId: string, code: string) => Promise<AdvantageRedeemReply>;
   /** Receives what must not be shown to the visitor. */
   logError: (error: unknown) => void;
 };
@@ -35,6 +39,23 @@ export function failureUrl(locale: string, code: OAuthErrorCode, returnTo: strin
  * Whether the Parrainage was made. A failure is logged and counts as applied: the player is not told
  * that their code was wrong when the fault is the site's, and the sign-in never fails for it.
  */
+/**
+ * Whether the advantage was granted. A failure is logged and counts as granted: the player is not
+ * told that their code was wrong when the fault is the site's, and the sign-in never fails for it.
+ */
+async function redeemAdvantageOrLog(
+  userId: string,
+  code: string,
+  { redeemAdvantage, logError }: OAuthCallbackDeps,
+): Promise<boolean> {
+  try {
+    return (await redeemAdvantage(userId, code)).status === "granted";
+  } catch (error) {
+    logError(error);
+    return true;
+  }
+}
+
 async function attachReferralOrLog(
   userId: string,
   code: string,
@@ -67,6 +88,7 @@ export async function runOAuthCallback(
     code,
     returnTo,
     referralCode: typedReferralCode,
+    advantageCode: typedAdvantageCode,
     error,
     errorCode,
     errorDescription,
@@ -76,6 +98,8 @@ export async function runOAuthCallback(
     returnTo: string | null;
     /** The `referralCode` of the callback URL: the Code de parrainage typed at sign-up. */
     referralCode?: string | null;
+    /** The `advantageCode` of the callback URL: the Code avantage typed at sign-up. */
+    advantageCode?: string | null;
     /** `error`, `error_code` and `error_description` of the callback URL, as Supabase Auth sent them. */
     error: string | null;
     errorCode: string | null;
@@ -105,8 +129,15 @@ export async function runOAuthCallback(
   // The code is forgeable too: normalized again. A new account has not accepted anything yet, so
   // the acceptance screen is where it lands, and where it learns the code was not used.
   const referralCode = normalizeReferralCode(typedReferralCode);
-  if (referralCode && !(await attachReferralOrLog(user.id, referralCode, deps))) {
-    return acceptanceHref(locale, target, { referralNotApplied: true });
+  const advantageCode = normalizeAdvantageCode(typedAdvantageCode);
+  const referralNotApplied = Boolean(
+    referralCode && !(await attachReferralOrLog(user.id, referralCode, deps)),
+  );
+  const advantageNotApplied = Boolean(
+    advantageCode && !(await redeemAdvantageOrLog(user.id, advantageCode, deps)),
+  );
+  if (referralNotApplied || advantageNotApplied) {
+    return acceptanceHref(locale, target, { referralNotApplied, advantageNotApplied });
   }
   return target;
 }
