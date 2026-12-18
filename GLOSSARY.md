@@ -258,6 +258,10 @@ _Avoid_: Ajustement (sans précision), don, cadeau
 Réglages qui valent pour tous les joueurs (multiplicateur global du farm, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
 _Avoid_: Config, settings (libellé métier), réglages admin
 
+**Mode coming soon** :
+État du site où visiteurs et joueurs ne voient que la page d’attente (avec le concours d’ouverture), les pages légales et la connexion. Seul le **super administrateur** voit le site, avec un bandeau qui le rappelle ; il active ou désactive le mode depuis les **paramètres du jeu** (carte « Site »), et le changement entre à l’**historique des paramètres**.
+_Avoid_: Maintenance (écran distinct, réglé par variable d’env), pré-lancement, site fermé (sans précision)
+
 **Historique des paramètres** :
 Trace de chaque changement d’un paramètre du jeu (qui, quand, valeur avant et après), du plus récent au plus ancien ; une ligne peut être **restaurée** après confirmation, ce qui remet sa valeur « Avant » et ajoute elle-même une ligne.
 _Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces)

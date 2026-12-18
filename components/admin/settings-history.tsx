@@ -22,6 +22,8 @@ type Props = {
   changes: SettingChange[];
   /** The current value of each setting: a restore dialog says what it changes from. */
   values: Record<EditableSetting, number>;
+  /** Whether coming-soon mode is on: its restore dialog says what it changes from. */
+  comingSoon: boolean;
   /** The booster définitions, with the current values of a booster row's restore dialog. */
   boosters: BoosterSettings[];
   /** What a restore dialog says when a row's Avant is refused, for each setting. */
@@ -62,6 +64,7 @@ const cell =
 export async function SettingsHistory({
   changes,
   values,
+  comingSoon,
   boosters,
   valueErrors,
   boosterRefusals,
@@ -96,6 +99,20 @@ export async function SettingsHistory({
             strong,
           }),
           refusals: valueErrors[setting],
+        },
+      };
+    }
+    if ("site" in change) {
+      const { site } = change;
+      return {
+        label: t(`site.${site}.label`),
+        restore: {
+          text: t.rich(`site.${site}.restoreText`, {
+            from: formatValue(comingSoon),
+            to: before,
+            strong,
+          }),
+          refusals: {},
         },
       };
     }
