@@ -13,7 +13,7 @@ import {
   createCard,
   createPlayer,
   economyConfigValue,
-  giveCoins,
+  setPlayerBalance,
   setEconomyConfigValue,
   setShopSlot,
   shopSlotExhaustionOf,
@@ -144,7 +144,7 @@ describe("grant_card", () => {
 describe("sync_user_economy", () => {
   it("cannot be called by a visitor on a player's account", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
 
     const { data, error } = await visitor.rpc("sync_user_economy", { p_user_id: player.id });
 
@@ -154,7 +154,7 @@ describe("sync_user_economy", () => {
 
   it("works for a player on their own account", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
 
     const { data, error } = await player.client.rpc("sync_user_economy", {
       p_user_id: player.id,
@@ -168,7 +168,7 @@ describe("sync_user_economy", () => {
 describe("open_booster_pack", () => {
   it("cannot be called by a visitor to spend a player's coins", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     await createCard("common");
     const boosterId = await createBooster({ common: 1 }, 100);
 
@@ -202,7 +202,7 @@ describe("open_booster_shop_slot", () => {
   // Would catch: a grant to anon, or a function that debits before checking the caller.
   it("cannot be called by a visitor, and debits nothing", async () => {
     const player = await createPlayer();
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     const windowIndex = shopWindowNow();
 
     const { error } = await visitor.rpc("open_booster_shop_slot", {
@@ -231,8 +231,8 @@ describe("open_booster_shop_slot", () => {
     const boosterId = await createBooster({ common: 1 }, 100, true, 5, 0);
     const owner = await createPlayer();
     const caller = await createPlayer();
-    await giveCoins(owner.id, 1000);
-    await giveCoins(caller.id, 1000);
+    await setPlayerBalance(owner.id, 1000);
+    await setPlayerBalance(caller.id, 1000);
     const { data, error } = await owner.client.rpc("get_booster_shop_offer");
     if (error) throw error;
     const windowIndex = parseBoosterShopOffer(data).windowIndex;

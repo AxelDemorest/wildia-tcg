@@ -18,6 +18,8 @@ import {
   createPlayer,
   giveCoins,
   ledgerOf,
+  setPlayerBalance,
+  SIGNUP_BONUS_COINS,
   setShopSlot,
   waitForShopWindowMargin,
 } from "./supabase";
@@ -135,15 +137,14 @@ describe("admin_list_accounts", () => {
 
 // CYR-118: the registry's balance column, the sum of the account's coin ledger.
 describe("admin_list_accounts balance", () => {
-  it("gives 0 to an account with no coin movement", async () => {
+  it("reflects the signup bonus when the account has no other movement", async () => {
     const token = tokenOf();
     await createAccountWithoutSignIn({ display_name: `Vide ${token}` });
 
     const result = await list({ p_search: token });
 
     expect(result.accounts).toHaveLength(1);
-    // The raw value, not Number(): a missing balance (null) must not pass as 0.
-    expect(result.accounts[0].balance).toBe(0);
+    expect(Number(result.accounts[0].balance)).toBe(SIGNUP_BONUS_COINS);
   });
 
   it("counts an admin_adjust row, and keeps each account's balance apart", async () => {
@@ -157,14 +158,17 @@ describe("admin_list_accounts balance", () => {
     const result = await list({ p_search: token });
 
     const balances = Object.fromEntries(result.accounts.map((a) => [a.id, Number(a.balance)]));
-    expect(balances).toEqual({ [rich.id]: 1200, [poor.id]: 7 });
+    expect(balances).toEqual({
+      [rich.id]: SIGNUP_BONUS_COINS + 1200,
+      [poor.id]: SIGNUP_BONUS_COINS + 7,
+    });
   });
 
   it("counts a booster purchase as a debit", async () => {
     await waitForShopWindowMargin(30);
     const token = tokenOf();
     const player = await createPlayer({ display_name: `Acheteur ${token}` });
-    await giveCoins(player.id, 1000);
+    await setPlayerBalance(player.id, 1000);
     await createCard("common");
     const boosterId = await createBooster({ common: 1 }, 100, true, 5, 0);
     const { data: offer, error } = await player.client.rpc("get_booster_shop_offer");
@@ -188,7 +192,7 @@ describe("admin_list_accounts balance", () => {
   it("writes no ledger row and leaves last_economy_sync_at alone", async () => {
     const token = tokenOf();
     const player = await createPlayer({ display_name: `Lecture ${token}` });
-    await giveCoins(player.id, 300);
+    await setPlayerBalance(player.id, 300);
     // A date far in the past: a call that synced the economy would move it to now.
     const past = "2000-01-01T00:00:00Z";
     const { error } = await admin

@@ -5,7 +5,17 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { signUpLikeTheApp } from "./app-sign-up";
-import { admin, cleanup, createPlayer, createProviderAccount, uniqueName } from "./supabase";
+import {
+  admin,
+  balanceOf,
+  cleanup,
+  createPlayer,
+  createProviderAccount,
+  ledgerOf,
+  SIGNUP_BONUS_COINS,
+  SIGNUP_BONUS_LEDGER_ROW,
+  uniqueName,
+} from "./supabase";
 
 afterAll(cleanup);
 
@@ -18,6 +28,15 @@ async function profileOf(id: string) {
   if (error) throw error;
   return data;
 }
+
+describe("signup bonus", () => {
+  it("credits 300 Pièces once at account creation", async () => {
+    const player = await createPlayer();
+
+    expect(await balanceOf(player.id)).toBe(SIGNUP_BONUS_COINS);
+    expect(await ledgerOf(player.id, "signup_bonus")).toEqual([SIGNUP_BONUS_LEDGER_ROW]);
+  });
+});
 
 describe("profile of a new account, from the provider's data", () => {
   it("falls back to full_name and avatar_url when the Google name and picture are blank", async () => {
