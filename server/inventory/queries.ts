@@ -77,8 +77,8 @@ export async function listUserCollection(
     throw new Error(error.message);
   }
 
-  const items: CollectionCard[] = (data as Row[])
-    .map((row) => {
+  const items = (data as Row[])
+    .map((row): CollectionCard | null => {
       const card = Array.isArray(row.cards) ? row.cards[0] : row.cards;
       if (!card) return null;
       const translation = pickTranslation(card.card_translations, locale);
