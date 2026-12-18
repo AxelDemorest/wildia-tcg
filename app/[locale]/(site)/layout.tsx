@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
+import { ComingSoonStaffBanner } from "@/components/layout/coming-soon-staff-banner";
 import { PseudoBanner } from "@/components/layout/pseudo-banner";
 import { SiteChat } from "@/components/layout/site-chat";
 import { SiteChatColumn } from "@/components/layout/site-chat-column";
@@ -25,6 +26,9 @@ export default async function SiteLayout({ children, params }: Props) {
       </Suspense>
       <Suspense fallback={<SiteHeaderSkeleton />}>
         <SiteHeader locale={locale} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ComingSoonStaffBanner locale={locale} />
       </Suspense>
       <Suspense fallback={null}>
         <PseudoBanner />

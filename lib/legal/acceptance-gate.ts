@@ -36,7 +36,7 @@ export function acceptanceHref(
 /**
  * What a player who has not accepted yet can still open: the screen, the texts, the auth routes.
  * `coming-soon` is a public page, not the game; in coming-soon mode it is the only page besides
- * `legal` and `auth`, so holding it would send the player back and forth.
+ * `legal`, `auth` and the login, so holding it would send the player back and forth.
  */
 const OPEN_SECTIONS = ["acceptance", "legal", "auth", "coming-soon"];
 

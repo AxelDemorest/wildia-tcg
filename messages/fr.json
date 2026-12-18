@@ -536,7 +536,12 @@
     "contestErrorInvalid": "Saisis une adresse e-mail valide.",
     "contestErrorRateLimited": "Trop de tentatives. Patiente une minute.",
     "contestErrorAlreadyEntered": "Une participation a déjà été enregistrée depuis cette connexion.",
-    "contestErrorFailed": "Inscription impossible pour le moment. Réessaie plus tard."
+    "contestErrorFailed": "Inscription impossible pour le moment. Réessaie plus tard.",
+    "staffBanner": {
+      "title": "Mode coming soon actif",
+      "message": "Le public voit la page d’attente ; seuls les super administrateurs voient le site.",
+      "cta": "Gérer"
+    }
   },
   "Maintenance": {
     "title": "WILDIA TCG — Maintenance",
@@ -684,6 +689,28 @@
       "loadFailed": "Les paramètres n’ont pas pu être chargés. Réessayez dans un instant.",
       "economy": "Économie",
       "shop": "Boutique",
+      "site": {
+        "title": "Site",
+        "coming_soon": {
+          "label": "Mode coming soon",
+          "help": "Actif : visiteurs et joueurs voient la page d’attente, seuls les super administrateurs voient le site. Les pages légales et la connexion restent ouvertes. Un changement s’applique en 10 secondes au plus.",
+          "on": "Actif",
+          "off": "Inactif",
+          "close": {
+            "button": "Fermer le site",
+            "title": "Fermer le site au public ?",
+            "text": "Le mode coming soon sera activé : dans les 10 secondes, visiteurs et joueurs verront la page d’attente et seuls les super administrateurs verront encore le site. Le changement sera ajouté à l’historique.",
+            "confirm": "Fermer le site"
+          },
+          "open": {
+            "button": "Ouvrir le site",
+            "title": "Ouvrir le site à tous ?",
+            "text": "Le mode coming soon sera désactivé : dans les 10 secondes, tous les visiteurs verront le site. Le changement sera ajouté à l’historique.",
+            "confirm": "Ouvrir le site"
+          },
+          "restoreText": "Le mode coming soon passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique en 10 secondes au plus et sera ajouté à l’historique."
+        }
+      },
       "fields": {
         "farm_global_multiplier": {
           "label": "Multiplicateur du farm",

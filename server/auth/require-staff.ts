@@ -5,6 +5,7 @@ import { cache } from "react";
 import { runStaffAccess, type StaffAccessDeps } from "@/lib/auth/staff-access";
 import type { StaffSession, TeamRole } from "@/lib/auth/staff-session";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { readTeamRole as readTeamRoleWith } from "@/lib/supabase/team-role";
 import { getUser } from "@/server/auth/require-user";
 
 /**
@@ -14,15 +15,7 @@ import { getUser } from "@/server/auth/require-user";
  */
 async function readTeamRole(userId: string): Promise<TeamRole | null> {
   try {
-    const { data, error } = await createServiceClient()
-      .from("team_members")
-      .select("role")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (error) throw new Error(error.message);
-
-    return (data as { role: TeamRole } | null)?.role ?? null;
+    return await readTeamRoleWith(createServiceClient(), userId);
   } catch (error) {
     console.error(`Team role read failed for user ${userId}; admin access refused.`, error);
     throw error;
