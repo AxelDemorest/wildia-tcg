@@ -763,6 +763,17 @@ export async function inventoryOf(userId: string): Promise<Map<string, number>> 
   return new Map(data.map((row) => [row.card_id, row.quantity]));
 }
 
+/** The player's showcase rows, by slot. */
+export async function showcaseSlotsOf(profileId: string) {
+  const { data, error } = await admin
+    .from("profile_showcase_slots")
+    .select("slot, card_id")
+    .eq("profile_id", profileId)
+    .order("slot");
+  if (error) throw error;
+  return data;
+}
+
 export async function drawsOf(userId: string) {
   const { data, error } = await admin
     .from("draw_logs")
