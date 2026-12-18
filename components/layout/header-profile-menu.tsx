@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState, type AnimationEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { headerControlClass } from "@/components/layout/header-dropdown";
 import { useHeaderMenu } from "@/components/layout/use-header-menu";
 import { BinderIcon, ProfileIcon } from "@/components/ui/icons";
@@ -36,30 +36,31 @@ export function HeaderProfileMenu({
   settingsLabel,
 }: Props) {
   const { open, setOpen, rootRef } = useHeaderMenu();
+  const menuRef = useRef<HTMLDivElement>(null);
   const [present, setPresent] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const menuId = useId();
-  const [prevOpen, setPrevOpen] = useState(open);
 
-  // Keep the panel mounted for the exit animation. Reduced motion skips the
-  // animation, so the panel can leave on the same render as the close.
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open) {
-      setPresent(true);
-    } else if (prefersReducedMotion()) {
-      setPresent(false);
-    }
-  }
+  // The panel mounts as soon as it opens, and stays mounted while it fades out.
+  if (open && !present) setPresent(true);
+
+  // Unmount once the exit animation has settled: finished, cancelled, or never run (reduced
+  // motion, animations turned off by the browser or an extension). Waiting for `animationend`
+  // alone left the closed panel on screen, unclickable, whenever that event never came.
+  useEffect(() => {
+    if (open || !present) return;
+    let active = true;
+    const exits = menuRef.current?.getAnimations().map((animation) => animation.finished) ?? [];
+    void Promise.allSettled(exits).then(() => {
+      if (active) setPresent(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [open, present]);
 
   function close() {
     setOpen(false);
-  }
-
-  function onMenuAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
-    if (event.target !== event.currentTarget) return;
-    if (event.animationName !== "header-profile-menu-out" || open) return;
-    setPresent(false);
   }
 
   return (
@@ -85,10 +86,10 @@ export function HeaderProfileMenu({
 
       {present && (
         <div
+          ref={menuRef}
           id={menuId}
           role="menu"
           data-state={open ? "open" : "closed"}
-          onAnimationEnd={onMenuAnimationEnd}
           className={`header-profile-menu absolute right-0 top-[calc(100%+0.625rem)] z-50 w-72 rounded-2xl bg-[#161716] p-1.5 text-foreground shadow-[0_24px_48px_-20px_rgb(0_0_0/0.8)] ${open ? "" : "pointer-events-none"}`}
         >
           <Link href={`/players/${userId}`} role="menuitem" className={itemClass} onClick={close}>
@@ -129,13 +130,6 @@ export function HeaderProfileMenu({
         </div>
       )}
     </div>
-  );
-}
-
-function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
 

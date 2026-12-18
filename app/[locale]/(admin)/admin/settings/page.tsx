@@ -5,6 +5,7 @@ import {
   BoosterSettingsCard,
   type BoosterRefusals,
 } from "@/components/admin/booster-settings-card";
+import { ComingSoonCard } from "@/components/admin/coming-soon-card";
 import { SettingCard } from "@/components/admin/setting-card";
 import { SettingsHistory } from "@/components/admin/settings-history";
 import { boosterName } from "@/lib/admin/booster-name";
@@ -58,7 +59,7 @@ export default async function AdminSettingsPage({ params }: Props) {
     );
   }
 
-  const { values, boosters, history } = settings;
+  const { values, comingSoon, boosters, history } = settings;
   const appLocale = knownLocaleOrDefault(locale);
   const slotsOutOfRange = t("fields.booster_shop_slot_count.outOfRange");
   const valueErrors: Record<EditableSetting, Record<SettingValueError, string>> = {
@@ -90,6 +91,12 @@ export default async function AdminSettingsPage({ params }: Props) {
   };
   // Like each card's total and chance shares, from the saved values: they follow "Enregistrer".
   const shares = slotShares(boosters, appLocale);
+  const switchLabels = (direction: "open" | "close") => ({
+    button: t(`site.coming_soon.${direction}.button`),
+    title: t(`site.coming_soon.${direction}.title`),
+    text: t(`site.coming_soon.${direction}.text`),
+    confirm: t(`site.coming_soon.${direction}.confirm`),
+  });
   const multiplier = SETTING_RULES.farm_global_multiplier;
   const slots = SETTING_RULES.booster_shop_slot_count;
 
@@ -99,6 +106,20 @@ export default async function AdminSettingsPage({ params }: Props) {
 
       {/* One card per group of settings, side by side while each has 360 px. */}
       <div className="flex flex-wrap gap-4">
+        <ComingSoonCard
+          comingSoon={comingSoon}
+          labels={{
+            title: t("site.title"),
+            label: t("site.coming_soon.label"),
+            help: t("site.coming_soon.help"),
+            on: t("site.coming_soon.on"),
+            off: t("site.coming_soon.off"),
+            close: switchLabels("close"),
+            open: switchLabels("open"),
+            cancel: t("restoreDialog.cancel"),
+            failed: t("saveFailed"),
+          }}
+        />
         <SettingCard
           setting="farm_global_multiplier"
           value={values.farm_global_multiplier}
@@ -156,6 +177,7 @@ export default async function AdminSettingsPage({ params }: Props) {
       <SettingsHistory
         changes={history}
         values={values}
+        comingSoon={comingSoon}
         boosters={boosters}
         valueErrors={valueErrors}
         boosterRefusals={boosterRefusals}

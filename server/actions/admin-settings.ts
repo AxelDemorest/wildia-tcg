@@ -3,10 +3,11 @@
 import { refresh } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { byRarity } from "@/lib/admin/booster-values";
+import { runSaveComingSoon, type ComingSoonSaveResult } from "@/lib/admin/coming-soon-setting";
 import { runRestoreSetting, type RestoreResult } from "@/lib/admin/restore-setting";
 import { runSaveBooster, type BoosterSaveResult } from "@/lib/admin/save-booster";
 import { runSaveSetting, type SettingWriteResult } from "@/lib/admin/save-setting";
-import { readChange, writeBooster, writeSetting } from "@/server/admin/settings";
+import { readChange, writeBooster, writeComingSoon, writeSetting } from "@/server/admin/settings";
 import { getStaffSession } from "@/server/auth/require-staff";
 
 /**
@@ -45,6 +46,17 @@ export async function saveBooster(
   );
 }
 
+/** Turns coming-soon mode on or off from the Site card, after its confirmation dialog. */
+export async function saveComingSoon(
+  _prev: ComingSoonSaveResult | null,
+  formData: FormData,
+): Promise<ComingSoonSaveResult> {
+  return runSaveComingSoon(
+    { value: formData.get("comingSoon") },
+    { getSession, writeComingSoon, refresh },
+  );
+}
+
 /** Puts back the Avant of a row of the historique des paramètres, after its confirmation dialog. */
 export async function restoreSetting(
   _prev: RestoreResult | null,
@@ -52,6 +64,6 @@ export async function restoreSetting(
 ): Promise<RestoreResult> {
   return runRestoreSetting(
     { changeId: formData.get("changeId") },
-    { getSession, readChange, writeSetting, writeBooster, refresh },
+    { getSession, readChange, writeSetting, writeBooster, writeComingSoon, refresh },
   );
 }
