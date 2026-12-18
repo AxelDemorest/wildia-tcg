@@ -8,8 +8,17 @@ export async function ContestSection() {
   const t = await getTranslations("ComingSoon");
   return (
     <section aria-labelledby="contest-title" className="mt-8">
-      <div className="grid gap-4 overflow-hidden rounded-xl bg-white/[0.04] p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6">
-        <div className="min-w-0 max-w-lg self-start">
+      <div className="relative grid gap-4 overflow-hidden rounded-xl bg-[linear-gradient(115deg,#04211a_0%,#0b4a33_38%,#17684a_72%,#0a2a1f_100%)] p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand/25 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-[#2fa876]/30 blur-3xl"
+        />
+
+        <div className="relative min-w-0 max-w-lg self-start">
           <h2
             id="contest-title"
             className="text-balance text-2xl font-bold leading-tight tracking-tight text-white"
