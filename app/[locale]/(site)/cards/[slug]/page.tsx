@@ -19,7 +19,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const card = await getCatalogCardBySlug(locale, slug).catch(() => null);
-  if (!card) {
+  if (!card || card.obtainable === false) {
     return { title: "Card not found" };
   }
   return {
@@ -34,7 +34,7 @@ export default async function CardDetailPage({ params }: Props) {
   const t = await getTranslations("Catalog");
 
   const card = await getCatalogCardBySlug(locale, slug).catch(() => null);
-  if (!card) notFound();
+  if (!card || card.obtainable === false) notFound();
 
   const user = await getUser();
   const quantity = user != null ? await getUserCardQuantity(user.id, card.id).catch(() => 0) : 0;

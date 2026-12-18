@@ -37,6 +37,11 @@ export type CardRow = {
   image_focus_y: number;
   farm_rate_base: number;
   stats: CardStats;
+  /**
+   * Absent or true: the species is in the public catalogue and can be drawn.
+   * False: a player can own it, but it is not drawn and not listed as a catalogue species.
+   */
+  obtainable?: boolean;
 };
 
 export type CatalogCard = CardRow & {

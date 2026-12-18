@@ -32,7 +32,7 @@ export default async function AdminAdvantageCodesPage({ params }: Props) {
   try {
     const [loaded, catalog] = await Promise.all([
       listAdvantageCodes(),
-      listCatalogCards(locale),
+      listCatalogCards(locale, { includeUnobtainable: true }),
     ]);
     codes = loaded;
     cardOptions = catalog

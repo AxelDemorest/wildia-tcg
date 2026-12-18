@@ -12,7 +12,7 @@
 
 ## Quand utiliser quoi
 
-- **Lecture catalogue** (`cards`, `card_translations`) : client anon, policies `SELECT` publiques.
+- **Lecture catalogue** (`cards`, `card_translations`) : client anon, policies `SELECT` publiques. `cards.obtainable` est lisible comme le reste de la ligne. `false` retire la carte des tirages (`private.open_booster_for` ne pioche que `obtainable`) et des listes publiques d’espèces ; la ligne reste lisible, donc un joueur qui la possède la voit dans son classeur. Un code avantage peut encore la créditer.
 - **Inventaire** (`user_cards`) : `SELECT` own row ; `SELECT` aussi pour `anon` / `authenticated` lorsque le `profiles` du `user_id` a `is_public = true` (ADR 0002) ; écritures via RPC `grant_card` (service role) ou Server Actions.
 - **Boutique boosters** (`booster_shop_slots`) : `SELECT` own user only ; aucune policy d’écriture, les lignes sont écrites uniquement par la RPC `get_booster_shop_offer` et marquées épuisées (`opened_at`, `draw_id`) uniquement par la RPC `open_booster_shop_slot` (toutes deux `SECURITY DEFINER`).
 - **Ledger, tirages** (sprints suivants) : écritures via Server Actions + service role ou RPC `SECURITY DEFINER`, pas d’`INSERT` direct depuis le navigateur. `currency_ledger` est append-only (trigger `private.currency_ledger_append_only`), même pour le service role ; seule la suppression d’un compte efface ses lignes, en cascade depuis `auth.users`.
