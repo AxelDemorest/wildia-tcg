@@ -38,15 +38,19 @@ function callableBy(role: "anon" | "authenticated"): string[] {
 }
 
 describe("function privileges, for every function in public", () => {
-  it("no function is callable by a visitor", () => {
-    expect(callableBy("anon")).toEqual([]);
+  // profile_is_player_discoverable is the one exception: the public-profile policies of
+  // profiles, user_cards and profile_showcase_slots call it as the reader (20261219150000). It
+  // tells nothing a reader does not already learn by asking for the profile by its id.
+  it("a visitor can only call profile_is_player_discoverable", () => {
+    expect(callableBy("anon")).toEqual(["profile_is_player_discoverable"]);
   });
 
-  it("players can only call get_booster_shop_offer, get_referral_summary, open_booster_shop_slot, send_salon_message and sync_user_economy", () => {
+  it("players can only call get_booster_shop_offer, get_referral_summary, open_booster_shop_slot, profile_is_player_discoverable, send_salon_message and sync_user_economy", () => {
     expect(callableBy("authenticated")).toEqual([
       "get_booster_shop_offer",
       "get_referral_summary",
       "open_booster_shop_slot",
+      "profile_is_player_discoverable",
       "send_salon_message",
       "sync_user_economy",
     ]);
@@ -277,6 +281,7 @@ describe("internal helpers", () => {
     "private.dedupe_display_names()",
     "private.require_display_name()",
     "private.card_reports_before_write()",
+    "private.start_player_tutorial()",
   ])("%s is executable by neither anon nor authenticated", (fn) => {
     const [row] = sql<{ anon: boolean; authenticated: boolean }>(
       `select has_function_privilege('anon', '${fn}', 'EXECUTE') as anon,

@@ -1,9 +1,8 @@
 import "server-only";
 
 import { updateProfileInputSchema, type UpdateProfileInput } from "@/lib/profiles/profile-form";
-import { SHOWCASE_SLOT_COUNT } from "@/lib/profiles/showcase";
 import { createClient } from "@/lib/supabase/server";
-import { setShowcaseSlot } from "@/server/profiles/showcase";
+import { setShowcaseSlots } from "@/server/profiles/showcase";
 
 async function userOwnsCard(userId: string, cardId: string): Promise<boolean> {
   const supabase = await createClient();
@@ -48,7 +47,5 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
     throw new Error(error.message);
   }
 
-  for (let slot = 1; slot <= SHOWCASE_SLOT_COUNT; slot++) {
-    await setShowcaseSlot(userId, slot, parsed.showcaseSlots[slot - 1] ?? null);
-  }
+  await setShowcaseSlots(userId, parsed.showcaseSlots);
 }

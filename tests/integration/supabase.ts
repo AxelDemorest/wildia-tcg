@@ -130,11 +130,23 @@ export async function createPlayer(
   if (error) throw error;
   createdUsers.push(data.user.id);
   if (acceptedVersion !== null) await setAcceptedVersion(data.user.id, acceptedVersion);
+  await markTutorialCompleted(data.user.id);
 
   const client = createClient(url, anonKey, options);
   const { error: signInError } = await client.auth.signInWithPassword({ email, password });
   if (signInError) throw signInError;
   return { id: data.user.id, email, password, client };
+}
+
+/** Marks the account's tutorial as done, so a test sign-in does not start it. */
+export async function markTutorialCompleted(userId: string): Promise<void> {
+  const { error } = await admin
+    .from("player_tutorials")
+    .upsert(
+      { user_id: userId, completed_at: new Date().toISOString() },
+      { onConflict: "user_id" },
+    );
+  if (error) throw error;
 }
 
 /** Records `version` (`YYYY-MM-DD`) as the one the account accepted, as the server does (upsert). */
@@ -209,6 +221,15 @@ export function createProviderAccount(
      )
      select (select count(*) from new_user)::int as users,
             (select count(*) from new_identity)::int as identities`,
+  );
+  sql(
+    `with updated as (
+       update public.player_tutorials
+       set completed_at = now()
+       where user_id = '${id}'
+       returning user_id
+     )
+     select count(*)::int as updated from updated`,
   );
   return { id, email };
 }
@@ -330,6 +351,7 @@ export async function createAccountWithoutSignIn(
   });
   if (error) throw error;
   createdUsers.push(data.user.id);
+  await markTutorialCompleted(data.user.id);
   return { id: data.user.id, email, password };
 }
 
@@ -381,6 +403,7 @@ export async function createSignedUpAccount({
   const { data, error } = await admin.auth.admin.generateLink({ type: "signup", email, password });
   if (error) throw error;
   createdUsers.push(data.user.id);
+  await markTutorialCompleted(data.user.id);
   if (confirmed) {
     // A client of its own: the session it opens must not stay on the shared `visitor`.
     const { error: verifyError } = await createClient(url, anonKey, options).auth.verifyOtp({
@@ -761,6 +784,17 @@ export async function inventoryOf(userId: string): Promise<Map<string, number>> 
     .eq("user_id", userId);
   if (error) throw error;
   return new Map(data.map((row) => [row.card_id, row.quantity]));
+}
+
+/** The player's showcase rows, by slot. */
+export async function showcaseSlotsOf(profileId: string) {
+  const { data, error } = await admin
+    .from("profile_showcase_slots")
+    .select("slot, card_id")
+    .eq("profile_id", profileId)
+    .order("slot");
+  if (error) throw error;
+  return data;
 }
 
 export async function drawsOf(userId: string) {

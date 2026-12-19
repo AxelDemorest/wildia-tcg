@@ -1,0 +1,93 @@
+# Alertes d'erreurs de prod (CYR-138). Every 15 minutes, reads the prod Supabase logs written since
+# the last window read and posts the unexpected errors on Discord. Script:
+# scripts/ops/prod-error-alerts.mts; rules (which errors are expected): lib/ops/prod-error-alerts.ts;
+# setup and replay: docs/prod-alerts.md.
+#
+# GitHub reads a schedule only from the default branch (main): this workflow starts running once
+# this file reaches main. "Run workflow" (Actions tab) runs it at once. GitHub turns off the
+# schedules of a public repository after 60 days without activity.
+#
+# Setup:
+# 1. Supabase: Account → Access Tokens → a token limited to the prod project, with the
+#    "analytics_logs_read" permission only.
+# 2. GitHub (repository owner only): Settings → Secrets and variables → Actions → New repository
+#    secret, name SUPABASE_LOGS_TOKEN, value the token.
+# DISCORD_WEBHOOK_URL and DISCORD_OWNERS_ROLE_ID are the ones of discord-pr.yml. Without
+# SUPABASE_LOGS_TOKEN the script does nothing.
+#
+# The end of the last window read is kept in the Actions cache: a late or skipped run leaves no
+# gap and counts nothing twice. A failed run saves nothing, so the next one reads the window again.
+# No package is installed: this job holds the secrets, and the script needs Node alone.
+
+name: Prod error alerts
+
+on:
+  schedule:
+    # Not on the hour: GitHub delays, and under heavy load drops, the runs at the start of each hour.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time: two runs at once would read the same window.
+concurrency:
+  group: prod-error-alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Restore the end of the last window read
+        uses: actions/cache/restore@v4
+        with:
+          path: .prod-error-alerts
+          key: prod-error-alerts-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: prod-error-alerts-
+
+      - name: Read the logs, post the unexpected errors
+        env:
+          SUPABASE_LOGS_TOKEN: ${{ secrets.SUPABASE_LOGS_TOKEN }}
+          SUPABASE_PROJECT_REF: wtubpivbsqtqqojveozq
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_OWNERS_ROLE_ID: ${{ vars.DISCORD_OWNERS_ROLE_ID }}
+        # The lib module has no package.json "type": Node detects ES modules, and would warn.
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ops/prod-error-alerts.mts
+
+      - name: Save the end of the window read
+        if: hashFiles('.prod-error-alerts/last-end') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .prod-error-alerts
+          key: prod-error-alerts-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # GitHub e-mails a failed scheduled run only to whoever last changed the cron line: tell the
+      # team, at most once an hour (the run of :07) while the alerts cannot read the logs.
+      - name: Tell Discord the alerts are down
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$DISCORD_WEBHOOK_URL" ] || exit 0
+          [ "$(date -u +%M)" -lt 22 ] || [ "$GITHUB_EVENT_NAME" != "schedule" ] || exit 0
+          jq -n --arg url "$RUN_URL" '{
+            allowed_mentions: {parse: []},
+            embeds: [{
+              author: {name: "⚠️ Alertes de prod en panne"},
+              title: "Les logs Supabase n’ont pas pu être lus",
+              url: $url,
+              description: "Les erreurs de prod ne sont plus surveillées. Voir le run (token expiré ou refusé ?).",
+              color: 15105570
+            }]
+          }' | curl --fail-with-body -sS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"

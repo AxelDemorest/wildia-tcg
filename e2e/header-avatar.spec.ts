@@ -11,7 +11,6 @@ test.afterAll(cleanup);
 
 const GOOGLE_AVATAR = "https://lh3.googleusercontent.com/a/ACg8ocLe2e=s96-c";
 const GOOGLE_AVATAR_IN_SRC = "url=https%3A%2F%2Flh3.googleusercontent.com%2Fa%2FACg8ocLe2e%3Ds96-c";
-const DEFAULT_AVATAR_IN_SRC = "url=%2Fmock-avatar.jpg";
 
 /** The browser's request to the image optimizer for an avatar hosted by Google. */
 function isGoogleAvatarRequest(url: URL): boolean {
@@ -39,7 +38,7 @@ async function setAvatar(player: Player, avatarUrl: string) {
 
 /**
  * Waits until the image is fully loaded and decoded to a real picture. With `fromUrl`, the loaded
- * source must be that one: a fallback to the default image right after would fail.
+ * source must be that one: a fallback to the user icon right after would fail.
  */
 async function expectImageLoaded(image: Locator, fromUrl = "") {
   await expect
@@ -55,19 +54,20 @@ async function expectImageLoaded(image: Locator, fromUrl = "") {
     .toBe(true);
 }
 
-test("a visitor sees the default image, then a signed-in player sees the Google avatar of their profile", async ({
+test("a visitor sees the user icon, then a signed-in player sees the Google avatar of their profile", async ({
   page,
 }) => {
   await page.route(isGoogleAvatarRequest, (route) =>
     route.fulfill({ status: 200, contentType: "image/jpeg", path: "public/mock-avatar.jpg" }),
   );
 
-  await test.step("the visitor has the default image", async () => {
+  await test.step("the visitor has the user icon", async () => {
     await page.goto("/fr");
-    const link = page
-      .getByRole("link", { name: "Connexion", exact: true })
-      .filter({ has: page.locator("img") });
-    await expect(link.locator("img")).toHaveAttribute("src", new RegExp(DEFAULT_AVATAR_IN_SRC));
+    const link = page.getByRole("link", { name: "Connexion", exact: true }).filter({
+      has: page.locator("svg"),
+    });
+    await expect(link.locator("svg")).toBeVisible();
+    await expect(link.locator("img")).toHaveCount(0);
   });
 
   const name = uniqueName("Avatar E2E");
@@ -84,7 +84,7 @@ test("a visitor sees the default image, then a signed-in player sees the Google 
 
 const HTTP_AVATAR = "http://lh3.googleusercontent.com/a/ACg8ocLe2e=s96-c";
 
-test("a profile avatar over http keeps the default image, with no image request for it", async ({
+test("a profile avatar over http keeps the user icon, with no image request for it", async ({
   page,
 }) => {
   const name = uniqueName("Avatar E2E");
@@ -98,14 +98,13 @@ test("a profile avatar over http keeps the default image, with no image request 
 
   await signIn(page, player);
 
-  const image = page.getByRole("button", { name }).locator("img");
-  await expect(image).toHaveAttribute("src", new RegExp(DEFAULT_AVATAR_IN_SRC));
-  await expectImageLoaded(image);
-  expect(requested).toContain("/mock-avatar.jpg");
+  const button = page.getByRole("button", { name });
+  await expect(button.locator("svg")).toBeVisible();
+  await expect(button.locator("img")).toHaveCount(0);
   expect(requested).not.toContain(HTTP_AVATAR);
 });
 
-test("an avatar image that fails to load falls back to the default image", async ({ page }) => {
+test("an avatar image that fails to load falls back to the user icon", async ({ page }) => {
   await page.route(isGoogleAvatarRequest, (route) =>
     route.fulfill({ status: 404, contentType: "text/plain", body: "expired" }),
   );
@@ -115,9 +114,7 @@ test("an avatar image that fails to load falls back to the default image", async
 
   await signIn(page, player);
 
-  const image = page.getByRole("button", { name }).locator("img");
-  await expect(image).toHaveAttribute("src", new RegExp(DEFAULT_AVATAR_IN_SRC), {
-    timeout: 15_000,
-  });
-  await expectImageLoaded(image);
+  const button = page.getByRole("button", { name });
+  await expect(button.locator("svg")).toBeVisible({ timeout: 15_000 });
+  await expect(button.locator("img")).toHaveCount(0);
 });

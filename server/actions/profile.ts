@@ -7,10 +7,10 @@ import {
   isReservedDisplayName,
   parseProfileForm,
 } from "@/lib/profiles/profile-form";
-import { getUser, requireUser } from "@/server/auth/require-user";
+import { runProfileUpdate } from "@/lib/profiles/run-profile-update";
+import { getUser } from "@/server/auth/require-user";
 import { getOwnProfile } from "@/server/profiles/queries";
 import { updateUserProfile } from "@/server/profiles/update-profile";
-import { uploadProfileBanner } from "@/server/profiles/upload-banner";
 
 export type ProfileActionState = {
   ok: boolean;
@@ -20,15 +20,9 @@ export type ProfileActionState = {
     | "display_name_reserved"
     | "display_name_required"
     | "showcase_not_owned"
+    | "showcase_failed"
     | "failed";
 };
-
-function revalidatePlayerProfile(locale: string, userId: string) {
-  revalidatePath(`/${locale}/players/${userId}`);
-  revalidatePath(`/${locale}/players/${userId}/collection`);
-  revalidatePath(`/${locale}/players/${userId}/showcase`);
-  revalidatePath(`/${locale}/players/${userId}/settings`);
-}
 
 export async function saveProfileSettings(
   _prev: ProfileActionState,
@@ -53,22 +47,11 @@ export async function saveProfileSettings(
   }
   const locale = localeField.data;
 
-  try {
-    await updateUserProfile(user.id, input);
+  return runProfileUpdate({
+    updateProfile: () => updateUserProfile(user.id, input),
     // The header, the pseudo banner and the player pages all show the display name.
-    revalidatePath(`/${locale}`, "layout");
-    return { ok: true };
-  } catch (e) {
-    if (
-      e instanceof Error &&
-      (e.message === "showcase_not_owned" ||
-        e.message === "display_name_taken" ||
-        e.message === "display_name_required")
-    ) {
-      return { ok: false, message: e.message };
-    }
-    return { ok: false, message: "failed" };
-  }
+    revalidate: () => revalidatePath(`/${locale}`, "layout"),
+  });
 }
 
 export type BannerActionState = {
@@ -76,33 +59,7 @@ export type BannerActionState = {
   message?: "invalid" | "too_large" | "invalid_type" | "failed";
 };
 
-export async function saveProfileBanner(
-  _prev: BannerActionState,
-  formData: FormData,
-): Promise<BannerActionState> {
-  const parsed = z.object({ locale: z.string() }).safeParse({
-    locale: formData.get("locale"),
-  });
-  if (!parsed.success) {
-    return { ok: false, message: "invalid" };
-  }
-
-  const user = await requireUser(parsed.data.locale, `/${parsed.data.locale}`);
-  const file = formData.get("banner");
-  if (!(file instanceof File) || file.size === 0) {
-    return { ok: false, message: "invalid" };
-  }
-
-  try {
-    await uploadProfileBanner(user.id, file);
-    revalidatePlayerProfile(parsed.data.locale, user.id);
-    return { ok: true };
-  } catch (e) {
-    if (e instanceof Error) {
-      if (e.message === "too_large" || e.message === "invalid_type") {
-        return { ok: false, message: e.message };
-      }
-    }
-    return { ok: false, message: "failed" };
-  }
+/** Banner uploads are paused: the form is gone and existing banners are not shown. */
+export async function saveProfileBanner(): Promise<BannerActionState> {
+  return { ok: false, message: "failed" };
 }

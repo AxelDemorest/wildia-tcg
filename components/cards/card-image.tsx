@@ -46,6 +46,9 @@ export function CardImage({
         className="object-cover"
         style={{ objectPosition: objectPositionFromFocus(focusX, focusY) }}
         priority={priority}
+        // Already WebP at most 1280 px (scripts/cards/lib/webp.ts). Serving the file as-is
+        // keeps that encode and skips a Vercel transformation per card, width and format.
+        unoptimized
       />
     </div>
   );

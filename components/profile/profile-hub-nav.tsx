@@ -3,6 +3,7 @@
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
+  DEFAULT_PROFILE_HUB_TAB,
   OWNER_ONLY_HUB_TABS,
   PROFILE_HUB_TABS,
   profileHubPath,
@@ -19,7 +20,7 @@ function activeTab(pathname: string, profileId: string): ProfileHubTab {
   for (const tab of PROFILE_HUB_TABS) {
     if (pathname.includes(`${base}/${tab}`)) return tab;
   }
-  return "collection";
+  return DEFAULT_PROFILE_HUB_TAB;
 }
 
 const tabClass = (active: boolean) =>

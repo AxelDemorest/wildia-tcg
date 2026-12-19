@@ -178,6 +178,7 @@ Autres docs utiles :
 - [`docs/rate-limiting.md`](docs/rate-limiting.md)
 - [`docs/admin.md`](docs/admin.md) — créer le premier super administrateur
 - [`docs/oauth-providers.md`](docs/oauth-providers.md) — activer Google et Discord, checklist de recette
+- [`docs/prod-alerts.md`](docs/prod-alerts.md) — alertes Discord sur les erreurs de prod
 - [`docs/testing.md`](docs/testing.md)
 
 ---
@@ -195,7 +196,7 @@ git switch -c feat/ma-modif
 gh pr create --base dev
 ```
 
-Toutes les PR sont annoncées sur Discord, PR empilées comprises ; une fusion dans `main` est annoncée comme une mise en prod (`.github/workflows/discord-pr.yml`).
+Toutes les PR sont annoncées sur Discord, PR empilées comprises ; une fusion dans `main` est annoncée comme une mise en prod (`.github/workflows/discord-pr.yml`). Les erreurs anormales des logs de prod y sont signalées toutes les 15 minutes ([`docs/prod-alerts.md`](docs/prod-alerts.md)).
 
 ---
 

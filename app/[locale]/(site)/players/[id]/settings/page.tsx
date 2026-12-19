@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AdvantageCodeForm } from "@/components/profile/advantage-code-form";
 import { DeleteAccountSection } from "@/components/profile/delete-account-section";
 import { ProfileSettingsForm } from "@/components/profile/profile-settings-form";
-import { getProfileBannerPublicUrl } from "@/lib/profiles/banner-url";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { showcaseSlotsFromRows } from "@/lib/profiles/showcase";
 import { getUser } from "@/server/auth/require-user";
@@ -27,7 +26,6 @@ export default async function PlayerSettingsPage({ params }: Props) {
   const profile = await getOwnProfile(id);
   const ownedCards = await listUserCollection(id, locale, "name");
   const showcaseRows = await listShowcaseSlots(id);
-  const bannerUrl = getProfileBannerPublicUrl(profile?.banner_url);
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -43,15 +41,6 @@ export default async function PlayerSettingsPage({ params }: Props) {
           {t("viewPublic")}
         </Link>
       </header>
-
-      {bannerUrl && (
-        <div
-          className="h-32 rounded-lg bg-white/[0.04] bg-cover bg-center"
-          style={{ backgroundImage: `url(${bannerUrl})` }}
-          role="img"
-          aria-label={t("bannerPreview")}
-        />
-      )}
 
       <ProfileSettingsForm
         locale={locale}

@@ -2,7 +2,13 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { pickTranslation } from "@/lib/cards/translation";
-import type { CardRarity, CardStats, CatalogCard, IucnStatus } from "@/lib/cards/types";
+import type {
+  AdminCatalogCard,
+  CardRarity,
+  CardStats,
+  CatalogCard,
+  IucnStatus,
+} from "@/lib/cards/types";
 
 type CardQueryRow = {
   id: string;
@@ -57,6 +63,14 @@ function mapCard(row: CardQueryRow, locale: string): CatalogCard | null {
     name: translation.name,
     description: translation.description,
   };
+}
+
+function mapAdminCard(row: CardQueryRow, locale: string): AdminCatalogCard | null {
+  const card = mapCard(row, locale);
+  if (!card) return null;
+  const nameFr = row.card_translations.find((t) => t.locale === "fr")?.name ?? card.name;
+  const nameEn = row.card_translations.find((t) => t.locale === "en")?.name ?? card.name;
+  return { ...card, nameFr, nameEn };
 }
 
 export async function listCatalogCards(
@@ -134,4 +148,41 @@ export async function getCatalogCardById(
   if (!data) return null;
 
   return mapCard(data as CardQueryRow, locale);
+}
+
+/** Every catalogue card, unobtainable species included, with both locale names for admin search. */
+export async function listAdminCatalogCards(locale: string): Promise<AdminCatalogCard[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cards")
+    .select(CARD_COLUMNS)
+    .order("rarity", { ascending: true })
+    .order("slug", { ascending: true });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data as CardQueryRow[])
+    .map((row) => mapAdminCard(row, locale))
+    .filter((card): card is AdminCatalogCard => card !== null);
+}
+
+export async function getAdminCatalogCardById(
+  locale: string,
+  cardId: string,
+): Promise<AdminCatalogCard | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cards")
+    .select(CARD_COLUMNS)
+    .eq("id", cardId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (!data) return null;
+
+  return mapAdminCard(data as CardQueryRow, locale);
 }

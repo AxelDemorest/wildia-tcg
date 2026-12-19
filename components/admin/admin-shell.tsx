@@ -9,7 +9,7 @@ import {
   AdminSettingsIcon,
   AdminUsersIcon,
 } from "@/components/admin/admin-icons";
-import { AdminNav, type AdminNavItem } from "@/components/admin/admin-nav";
+import { AdminNav, type AdminNavItem, type AdminNavSection } from "@/components/admin/admin-nav";
 import { idleSidebarEntry, topBarIconButton } from "@/components/admin/admin-nav-styles";
 import { AdminNotifications } from "@/components/admin/admin-notifications";
 import { AdminSignOut } from "@/components/admin/admin-sign-out";
@@ -59,25 +59,43 @@ export async function AdminShell({ locale, session, children }: Props) {
   const profile = await getOwnProfile(session.id).catch(() => null);
   const memberName = displayLabel(profile?.display_name, t("fallbackMemberName"));
 
-  const navItems: AdminNavItem[] = [
-    { href: "/admin", label: t("nav.home"), icon: <AdminHomeIcon /> },
-    { href: "/admin/accounts", label: t("nav.accounts"), icon: <AdminUsersIcon /> },
-    { href: "/admin/reports", label: t("nav.reports"), icon: <AdminFlagIcon /> },
-    { href: "/admin/boosters", label: t("nav.boosters"), icon: <AdminPackIcon /> },
-    // Hidden from the other rôles d’équipe, which the page sends to the admin home.
-    ...(session.role === CONTEST_ENTRIES_ROLE
-      ? [{ href: "/admin/contest", label: t("nav.contest"), icon: <AdminGiftIcon /> }]
-      : []),
-    ...(session.role === ADVANTAGE_CODES_ROLE
-      ? [{ href: "/admin/advantage-codes", label: t("nav.advantageCodes"), icon: <AdvantageTagIcon /> }]
-      : []),
-    ...(session.role === SETTINGS_ROLE
-      ? [{ href: "/admin/settings", label: t("nav.settings"), icon: <AdminSettingsIcon /> }]
-      : []),
-    ...(session.role === CARD_FOCUS_ROLE
-      ? [{ href: "/admin/cards", label: t("nav.cards"), icon: <AdminImageIcon /> }]
-      : []),
-  ];
+  const navSection = (label: string, items: AdminNavItem[]): AdminNavSection | null =>
+    items.length > 0 ? { label, items } : null;
+
+  const navSections: AdminNavSection[] = [
+    navSection(t("nav.groups.overview"), [
+      { href: "/admin", label: t("nav.home"), icon: <AdminHomeIcon /> },
+    ]),
+    navSection(t("nav.groups.players"), [
+      { href: "/admin/accounts", label: t("nav.accounts"), icon: <AdminUsersIcon /> },
+      { href: "/admin/reports", label: t("nav.reports"), icon: <AdminFlagIcon /> },
+    ]),
+    navSection(t("nav.groups.catalog"), [
+      { href: "/admin/boosters", label: t("nav.boosters"), icon: <AdminPackIcon /> },
+      ...(session.role === CARD_FOCUS_ROLE
+        ? [{ href: "/admin/cards", label: t("nav.cards"), icon: <AdminImageIcon /> }]
+        : []),
+    ]),
+    navSection(t("nav.groups.promotions"), [
+      ...(session.role === CONTEST_ENTRIES_ROLE
+        ? [{ href: "/admin/contest", label: t("nav.contest"), icon: <AdminGiftIcon /> }]
+        : []),
+      ...(session.role === ADVANTAGE_CODES_ROLE
+        ? [
+            {
+              href: "/admin/advantage-codes",
+              label: t("nav.advantageCodes"),
+              icon: <AdvantageTagIcon />,
+            },
+          ]
+        : []),
+    ]),
+    navSection(t("nav.groups.platform"), [
+      ...(session.role === SETTINGS_ROLE
+        ? [{ href: "/admin/settings", label: t("nav.settings"), icon: <AdminSettingsIcon /> }]
+        : []),
+    ]),
+  ].filter((section): section is AdminNavSection => section !== null);
 
   return (
     <div data-admin-shell className="flex flex-1 flex-col text-sm text-admin-text lg:flex-row">
@@ -95,7 +113,7 @@ export async function AdminShell({ locale, session, children }: Props) {
           </div>
         </div>
 
-        <AdminNav items={navItems} variant="sidebar" />
+        <AdminNav sections={navSections} variant="sidebar" />
 
         <div className="grow" />
 
@@ -141,7 +159,7 @@ export async function AdminShell({ locale, session, children }: Props) {
           </div>
         </div>
         <nav aria-label={t("area")}>
-          <AdminNav items={navItems} variant="tabs" />
+          <AdminNav sections={navSections} variant="tabs" />
         </nav>
       </header>
 

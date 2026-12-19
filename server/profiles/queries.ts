@@ -2,8 +2,10 @@ import "server-only";
 
 import { cache } from "react";
 import type { PublicProfile } from "@/lib/profiles/types";
+import type { ProfileAccessRow } from "@/lib/profiles/hub-access";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { readTeamRole } from "@/lib/supabase/team-role";
 import { getFeaturedShowcaseCardId } from "@/server/profiles/showcase";
 
 type ProfileRow = {
@@ -65,20 +67,23 @@ export async function getPublicProfileForViewer(
   if (!data) return null;
 
   const profile = await mapProfile(data as ProfileRow);
-  if (!profile.is_public) return null;
-  return profile;
+  if (profile.is_public) return profile;
+
+  return null;
 }
 
-/** Whether an account exists and is public, read without RLS: tells a private profile from an unknown identifier. */
-export async function getProfileAccessRow(
-  profileId: string,
-): Promise<{ id: string; is_public: boolean } | null> {
-  const { data, error } = await createServiceClient()
+/** Whether an account exists and who may see it, read without RLS. */
+export async function getProfileAccessRow(profileId: string): Promise<ProfileAccessRow | null> {
+  const admin = createServiceClient();
+  const { data, error } = await admin
     .from("profiles")
     .select("id, is_public")
     .eq("id", profileId)
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  return data;
+  if (!data) return null;
+
+  const role = await readTeamRole(admin, profileId);
+  return { id: data.id, is_public: data.is_public, is_super_admin: role === "super_admin" };
 }

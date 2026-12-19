@@ -4,6 +4,7 @@ import type { OAuthErrorCode } from "@/lib/auth/oauth-error";
 import type { BoosterField } from "@/lib/admin/booster-values";
 import type { TeamRole } from "@/lib/auth/staff-session";
 import type { OpenShopSlotOutcome } from "@/lib/boosters/open-shop-slot";
+import type { ProfileActionState } from "@/server/actions/profile";
 import type { SendSalonMessageOutcome } from "@/lib/chat/send";
 import type { SubmitCardReportError } from "@/lib/cards/submit-card-report";
 import { CARD_REPORT_REASONS } from "@/lib/cards/card-report";
@@ -446,6 +447,18 @@ describe("Chat messages", () => {
   });
 });
 
+describe("NotFound messages", () => {
+  it.each(
+    ["title", "kicker", "heading", "body", "back"].flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s NotFound.%s message", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, `NotFound.${key}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+});
+
 describe("Profile private page messages", () => {
   it.each(
     ["title", "body", "back"].flatMap((key) => [
@@ -467,12 +480,15 @@ describe("Display name messages", () => {
     "Auth.errorDisplayNameInvalid",
     "Auth.errorDisplayNameReserved",
     "Auth.errorDisplayNameTaken",
-    "Profile.error.display_name_taken",
-    "Profile.error.display_name_reserved",
-    "Profile.error.display_name_required",
     "Profile.pseudoBanner.title",
     "Profile.pseudoBanner.message",
     "Profile.pseudoBanner.cta",
+  ];
+  // Their non-empty check lives in "Profile settings error messages".
+  const profileErrorKeys = [
+    "Profile.error.display_name_taken",
+    "Profile.error.display_name_reserved",
+    "Profile.error.display_name_required",
   ];
 
   it.each(
@@ -485,9 +501,12 @@ describe("Display name messages", () => {
     expect(typeof text === "string" && text.trim().length > 0).toBe(true);
   });
 
-  it.each(keys)("has a %s message that differs between fr and en", (key) => {
-    expect(messageAt(fr, key)).not.toBe(messageAt(en, key));
-  });
+  it.each([...keys, ...profileErrorKeys])(
+    "has a %s message that differs between fr and en",
+    (key) => {
+      expect(messageAt(fr, key)).not.toBe(messageAt(en, key));
+    },
+  );
 });
 
 // Contract of CYR-124 (a Code de parrainage typed at sign-up): the field's label and hint, the
@@ -520,5 +539,46 @@ describe("Sign-up referral messages", () => {
     const french = messageAt(fr, key);
     expect(typeof french).toBe("string");
     expect(french).not.toBe(messageAt(en, key));
+  });
+});
+
+type ProfileErrorCode = NonNullable<ProfileActionState["message"]>;
+
+// A code added to the profile settings action fails typecheck here until it is listed.
+const profileErrorCodes: Record<ProfileErrorCode, true> = {
+  invalid: true,
+  display_name_taken: true,
+  display_name_reserved: true,
+  display_name_required: true,
+  showcase_not_owned: true,
+  showcase_failed: true,
+  failed: true,
+};
+
+describe("Tutorial messages", () => {
+  it("has the same keys in fr and en", () => {
+    expect(flatKeys(en.Tutorial).sort()).toEqual(flatKeys(fr.Tutorial).sort());
+  });
+
+  it.each(
+    ["launch", "skip", "next", "done", "progress"].flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s Tutorial.%s message", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, `Tutorial.${key}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+});
+
+describe("Profile settings error messages", () => {
+  it.each(
+    Object.keys(profileErrorCodes).flatMap((code) => [
+      ["fr", code],
+      ["en", code],
+    ]),
+  )("has a non-empty %s message for the profile error code %s", (locale, code) => {
+    const text = messageAt(locale === "fr" ? fr : en, `Profile.error.${code}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
   });
 });

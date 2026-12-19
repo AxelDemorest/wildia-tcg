@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { publicPageMetadata } from "@/server/seo/metadata";
 import { BoosterShop } from "@/components/boosters/booster-shop";
 import { ShopExplainer } from "@/components/boosters/shop-explainer";
 import { ShopReminder } from "@/components/boosters/shop-reminder";
@@ -13,6 +15,17 @@ function secondsUntil(isoDate: string): number {
   return (Date.parse(isoDate) - Date.now()) / 1000;
 }
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Seo" });
+  return publicPageMetadata({
+    locale,
+    path: "/boosters",
+    title: t("boostersTitle"),
+    description: t("boostersDescription"),
+  });
+}
+
 export default async function BoostersPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -24,7 +37,9 @@ export default async function BoostersPage({ params }: Props) {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <div data-tour="boosters">
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      </div>
       <ShopExplainer />
       <ShopReminder />
       <BoosterShop

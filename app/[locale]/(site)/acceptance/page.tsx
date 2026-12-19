@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { noIndexMetadata } from "@/server/seo/metadata";
 import { AcceptanceForm } from "@/components/legal/acceptance-form";
 import { DeleteAccountSection } from "@/components/profile/delete-account-section";
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,8 @@ type Props = {
 };
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = noIndexMetadata();
 
 /** The écran d'acceptation: where a player who has not accepted the current texts is held. */
 export default async function AcceptancePage({ params, searchParams }: Props) {

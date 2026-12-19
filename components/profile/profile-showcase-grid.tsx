@@ -35,7 +35,7 @@ export async function ProfileShowcaseGrid({ slots, isOwn, profileId }: Props) {
         )}
       </header>
 
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: SHOWCASE_SLOT_COUNT }, (_, index) => {
           const entry = slots.find((s) => s.slot === index + 1) ?? { slot: index + 1, card: null };
           const card = entry.card;

@@ -32,17 +32,17 @@ export function countByRarity(
 export function rarityAccentClass(rarity: CardRarity): string {
   switch (rarity) {
     case "common":
-      return "bg-zinc-50 text-zinc-700";
+      return "bg-[#2c312e] text-[#c9ccc6]";
     case "uncommon":
-      return "bg-emerald-50 text-emerald-800";
+      return "bg-[#0e3a32] text-[#8fe0c4]";
     case "rare":
-      return "bg-sky-50 text-sky-800";
+      return "bg-[#123150] text-[#9fd0f3]";
     case "epic":
-      return "bg-violet-50 text-violet-800";
+      return "bg-[#2d1a4d] text-[#cfb2f5]";
     case "legendary":
-      return "bg-amber-50 text-amber-900";
+      return "bg-[#e9c46a] text-[#4a3006]";
     case "mythic":
-      return "bg-rose-50 text-rose-950";
+      return "rarity-badge-mythic";
   }
 }
 

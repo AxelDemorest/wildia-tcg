@@ -35,7 +35,7 @@ export async function staffPageMetadata(locale: string, page: StaffPage): Promis
   if (!(await getStaffSession(locale, PAGE_ROLES[page]))) return {};
   const t = await getTranslations({ locale, namespace: "Admin" });
   return {
-    title: t("documentTitle", { page: t(`${page}.title`) }),
+    title: { absolute: t("documentTitle", { page: t(`${page}.title`) }) },
     robots: { index: false, follow: false },
   };
 }

@@ -6,7 +6,7 @@ const session: StaffSession = { id: "staff-1", email: "boss@example.test", role:
 
 const rpcRows = [
   {
-    id: "a-2",
+    user_id: "a-2",
     display_name: "Léa Martin",
     email: "lea.martin@example.com",
     signed_up_at: "2026-11-21T13:32:00+00:00",
@@ -16,7 +16,7 @@ const rpcRows = [
     balance: "1250.0000",
   },
   {
-    id: "a-1",
+    user_id: "a-1",
     display_name: null,
     email: "bob@example.com",
     signed_up_at: "2026-11-20T09:00:00+00:00",
@@ -60,7 +60,7 @@ describe("runListAccounts", () => {
     if (result.kind !== "page") throw new Error("expected a page");
     expect(result.accounts).toEqual([
       {
-        id: "a-2",
+        userId: "a-2",
         displayName: "Léa Martin",
         email: "lea.martin@example.com",
         signedUpAt: "2026-11-21T13:32:00+00:00",
@@ -70,7 +70,7 @@ describe("runListAccounts", () => {
         balance: 1250,
       },
       {
-        id: "a-1",
+        userId: "a-1",
         displayName: null,
         email: "bob@example.com",
         signedUpAt: "2026-11-20T09:00:00+00:00",

@@ -23,14 +23,6 @@ type BackProps = {
 
 type Props = FrontProps | BackProps;
 
-function Divider() {
-  return (
-    <div className="tcg-card-divider" aria-hidden>
-      <span />
-    </div>
-  );
-}
-
 /*
  * Thick metal rim on the 200×300 card grid (same 2:3 ratio as the face).
  * A flat band in the rarity colour, a lighter lip on the outer edge, and
@@ -95,13 +87,16 @@ type FaceProps = {
   edition?: string;
   shine: CardShine;
   name: string;
-  /** Fills the preview window (photo, seal, quantity). */
+  /** Fills the preview window (photo, seal). */
   art: ReactNode;
+  /** Tag centred at the top of the art. */
   badge: ReactNode;
+  /** Shown next to the name when the player holds duplicates. */
+  quantity?: number;
 };
 
 /** The card face shared by catalog cards and special editions; only the palette changes. */
-export function CardFace({ rarity, edition, shine, name, art, badge }: FaceProps) {
+export function CardFace({ rarity, edition, shine, name, art, badge, quantity }: FaceProps) {
   return (
     <article
       data-side="front"
@@ -113,14 +108,18 @@ export function CardFace({ rarity, edition, shine, name, art, badge }: FaceProps
       <CardRim />
 
       <div className="tcg-card-body">
-        <div className="tcg-card-art">{art}</div>
-
-        <Divider />
-        <h2 className="tcg-card-name">
-          <span>{name}</span>
-        </h2>
-
-        <footer className="tcg-card-footer">{badge}</footer>
+        <div className="tcg-card-art">
+          {art}
+          <div className="tcg-card-badge">{badge}</div>
+          <div className="tcg-card-caption">
+            <h2 className="tcg-card-name">{name}</h2>
+            {quantity !== undefined && quantity > 1 && (
+              <span className="tcg-card-quantity" aria-label={`×${quantity}`}>
+                ×{quantity}
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="tcg-card-shine" aria-hidden />
@@ -149,14 +148,10 @@ export function TradingCard(props: Props) {
             priority={priorityImage}
           />
           {card.iucn_status && <IucnSeal status={card.iucn_status} />}
-          {quantity !== undefined && quantity > 1 && (
-            <span className="tcg-card-quantity" aria-label={`×${quantity}`}>
-              ×{quantity}
-            </span>
-          )}
         </>
       }
       badge={<RarityBadge rarity={card.rarity} />}
+      quantity={quantity}
     />
   );
 

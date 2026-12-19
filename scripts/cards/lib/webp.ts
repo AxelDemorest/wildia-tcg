@@ -1,9 +1,10 @@
 import { statSync } from "node:fs";
 import sharp from "sharp";
+import { CARD_ART_WEBP_MAX_WIDTH, CARD_ART_WEBP_QUALITY } from "@/lib/cards/card-art-file";
 
 /** Matches card display width; avoids shipping full Pixabay originals to Storage. */
-export const WEBP_MAX_WIDTH = 1280;
-export const WEBP_QUALITY = 82;
+export const WEBP_MAX_WIDTH = CARD_ART_WEBP_MAX_WIDTH;
+export const WEBP_QUALITY = CARD_ART_WEBP_QUALITY;
 
 export async function convertImageFileToWebp(
   inputPath: string,

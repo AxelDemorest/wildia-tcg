@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { HeaderProfileMenu } from "@/components/layout/header-profile-menu";
 import { resolveProfileAvatarUrl } from "@/lib/profiles/avatar-url";
 import { displayLabel } from "@/lib/profiles/display-label";
-import { MOCK_AVATAR_PATH } from "@/lib/profiles/mock-avatar";
 import { getOwnProfile } from "@/server/profiles/queries";
 
 type Props = {
@@ -16,7 +15,7 @@ export async function HeaderProfile({ userId, locale }: Props) {
 
   const profile = await getOwnProfile(userId).catch(() => null);
   const label = displayLabel(profile?.display_name, tProfile("anonymousName"));
-  const avatarUrl = resolveProfileAvatarUrl(profile?.avatar_url) ?? MOCK_AVATAR_PATH;
+  const avatarUrl = resolveProfileAvatarUrl(profile?.avatar_url);
 
   return (
     <HeaderProfileMenu
@@ -26,7 +25,6 @@ export async function HeaderProfile({ userId, locale }: Props) {
       avatarAlt={label}
       logoutLabel={tHome("logout")}
       profileLabel={tHome("profile")}
-      collectionLabel={tHome("collection")}
       settingsLabel={tProfile("settingsTitle")}
     />
   );

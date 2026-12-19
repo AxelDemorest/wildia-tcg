@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseBoosterShopOffer } from "@/lib/boosters/shop";
 import {
+  addTeamMember,
   admin,
   cleanup,
   createBooster,
@@ -132,6 +133,11 @@ describe.each<OwnedTableCase>([
     insert: () => ({ user_id: owner.id, version: "2026-01-01" }),
     update: () => ({ version: "2026-01-01" }),
   },
+  {
+    table: "player_tutorials",
+    insert: () => ({ user_id: owner.id }),
+    update: () => ({ completed_at: "2026-01-01T00:00:00.000Z" }),
+  },
 ])("$table: a player's own rows", ({ table, insert, update }) => {
   it("are visible to their owner only", async () => {
     const total = await visibleCount(admin, table, "user_id", owner.id);
@@ -245,6 +251,57 @@ describe("profiles", () => {
     await visitor.from("profiles").delete().eq("id", owner.id);
 
     expect(await snapshot("profiles", "id", owner.id)).toBe(before);
+  });
+});
+
+describe("a super administrateur's public profile", () => {
+  // 20261219150000 hides it from players; 20261219160000 dropped the policies that let team
+  // members read it, which made every signed-in read of these tables fail (42501 on team_members).
+  let superAdmin: Player;
+  let moderator: Player;
+
+  beforeAll(async () => {
+    [superAdmin, moderator] = await Promise.all([createPlayer(), createPlayer()]);
+    await admin.from("profiles").update({ is_public: true }).eq("id", superAdmin.id);
+    await addTeamMember(superAdmin.id, "super_admin");
+    await addTeamMember(moderator.id, "moderator");
+    await grantCard(superAdmin.id, cardId);
+    const { error } = await admin
+      .from("profile_showcase_slots")
+      .upsert({ profile_id: superAdmin.id, slot: 1, card_id: cardId });
+    if (error) throw error;
+  });
+
+  const hidden = [
+    ["profiles", "id"],
+    ["user_cards", "user_id"],
+    ["profile_showcase_slots", "profile_id"],
+  ] as const;
+
+  it("is hidden, with its cards and showcase, from visitors, players and team members", async () => {
+    for (const [table, column] of hidden) {
+      for (const client of [visitor, other.client, moderator.client]) {
+        expect(await visibleCount(client, table, column, superAdmin.id)).toBe(0);
+      }
+    }
+  });
+
+  it("is still read by its owner", async () => {
+    for (const [table, column] of hidden) {
+      const total = await visibleCount(admin, table, column, superAdmin.id);
+      expect(total).toBeGreaterThan(0);
+      expect(await visibleCount(superAdmin.client, table, column, superAdmin.id)).toBe(total);
+    }
+  });
+
+  it("does not stop a team member from reading their own profile and public ones", async () => {
+    expect(await visibleCount(moderator.client, "profiles", "id", moderator.id)).toBe(1);
+    expect(await visibleCount(moderator.client, "profiles", "id", publicPlayer.id)).toBe(1);
+    const read = await moderator.client
+      .from("user_cards")
+      .select("card_id")
+      .eq("user_id", publicPlayer.id);
+    expect(read.error).toBeNull();
   });
 });
 

@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await connection();
   const { locale } = await params;
-  if (!isMaintenanceMode()) return { title: "WILDIA TCG" };
+  if (!isMaintenanceMode()) return { title: { absolute: "Wildia TCG" } };
   const t = await getTranslations({ locale, namespace: "Maintenance" });
   return {
-    title: t("title"),
+    title: { absolute: t("title") },
     description: t("description"),
     robots: { index: false, follow: false },
   };

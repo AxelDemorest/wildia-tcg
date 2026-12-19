@@ -1,11 +1,4 @@
-export const CARD_RARITIES = [
-  "common",
-  "uncommon",
-  "rare",
-  "epic",
-  "legendary",
-  "mythic",
-] as const;
+export const CARD_RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "mythic"] as const;
 
 export type CardRarity = (typeof CARD_RARITIES)[number];
 /** Global IUCN Red List categories, least to most threatened, then unassessed. */
@@ -47,4 +40,10 @@ export type CardRow = {
 export type CatalogCard = CardRow & {
   name: string;
   description: string;
+};
+
+/** Catalogue card as the illustrations admin page searches and edits it: both locale names. */
+export type AdminCatalogCard = CatalogCard & {
+  nameFr: string;
+  nameEn: string;
 };

@@ -12,7 +12,10 @@ export async function HomeHero() {
   const user = await getUser();
 
   return (
-    <section className="relative isolate overflow-hidden rounded-lg bg-white/[0.04] lg:h-[23rem]">
+    <section
+      data-tour="welcome"
+      className="relative isolate overflow-hidden rounded-lg bg-white/[0.04] lg:h-[23rem]"
+    >
       <Image
         src={heroForest}
         alt=""

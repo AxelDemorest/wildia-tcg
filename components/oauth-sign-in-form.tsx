@@ -45,7 +45,7 @@ export function OAuthSignInForm({ locale, action, returnTo, referralCode, advant
         name="provider"
         value="google"
         disabled={pending}
-        className="py-2.5"
+        className="w-full py-2.5"
       >
         <GoogleIcon className={ICON_CLASS} />
         {t("continueWithGoogle")}
@@ -56,7 +56,7 @@ export function OAuthSignInForm({ locale, action, returnTo, referralCode, advant
         name="provider"
         value="discord"
         disabled={pending}
-        className="py-2.5"
+        className="w-full py-2.5"
       >
         <DiscordIcon className={ICON_CLASS} />
         {t("continueWithDiscord")}

@@ -11,6 +11,9 @@ import { getUser } from "@/server/auth/require-user";
 import { getCatalogCardBySlug } from "@/server/cards/queries";
 import { playerHasOpenCardReport } from "@/server/cards/reports";
 import { getUserCardQuantity } from "@/server/inventory/queries";
+import { cardSeoDescription, cardSeoTitle } from "@/lib/seo/cards";
+import { knownLocaleOrDefault } from "@/i18n/routing";
+import { publicPageMetadata } from "@/server/seo/metadata";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -20,12 +23,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const card = await getCatalogCardBySlug(locale, slug).catch(() => null);
   if (!card || card.obtainable === false) {
-    return { title: "Card not found" };
+    const t = await getTranslations({ locale, namespace: "Seo" });
+    return { title: t("cardNotFound"), robots: { index: false, follow: false } };
   }
-  return {
-    title: card.name,
-    description: card.description,
-  };
+  const appLocale = knownLocaleOrDefault(locale);
+  return publicPageMetadata({
+    locale,
+    path: `/cards/${card.slug}`,
+    title: cardSeoTitle(card, appLocale),
+    description: cardSeoDescription(card, appLocale),
+  });
 }
 
 export default async function CardDetailPage({ params }: Props) {
@@ -76,7 +83,7 @@ export default async function CardDetailPage({ params }: Props) {
             {card.iucn_status && (
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
                 <span>{t("iucn.title")}</span>
-                <IucnBadge status={card.iucn_status} withLabel />
+                <IucnBadge status={card.iucn_status} />
               </div>
             )}
             <p className="leading-relaxed text-white/85">{card.description}</p>
@@ -96,25 +103,6 @@ export default async function CardDetailPage({ params }: Props) {
                 </Link>
               </div>
             )}
-            <div className="rounded-md bg-white/[0.04] p-4">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
-                {t("stats")}
-              </h2>
-              <dl className="mt-3 grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <dt className="text-xs uppercase text-muted">PWR</dt>
-                  <dd className="text-2xl font-bold tabular-nums">{card.stats.power}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs uppercase text-muted">DEF</dt>
-                  <dd className="text-2xl font-bold tabular-nums">{card.stats.defense}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs uppercase text-muted">SPD</dt>
-                  <dd className="text-2xl font-bold tabular-nums">{card.stats.speed}</dd>
-                </div>
-              </dl>
-            </div>
             {!owns && (
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-md bg-white/[0.04] p-4">
                 <p className="text-sm text-white/75">{t("notOwnedHint")}</p>

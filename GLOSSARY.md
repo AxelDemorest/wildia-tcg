@@ -12,6 +12,10 @@ _Avoid_: Account, user, utilisateur Auth
 Création d’un compte joueur (e-mail et mot de passe, Google ou Discord selon le choix du visiteur).
 _Avoid_: Sign-up, register, onboarding (quand on parle uniquement de l’auth)
 
+**Tutoriel** :
+Parcours guidé, en petites fenêtres, qui présente les zones du jeu. Il se lance depuis l’en-tête et démarre tout seul juste après l’**Inscription**. Le joueur passe d’une zone à l’autre avec Suivant, ou le quitte avec Passer.
+_Avoid_: Onboarding, tour, walkthrough
+
 **Connexion** :
 Établissement d’une session sur un compte joueur déjà existé, par la même famille de méthodes que l’inscription.
 _Avoid_: Login (comme nom métier), sign-in
@@ -79,7 +83,7 @@ _Avoid_: Collection (comme nom d’écran), binder
 ## Profil joueur
 
 **Profil joueur** :
-Identité affichée d’un compte (nom, bio, bannière, carte vitrine) ; peut être rendu visible aux autres ou gardé privé par le titulaire.
+Identité affichée d’un compte (nom, bio, vitrine) ; peut être rendu visible aux autres ou gardé privé par le titulaire. La bannière de profil est en pause : elle n’est plus proposée ni affichée.
 _Avoid_: Page user, profil compte
 
 **Pseudo** :
@@ -259,7 +263,7 @@ Réglages qui valent pour tous les joueurs (multiplicateur global du farm, nombr
 _Avoid_: Config, settings (libellé métier), réglages admin
 
 **Mode coming soon** :
-État du site où visiteurs et joueurs ne voient que la page d’attente (avec le concours d’ouverture), les pages légales et la connexion. Seul le **super administrateur** voit le site, avec un bandeau qui le rappelle ; il active ou désactive le mode depuis les **paramètres du jeu** (carte « Site »), et le changement entre à l’**historique des paramètres**.
+État du site où visiteurs et joueurs ne voient que la page d’attente (avec le concours d’ouverture), les pages légales et la connexion. Hors de ce mode, `/{locale}/coming-soon` redirige vers l’accueil. La page d’attente n’est jamais destinée à l’indexation. Seul le **super administrateur** voit le site, avec un bandeau qui le rappelle ; il active ou désactive le mode depuis les **paramètres du jeu** (carte « Site »), et le changement entre à l’**historique des paramètres**.
 _Avoid_: Maintenance (écran distinct, réglé par variable d’env), pré-lancement, site fermé (sans précision)
 
 **Historique des paramètres** :

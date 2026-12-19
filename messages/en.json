@@ -14,7 +14,7 @@
     "ctaCatalog": "Browse catalog",
     "heroKicker": "Welcome to Wildia",
     "heroTitle": "Collect animal cards online",
-    "heroSubtitle": "Discover rare animals, open boosters, and farm coins with the cards you own.",
+    "heroSubtitle": "Wildia TCG is a collectible card game: discover rare animals, open boosters, and farm coins with the cards you own.",
     "heroCtaJoin": "Create an account",
     "heroCtaBooster": "Open a booster",
     "heroReadMore": "Explore the catalog",
@@ -42,7 +42,7 @@
     "feature_binder_title": "A binder to sort",
     "feature_binder_description": "Find all your cards, sorted by rarity, name or quantity.",
     "feature_profile_title": "Player profile",
-    "feature_profile_description": "Bio, banner and showcase card: show off your best catch.",
+    "feature_profile_description": "Bio and showcase: show off your best catch.",
     "feature_rarity_title": "IUCN-inspired rarity",
     "feature_rarity_description": "A card’s rarity reflects the species’ real conservation status: the more threatened it is, the rarer it is to pull.",
     "faqKicker": "FAQ",
@@ -61,7 +61,7 @@
     "faq_fairness_q": "Are the draws fair?",
     "faq_fairness_a": "Yes. Draws are computed on the server using odds specific to each booster, and can’t be tampered with from your browser.",
     "faq_profile_q": "Are my profile and collection public?",
-    "faq_profile_a": "Your call. You can make your profile visible to everyone with a bio, a banner and a showcase card, or keep it private from the settings.",
+    "faq_profile_a": "Your call. You can make your profile visible to everyone with a bio and a showcase, or keep it private from the settings.",
     "ctaKicker": "Your move",
     "ctaTitle": "Ready to open your first booster?",
     "ctaSubtitle": "Join WILDIA TCG, discover rare species and grow your collection one pull at a time.",
@@ -70,6 +70,7 @@
     "ctaNote": "Free sign-up, no credit card required."
   },
   "Layout": {
+    "routeLoading": "Loading page…",
     "footer": "Animal TCG — collection and boosters (MVP)",
     "footerTagline": "Collect animal cards, open boosters and farm coins with the species you own.",
     "footerNavLabel": "Footer",
@@ -199,7 +200,6 @@
     "errorLoad": "Could not load the catalog.",
     "backToCatalog": "Back to catalog",
     "cardBack": "WILDIA card back",
-    "stats": "Stats",
     "ownedBadge": "In your collection · ×{count}",
     "notOwnedHint": "You don't own this card yet. Farm coins or open boosters.",
     "ctaBoosters": "Open boosters",
@@ -510,6 +510,7 @@
       "display_name_reserved": "This display name is reserved: pick another one.",
       "display_name_required": "Your display name can't be empty.",
       "showcase_not_owned": "You must own every card selected in the showcase.",
+      "showcase_failed": "Profile saved, but not the showcase. Try again.",
       "failed": "Could not save profile."
     },
     "bannerError": {
@@ -567,6 +568,13 @@
       "cta": "Manage"
     }
   },
+  "NotFound": {
+    "title": "Page not found",
+    "kicker": "Error 404",
+    "heading": "This page wandered off.",
+    "body": "The link may be broken, or the page no longer exists. Head back home to pick up your collection.",
+    "back": "Back to home"
+  },
   "Maintenance": {
     "title": "WILDIA TCG — Maintenance",
     "description": "The site is temporarily unavailable. It will be back shortly.",
@@ -584,6 +592,13 @@
       "viewer": "Viewer"
     },
     "nav": {
+      "groups": {
+        "overview": "Overview",
+        "players": "Players",
+        "catalog": "Catalog",
+        "promotions": "Promotions",
+        "platform": "Platform"
+      },
       "home": "Home",
       "accounts": "Account registry",
       "boosters": "Boosters",
@@ -633,6 +648,9 @@
         "caption": "Registered accounts, newest first",
         "name": "Display name",
         "email": "Email",
+        "userId": "User ID (auth)",
+        "openProfile": "View profile",
+        "openProfileAccessibleName": "View {name}'s profile",
         "signedUp": "Signed up",
         "lastSignIn": "Last sign-in",
         "locale": "Locale",
@@ -676,15 +694,33 @@
       "loadFailed": "Prices could not be loaded. The packs are still shown."
     },
     "cards": {
-      "title": "Re-centre card art",
-      "subtitle": "Click the photo where the animal's head is: the card preview follows.",
-      "empty": "No illustration in the catalogue.",
+      "title": "Card art",
+      "subtitle": "Search for a card, then re-centre the art, replace the photo, or rename the card.",
+      "search": "Search for a card",
+      "searchSubmit": "Search",
+      "searchHint": "Type a name, a scientific name or an identifier to show matching cards.",
+      "empty": "No card matches this search.",
       "loadFailed": "The illustrations could not be loaded.",
+      "open": "Open {name}",
+      "backToResults": "Back to results",
       "pick": "Choose the focal point of {name}",
       "save": "Save",
       "reset": "Centre",
       "saved": "Saved",
-      "error": "Could not save."
+      "error": "Could not save.",
+      "noImage": "This card has no illustration yet. Add a photo below.",
+      "replaceTitle": "Replace the image",
+      "replaceHelp": "JPEG, PNG or WebP. The photo is converted to WebP; the previous file is removed from storage.",
+      "file": "New image",
+      "replace": "Replace",
+      "replaced": "Image replaced",
+      "invalidType": "Choose a JPEG, PNG or WebP image.",
+      "tooLarge": "The image is larger than 5 MB.",
+      "renameTitle": "Rename the card",
+      "nameFr": "French name",
+      "nameEn": "English name",
+      "rename": "Rename",
+      "renamed": "Name saved"
     },
     "contest": {
       "title": "Launch contest",
@@ -961,6 +997,66 @@
           "already_closed": "This report is already closed.",
           "failed": "The report could not be updated. Try again."
         }
+      }
+    }
+  },
+  "Seo": {
+    "homeTitle": "Wildia TCG — Collect animal cards online",
+    "homeDescription": "Wildia TCG (WildiaTCG) is a free collectible card game. Every card is a real animal: open boosters, collect species by IUCN-inspired rarity, and farm coins.",
+    "catalogTitle": "Animal card catalog",
+    "catalogDescription": "Browse the Wildia TCG catalog: every animal card, filterable by rarity, from common to mythic.",
+    "boostersTitle": "Open boosters",
+    "boostersDescription": "Open Wildia TCG boosters, reveal 5 animal cards and grow your collection.",
+    "cardNotFound": "Card not found",
+    "loginTitle": "Log in",
+    "signupTitle": "Sign up"
+  },
+  "Tutorial": {
+    "launch": "Tutorial",
+    "skip": "Skip",
+    "next": "Next",
+    "done": "Finish",
+    "progress": "Step {current} of {total}",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Wildia",
+        "body": "Wildia TCG is an animal card game. This tutorial walks you through each area, one step at a time."
+      },
+      "catalog": {
+        "title": "The catalog",
+        "body": "Every species in the game is here. Rarity follows the IUCN conservation status: the more threatened the animal, the rarer the card."
+      },
+      "boosters": {
+        "title": "The booster shop",
+        "body": "You spend coins to open a pack. Each slot can be played once per window, then you reveal the cards one by one."
+      },
+      "coins": {
+        "title": "Coins",
+        "body": "Coins are spent to open boosters. Your cards earn them by farming, even while you are offline.",
+        "guestTitle": "Coins",
+        "guestBody": "Coins are spent to open boosters. Create an account to receive some, then farm with the cards in your binder."
+      },
+      "collection": {
+        "title": "The binder",
+        "body": "Every card you own is here, with its quantity. A duplicate is never wasted: it farms as well.",
+        "guestTitle": "The binder",
+        "guestBody": "A binder holds a player's cards. Create an account to start your collection."
+      },
+      "farm": {
+        "title": "Farming",
+        "body": "Each card earns coins over time. The gain builds up and is credited on your next visit.",
+        "guestTitle": "Farming",
+        "guestBody": "A player's cards earn coins over time, even offline. That farm is what pays for new openings."
+      },
+      "profile": {
+        "title": "Your profile",
+        "body": "Your showcase, stats and settings. You choose whether other players can see your profile.",
+        "guestTitle": "The player profile",
+        "guestBody": "Each player has a profile, a showcase and a binder. You later choose whether it is visible to others."
+      },
+      "salon": {
+        "title": "The chat",
+        "body": "The home chat is the players' public feed. You can read it; writing requires signing in."
       }
     }
   }

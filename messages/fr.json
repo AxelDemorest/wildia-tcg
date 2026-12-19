@@ -14,7 +14,7 @@
     "ctaCatalog": "Voir le catalogue",
     "heroKicker": "Bienvenue sur Wildia",
     "heroTitle": "Collectionnez des cartes d'animaux en ligne",
-    "heroSubtitle": "Découvrez des animaux rares, ouvrez des boosters et farmez des pièces avec les cartes que vous possédez.",
+    "heroSubtitle": "Wildia TCG est un jeu de cartes à collectionner : découvrez des animaux rares, ouvrez des boosters et farmez des pièces avec les cartes que vous possédez.",
     "heroCtaJoin": "Créer un compte",
     "heroCtaBooster": "Ouvrir un booster",
     "heroReadMore": "Explorer le catalogue",
@@ -42,7 +42,7 @@
     "feature_binder_title": "Un classeur à trier",
     "feature_binder_description": "Retrouve toutes tes cartes, triées par rareté, par nom ou par quantité.",
     "feature_profile_title": "Profil joueur",
-    "feature_profile_description": "Bio, bannière et carte vitrine : montre ta plus belle prise.",
+    "feature_profile_description": "Bio et vitrine : montre ta plus belle prise.",
     "feature_rarity_title": "Rareté inspirée de l’UICN",
     "feature_rarity_description": "La rareté d’une carte reflète le statut de conservation réel de l’espèce : plus elle est menacée, plus elle est rare à tirer.",
     "faqKicker": "FAQ",
@@ -61,7 +61,7 @@
     "faq_fairness_q": "Les tirages sont-ils équitables ?",
     "faq_fairness_a": "Oui. Les tirages sont calculés côté serveur selon des probabilités propres à chaque booster, et ne peuvent pas être modifiés depuis ton navigateur.",
     "faq_profile_q": "Mon profil et ma collection sont-ils publics ?",
-    "faq_profile_a": "Tu choisis. Tu peux rendre ton profil visible par tous avec une bio, une bannière et une carte vitrine, ou le garder privé depuis les paramètres.",
+    "faq_profile_a": "Tu choisis. Tu peux rendre ton profil visible par tous avec une bio et une vitrine, ou le garder privé depuis les paramètres.",
     "ctaKicker": "À toi de jouer",
     "ctaTitle": "Prêt à ouvrir ton premier booster ?",
     "ctaSubtitle": "Rejoins WILDIA TCG, découvre des espèces rares et fais grandir ta collection un tirage à la fois.",
@@ -70,6 +70,7 @@
     "ctaNote": "Inscription gratuite, sans carte bancaire."
   },
   "Layout": {
+    "routeLoading": "Chargement de la page…",
     "footer": "TCG Animaux — collection et boosters (MVP)",
     "footerTagline": "Collectionne des cartes d’animaux, ouvre des boosters et farme des pièces avec les espèces que tu possèdes.",
     "footerNavLabel": "Pied de page",
@@ -199,7 +200,6 @@
     "errorLoad": "Impossible de charger le catalogue.",
     "backToCatalog": "Retour au catalogue",
     "cardBack": "Dos de carte WILDIA",
-    "stats": "Statistiques",
     "ownedBadge": "Dans votre collection · ×{count}",
     "notOwnedHint": "Vous ne possédez pas encore cette carte. Farmez des pièces ou ouvrez des boosters.",
     "ctaBoosters": "Ouvrir des boosters",
@@ -510,6 +510,7 @@
       "display_name_reserved": "Ce pseudo est réservé : choisissez-en un autre.",
       "display_name_required": "Votre pseudo ne peut pas être vide.",
       "showcase_not_owned": "Vous devez posséder chaque carte choisie dans la vitrine.",
+      "showcase_failed": "Profil enregistré, mais pas la vitrine. Réessayez.",
       "failed": "Impossible d’enregistrer le profil."
     },
     "bannerError": {
@@ -567,6 +568,13 @@
       "cta": "Gérer"
     }
   },
+  "NotFound": {
+    "title": "Page introuvable",
+    "kicker": "Erreur 404",
+    "heading": "Cette page s’est fait la malle.",
+    "body": "Le lien est peut-être cassé, ou la page n’existe plus. Retourne à l’accueil pour reprendre ta collection.",
+    "back": "Retour à l’accueil"
+  },
   "Maintenance": {
     "title": "WILDIA TCG — Maintenance",
     "description": "Le site est momentanément indisponible. Il revient très vite.",
@@ -584,6 +592,13 @@
       "viewer": "Lecteur"
     },
     "nav": {
+      "groups": {
+        "overview": "Vue d’ensemble",
+        "players": "Joueurs",
+        "catalog": "Catalogue",
+        "promotions": "Promotions",
+        "platform": "Plateforme"
+      },
       "home": "Accueil",
       "accounts": "Registre des comptes",
       "boosters": "Boosters",
@@ -633,6 +648,9 @@
         "caption": "Comptes inscrits, du plus récent au plus ancien",
         "name": "Nom affiché",
         "email": "E-mail",
+        "userId": "Identifiant auth",
+        "openProfile": "Voir le profil",
+        "openProfileAccessibleName": "Voir le profil de {name}",
         "signedUp": "Inscription",
         "lastSignIn": "Dernière connexion",
         "locale": "Locale",
@@ -676,15 +694,33 @@
       "loadFailed": "Les prix n’ont pas pu être chargés. Les paquets restent affichés."
     },
     "cards": {
-      "title": "Recentrer les illustrations",
-      "subtitle": "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit.",
-      "empty": "Aucune illustration dans le catalogue.",
+      "title": "Illustrations",
+      "subtitle": "Cherche une carte, puis recentre l’illustration, remplace la photo ou renomme la carte.",
+      "search": "Rechercher une carte",
+      "searchSubmit": "Rechercher",
+      "searchHint": "Tape un nom, un nom scientifique ou un identifiant pour afficher les cartes.",
+      "empty": "Aucune carte ne correspond à cette recherche.",
       "loadFailed": "Les illustrations n’ont pas pu être chargées.",
+      "open": "Ouvrir {name}",
+      "backToResults": "Retour aux résultats",
       "pick": "Choisir le point de focus de {name}",
       "save": "Enregistrer",
       "reset": "Centrer",
       "saved": "Enregistré",
-      "error": "L’enregistrement a échoué."
+      "error": "L’enregistrement a échoué.",
+      "noImage": "Cette carte n’a pas encore d’illustration. Ajoute une photo ci-dessous.",
+      "replaceTitle": "Remplacer l’image",
+      "replaceHelp": "JPEG, PNG ou WebP. La photo est convertie en WebP ; l’ancien fichier est retiré du stockage.",
+      "file": "Nouvelle image",
+      "replace": "Remplacer",
+      "replaced": "Image remplacée",
+      "invalidType": "Choisis une image JPEG, PNG ou WebP.",
+      "tooLarge": "L’image dépasse 5 Mo.",
+      "renameTitle": "Renommer la carte",
+      "nameFr": "Nom français",
+      "nameEn": "Nom anglais",
+      "rename": "Renommer",
+      "renamed": "Nom enregistré"
     },
     "contest": {
       "title": "Concours d'ouverture",
@@ -961,6 +997,66 @@
           "already_closed": "Ce signalement est déjà clos.",
           "failed": "Le signalement n’a pas pu être mis à jour. Réessayez."
         }
+      }
+    }
+  },
+  "Seo": {
+    "homeTitle": "Wildia TCG — Jeu de cartes d'animaux en ligne",
+    "homeDescription": "Wildia TCG (WildiaTCG) est un jeu de cartes à collectionner gratuit. Chaque carte est un animal réel : ouvrez des boosters, collectionnez des espèces selon leur rareté UICN et farmez des pièces.",
+    "catalogTitle": "Catalogue des cartes animaux",
+    "catalogDescription": "Parcourez le catalogue Wildia TCG : toutes les cartes d'animaux, filtrables par rareté, du commun au mythique.",
+    "boostersTitle": "Ouvrir des boosters",
+    "boostersDescription": "Ouvrez des boosters Wildia TCG, révélez 5 cartes d'animaux et agrandissez votre collection.",
+    "cardNotFound": "Carte introuvable",
+    "loginTitle": "Connexion",
+    "signupTitle": "Créer un compte"
+  },
+  "Tutorial": {
+    "launch": "Tutoriel",
+    "skip": "Passer",
+    "next": "Suivant",
+    "done": "Terminer",
+    "progress": "Étape {current} sur {total}",
+    "steps": {
+      "welcome": {
+        "title": "Bienvenue sur Wildia",
+        "body": "Wildia TCG est un jeu de cartes d’animaux. Ce tutoriel te montre chaque zone, une par une."
+      },
+      "catalog": {
+        "title": "Le catalogue",
+        "body": "Toutes les espèces du jeu sont ici. La rareté suit le statut de conservation UICN : plus l’animal est menacé, plus la carte est rare."
+      },
+      "boosters": {
+        "title": "La boutique boosters",
+        "body": "Tu dépenses tes pièces pour ouvrir un pack. Chaque emplacement se joue une fois par fenêtre, puis tu révèles les cartes une par une."
+      },
+      "coins": {
+        "title": "Les pièces",
+        "body": "Les pièces servent à ouvrir des boosters. Tes cartes en rapportent en farmant, même quand tu es hors ligne.",
+        "guestTitle": "Les pièces",
+        "guestBody": "Les pièces servent à ouvrir des boosters. Crée un compte pour en recevoir, puis farme avec les cartes de ton classeur."
+      },
+      "collection": {
+        "title": "Le classeur",
+        "body": "Toutes les cartes que tu possèdes sont ici, avec leur quantité. Un doublon n’est jamais perdu : il farme aussi.",
+        "guestTitle": "Le classeur",
+        "guestBody": "Le classeur rassemble les cartes d’un joueur. Crée un compte pour commencer ta collection."
+      },
+      "farm": {
+        "title": "Le farm",
+        "body": "Chaque carte rapporte des pièces en continu. Le gain s’accumule et se crédite à ta prochaine visite.",
+        "guestTitle": "Le farm",
+        "guestBody": "Les cartes d’un joueur rapportent des pièces en continu, même hors ligne. C’est ce farm qui alimente les ouvertures."
+      },
+      "profile": {
+        "title": "Ton profil",
+        "body": "Ta vitrine, tes stats et tes réglages. Tu choisis si ton profil est visible des autres joueurs.",
+        "guestTitle": "Le profil joueur",
+        "guestBody": "Chaque joueur a un profil, une vitrine et un classeur. Tu choisis plus tard s’il est visible des autres."
+      },
+      "salon": {
+        "title": "Le salon",
+        "body": "Le salon de l’accueil est le fil public des joueurs. Tu peux le lire ; pour écrire, il faut être connecté."
       }
     }
   }
