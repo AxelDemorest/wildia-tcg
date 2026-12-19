@@ -1,22 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { headerControlClass } from "@/components/layout/header-dropdown";
 import { useHeaderMenu } from "@/components/layout/use-header-menu";
-import { BinderIcon, ProfileIcon } from "@/components/ui/icons";
+import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { ProfileIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { MOCK_AVATAR_PATH } from "@/lib/profiles/mock-avatar";
 import { signOut } from "@/server/actions/auth";
 
 type Props = {
   userId: string;
   locale: string;
-  avatarUrl: string;
+  avatarUrl: string | null;
   avatarAlt: string;
   logoutLabel: string;
   profileLabel: string;
-  collectionLabel: string;
   settingsLabel: string;
 };
 
@@ -32,13 +30,11 @@ export function HeaderProfileMenu({
   avatarAlt,
   logoutLabel,
   profileLabel,
-  collectionLabel,
   settingsLabel,
 }: Props) {
   const { open, setOpen, rootRef } = useHeaderMenu();
   const menuRef = useRef<HTMLDivElement>(null);
   const [present, setPresent] = useState(false);
-  const [avatarFailed, setAvatarFailed] = useState(false);
   const menuId = useId();
 
   // The panel mounts as soon as it opens, and stays mounted while it fades out.
@@ -74,14 +70,7 @@ export function HeaderProfileMenu({
         onClick={() => setOpen((value) => !value)}
         className={`${headerControlClass} transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
       >
-        <Image
-          src={avatarFailed ? MOCK_AVATAR_PATH : avatarUrl}
-          alt=""
-          fill
-          sizes="36px"
-          className="object-cover"
-          onError={() => setAvatarFailed(true)}
-        />
+        <ProfileAvatar src={avatarUrl} sizes="36px" />
       </button>
 
       {present && (
@@ -95,15 +84,6 @@ export function HeaderProfileMenu({
           <Link href={`/players/${userId}`} role="menuitem" className={itemClass} onClick={close}>
             <ProfileIcon className={iconClass} />
             {profileLabel}
-          </Link>
-          <Link
-            href={`/players/${userId}/collection`}
-            role="menuitem"
-            className={itemClass}
-            onClick={close}
-          >
-            <BinderIcon className={iconClass} />
-            {collectionLabel}
           </Link>
           <Link
             href={`/players/${userId}/settings`}

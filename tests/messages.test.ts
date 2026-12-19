@@ -447,6 +447,18 @@ describe("Chat messages", () => {
   });
 });
 
+describe("NotFound messages", () => {
+  it.each(
+    ["title", "kicker", "heading", "body", "back"].flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s NotFound.%s message", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, `NotFound.${key}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+});
+
 describe("Profile private page messages", () => {
   it.each(
     ["title", "body", "back"].flatMap((key) => [

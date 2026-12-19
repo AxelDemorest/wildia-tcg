@@ -1,10 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { RarityBadge } from "@/components/cards/rarity-badge";
 import type { CollectionStats } from "@/lib/inventory/collection-stats";
-import type { CardRarity } from "@/lib/cards/types";
 import { Surface } from "@/components/ui/surface";
-
-const RARITIES: CardRarity[] = ["mythic", "legendary", "epic", "rare", "uncommon", "common"];
 
 type Props = {
   stats: CollectionStats;
@@ -61,20 +58,6 @@ export async function ProfileStatsPanel({ stats, isOwn }: Props) {
           <RarityBadge rarity={stats.rarestOwned.rarity} />
         </Surface>
       )}
-
-      <Surface className="p-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">{t("rarityBreakdown")}</h3>
-        <ul className="mt-3 space-y-2">
-          {RARITIES.map((rarity) => (
-            <li key={rarity} className="flex items-center justify-between gap-3 text-sm">
-              <RarityBadge rarity={rarity} />
-              <span className="font-semibold tabular-nums text-foreground">
-                {stats.rarityCounts[rarity]}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Surface>
     </div>
   );
 }

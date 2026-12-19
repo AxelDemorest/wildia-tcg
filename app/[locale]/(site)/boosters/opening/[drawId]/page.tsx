@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { noIndexMetadata } from "@/server/seo/metadata";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OpeningCeremony } from "@/components/boosters/opening-ceremony";
 import { loginHref } from "@/lib/auth/return-to";
@@ -8,6 +10,8 @@ import { shopNoticeHref } from "@/lib/boosters/shop-notice";
 import { loadDrawForReveal } from "@/server/boosters/load-draw";
 
 type Props = { params: Promise<{ locale: string; drawId: string }> };
+
+export const metadata: Metadata = noIndexMetadata();
 
 export default async function OpeningPage({ params }: Props) {
   const { locale, drawId } = await params;

@@ -14,7 +14,7 @@
     "ctaCatalog": "Browse catalog",
     "heroKicker": "Welcome to Wildia",
     "heroTitle": "Collect animal cards online",
-    "heroSubtitle": "Discover rare animals, open boosters, and farm coins with the cards you own.",
+    "heroSubtitle": "Wildia TCG is a collectible card game: discover rare animals, open boosters, and farm coins with the cards you own.",
     "heroCtaJoin": "Create an account",
     "heroCtaBooster": "Open a booster",
     "heroReadMore": "Explore the catalog",
@@ -42,7 +42,7 @@
     "feature_binder_title": "A binder to sort",
     "feature_binder_description": "Find all your cards, sorted by rarity, name or quantity.",
     "feature_profile_title": "Player profile",
-    "feature_profile_description": "Bio, banner and showcase card: show off your best catch.",
+    "feature_profile_description": "Bio and showcase: show off your best catch.",
     "feature_rarity_title": "IUCN-inspired rarity",
     "feature_rarity_description": "A card’s rarity reflects the species’ real conservation status: the more threatened it is, the rarer it is to pull.",
     "faqKicker": "FAQ",
@@ -61,7 +61,7 @@
     "faq_fairness_q": "Are the draws fair?",
     "faq_fairness_a": "Yes. Draws are computed on the server using odds specific to each booster, and can’t be tampered with from your browser.",
     "faq_profile_q": "Are my profile and collection public?",
-    "faq_profile_a": "Your call. You can make your profile visible to everyone with a bio, a banner and a showcase card, or keep it private from the settings.",
+    "faq_profile_a": "Your call. You can make your profile visible to everyone with a bio and a showcase, or keep it private from the settings.",
     "ctaKicker": "Your move",
     "ctaTitle": "Ready to open your first booster?",
     "ctaSubtitle": "Join WILDIA TCG, discover rare species and grow your collection one pull at a time.",
@@ -70,6 +70,7 @@
     "ctaNote": "Free sign-up, no credit card required."
   },
   "Layout": {
+    "routeLoading": "Loading page…",
     "footer": "Animal TCG — collection and boosters (MVP)",
     "footerTagline": "Collect animal cards, open boosters and farm coins with the species you own.",
     "footerNavLabel": "Footer",
@@ -199,7 +200,6 @@
     "errorLoad": "Could not load the catalog.",
     "backToCatalog": "Back to catalog",
     "cardBack": "WILDIA card back",
-    "stats": "Stats",
     "ownedBadge": "In your collection · ×{count}",
     "notOwnedHint": "You don't own this card yet. Farm coins or open boosters.",
     "ctaBoosters": "Open boosters",
@@ -568,6 +568,13 @@
       "cta": "Manage"
     }
   },
+  "NotFound": {
+    "title": "Page not found",
+    "kicker": "Error 404",
+    "heading": "This page wandered off.",
+    "body": "The link may be broken, or the page no longer exists. Head back home to pick up your collection.",
+    "back": "Back to home"
+  },
   "Maintenance": {
     "title": "WILDIA TCG — Maintenance",
     "description": "The site is temporarily unavailable. It will be back shortly.",
@@ -585,6 +592,13 @@
       "viewer": "Viewer"
     },
     "nav": {
+      "groups": {
+        "overview": "Overview",
+        "players": "Players",
+        "catalog": "Catalog",
+        "promotions": "Promotions",
+        "platform": "Platform"
+      },
       "home": "Home",
       "accounts": "Account registry",
       "boosters": "Boosters",
@@ -634,6 +648,9 @@
         "caption": "Registered accounts, newest first",
         "name": "Display name",
         "email": "Email",
+        "userId": "User ID (auth)",
+        "openProfile": "View profile",
+        "openProfileAccessibleName": "View {name}'s profile",
         "signedUp": "Signed up",
         "lastSignIn": "Last sign-in",
         "locale": "Locale",
@@ -964,5 +981,16 @@
         }
       }
     }
+  },
+  "Seo": {
+    "homeTitle": "Wildia TCG — Collect animal cards online",
+    "homeDescription": "Wildia TCG (WildiaTCG) is a free collectible card game. Every card is a real animal: open boosters, collect species by IUCN-inspired rarity, and farm coins.",
+    "catalogTitle": "Animal card catalog",
+    "catalogDescription": "Browse the Wildia TCG catalog: every animal card, filterable by rarity, from common to mythic.",
+    "boostersTitle": "Open boosters",
+    "boostersDescription": "Open Wildia TCG boosters, reveal 5 animal cards and grow your collection.",
+    "cardNotFound": "Card not found",
+    "loginTitle": "Log in",
+    "signupTitle": "Sign up"
   }
 }

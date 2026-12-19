@@ -81,6 +81,7 @@ La page « Paramètres » (`/{locale}/admin/settings`) règle le mode coming soo
 La carte « Site » active ou désactive le mode coming soon (`public.site_settings.coming_soon`, CYR-133). Il remplace la variable d’env `COMING_SOON_MODE`, qui n’est plus lue : elle se supprime des variables Vercel.
 
 - Actif : le proxy renvoie visiteurs, joueurs, modérateurs et lecteurs vers `/{locale}/coming-soon`, quelle que soit la méthode (une Server Action aussi). Restent ouverts : la page coming soon, les pages légales (`/{locale}/legal/…`), les routes d’auth (`/{locale}/auth/…`) et la connexion (`/{locale}/login`). L’inscription reste fermée.
+- Inactif : `/{locale}/coming-soon` redirige vers `/{locale}`, pour tout le monde.
 - Le **super administrateur** voit le site, avec le bandeau « Mode coming soon actif » en haut de chaque page du site et un lien « Gérer » vers cette page. Il se connecte par `/{locale}/login`, ou par Google ou Discord.
 - « Fermer le site » ou « Ouvrir le site » ouvre une boîte de confirmation. Le changement ajoute une ligne à l’historique (« Mode coming soon », Avant et Après « Oui » / « Non »), qui se restaure comme les autres.
 - Prise d’effet : chaque instance serveur garde le mode lu pendant 10 s (`COMING_SOON_TTL_MS`, `lib/supabase/site-settings.ts`), donc un changement atteint tout le site en 10 s au plus. Une lecture en échec garde le dernier mode lu, ou ferme le site si l’instance n’en a encore lu aucun. Un rôle qui ne peut pas être lu laisse le site fermé à ce compte.

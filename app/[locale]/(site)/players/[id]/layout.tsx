@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { noIndexMetadata } from "@/server/seo/metadata";
 import { PrivateProfile } from "@/components/profile/private-profile";
 import { ProfileHubShell } from "@/components/profile/profile-hub-shell";
 import { resolveProfileHubView } from "@/lib/profiles/hub-access";
@@ -12,6 +14,8 @@ type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string; id: string }>;
 };
+
+export const metadata: Metadata = noIndexMetadata();
 
 export default async function PlayerHubLayout({ children, params }: Props) {
   const { locale, id } = await params;

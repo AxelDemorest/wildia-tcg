@@ -4,12 +4,15 @@ export const PLAYER_ID_RE =
 export type ProfileHubTab = "collection" | "showcase" | "stats" | "referral" | "settings";
 
 export const PROFILE_HUB_TABS: readonly ProfileHubTab[] = [
-  "collection",
   "showcase",
+  "collection",
   "stats",
   "referral",
   "settings",
 ] as const;
+
+/** Tab opened by `/players/<id>` and used when the path matches no other tab. */
+export const DEFAULT_PROFILE_HUB_TAB: ProfileHubTab = "showcase";
 
 /** Tabs only the holder of the profile sees and can open. */
 export const OWNER_ONLY_HUB_TABS: readonly ProfileHubTab[] = ["referral", "settings"] as const;

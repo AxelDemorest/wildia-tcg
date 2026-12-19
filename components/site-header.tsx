@@ -10,7 +10,7 @@ import { HeaderProfileSkeleton } from "@/components/layout/header-profile-skelet
 import { SiteNavPills, type SiteNavItem } from "@/components/layout/site-nav-pills";
 import { LocaleSelect } from "@/components/locale-switcher";
 import { HeaderNotifications } from "@/components/layout/header-notifications";
-import { BoosterIcon, CatalogIcon, HomeIcon, ProfileIcon } from "@/components/ui/icons";
+import { BinderIcon, BoosterIcon, CatalogIcon, HomeIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { getRequestUser } from "@/server/auth/require-user";
 
@@ -25,7 +25,15 @@ export async function SiteHeader({ locale }: Props) {
     { href: "/", label: t("navHome"), icon: <HomeIcon />, exact: true },
     { href: "/cards", label: t("catalog"), icon: <CatalogIcon /> },
     { href: "/boosters", label: t("boosters"), icon: <BoosterIcon /> },
-    ...(user ? [] : [{ href: "/login", label: t("profile"), icon: <ProfileIcon /> }]),
+    ...(user
+      ? [
+          {
+            href: `/players/${user.id}/collection`,
+            label: t("collection"),
+            icon: <BinderIcon />,
+          },
+        ]
+      : []),
   ];
 
   return (

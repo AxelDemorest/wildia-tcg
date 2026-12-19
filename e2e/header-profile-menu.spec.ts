@@ -53,9 +53,9 @@ test("a menu item takes the player to the page and closes the menu", async ({ pa
   const { player, trigger } = await signInOnHome(page);
 
   await trigger.click();
-  await page.getByRole("menuitem", { name: fr.Home.collection }).click();
+  await page.getByRole("menuitem", { name: fr.Home.profile }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/fr/players/${player.id}/collection$`), {
+  await expect(page).toHaveURL(new RegExp(`/fr/players/${player.id}/showcase$`), {
     timeout: 60_000,
   });
   await expect(page.getByRole("menu")).toHaveCount(0);

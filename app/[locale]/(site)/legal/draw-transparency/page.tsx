@@ -5,6 +5,8 @@ import { DrawTransparencyBoosters } from "@/components/legal/draw-transparency-b
 import { LegalDocument } from "@/components/legal/legal-document";
 import { knownLocaleOrDefault } from "@/lib/auth/return-to";
 import { getLegalDocument } from "@/lib/legal/documents";
+import { clipMetaDescription } from "@/lib/seo/site";
+import { publicPageMetadata } from "@/server/seo/metadata";
 
 // The values of the définitions de booster are read at each visit: nothing here is cached.
 export const dynamic = "force-dynamic";
@@ -17,7 +19,14 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  return { title: getLegalDocument(SLUG, knownLocaleOrDefault(locale))?.title };
+  const document = getLegalDocument(SLUG, knownLocaleOrDefault(locale));
+  if (!document) return { title: "Page not found", robots: { index: false, follow: false } };
+  return publicPageMetadata({
+    locale,
+    path: `/legal/${SLUG}`,
+    title: document.title,
+    description: clipMetaDescription(document.body.replace(/[#*_`]/g, " ")),
+  });
 }
 
 /** A hybrid legal page: fixed Markdown rules, then the live values of the active boosters. */

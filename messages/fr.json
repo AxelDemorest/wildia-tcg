@@ -14,7 +14,7 @@
     "ctaCatalog": "Voir le catalogue",
     "heroKicker": "Bienvenue sur Wildia",
     "heroTitle": "Collectionnez des cartes d'animaux en ligne",
-    "heroSubtitle": "Découvrez des animaux rares, ouvrez des boosters et farmez des pièces avec les cartes que vous possédez.",
+    "heroSubtitle": "Wildia TCG est un jeu de cartes à collectionner : découvrez des animaux rares, ouvrez des boosters et farmez des pièces avec les cartes que vous possédez.",
     "heroCtaJoin": "Créer un compte",
     "heroCtaBooster": "Ouvrir un booster",
     "heroReadMore": "Explorer le catalogue",
@@ -42,7 +42,7 @@
     "feature_binder_title": "Un classeur à trier",
     "feature_binder_description": "Retrouve toutes tes cartes, triées par rareté, par nom ou par quantité.",
     "feature_profile_title": "Profil joueur",
-    "feature_profile_description": "Bio, bannière et carte vitrine : montre ta plus belle prise.",
+    "feature_profile_description": "Bio et vitrine : montre ta plus belle prise.",
     "feature_rarity_title": "Rareté inspirée de l’UICN",
     "feature_rarity_description": "La rareté d’une carte reflète le statut de conservation réel de l’espèce : plus elle est menacée, plus elle est rare à tirer.",
     "faqKicker": "FAQ",
@@ -61,7 +61,7 @@
     "faq_fairness_q": "Les tirages sont-ils équitables ?",
     "faq_fairness_a": "Oui. Les tirages sont calculés côté serveur selon des probabilités propres à chaque booster, et ne peuvent pas être modifiés depuis ton navigateur.",
     "faq_profile_q": "Mon profil et ma collection sont-ils publics ?",
-    "faq_profile_a": "Tu choisis. Tu peux rendre ton profil visible par tous avec une bio, une bannière et une carte vitrine, ou le garder privé depuis les paramètres.",
+    "faq_profile_a": "Tu choisis. Tu peux rendre ton profil visible par tous avec une bio et une vitrine, ou le garder privé depuis les paramètres.",
     "ctaKicker": "À toi de jouer",
     "ctaTitle": "Prêt à ouvrir ton premier booster ?",
     "ctaSubtitle": "Rejoins WILDIA TCG, découvre des espèces rares et fais grandir ta collection un tirage à la fois.",
@@ -70,6 +70,7 @@
     "ctaNote": "Inscription gratuite, sans carte bancaire."
   },
   "Layout": {
+    "routeLoading": "Chargement de la page…",
     "footer": "TCG Animaux — collection et boosters (MVP)",
     "footerTagline": "Collectionne des cartes d’animaux, ouvre des boosters et farme des pièces avec les espèces que tu possèdes.",
     "footerNavLabel": "Pied de page",
@@ -199,7 +200,6 @@
     "errorLoad": "Impossible de charger le catalogue.",
     "backToCatalog": "Retour au catalogue",
     "cardBack": "Dos de carte WILDIA",
-    "stats": "Statistiques",
     "ownedBadge": "Dans votre collection · ×{count}",
     "notOwnedHint": "Vous ne possédez pas encore cette carte. Farmez des pièces ou ouvrez des boosters.",
     "ctaBoosters": "Ouvrir des boosters",
@@ -568,6 +568,13 @@
       "cta": "Gérer"
     }
   },
+  "NotFound": {
+    "title": "Page introuvable",
+    "kicker": "Erreur 404",
+    "heading": "Cette page s’est fait la malle.",
+    "body": "Le lien est peut-être cassé, ou la page n’existe plus. Retourne à l’accueil pour reprendre ta collection.",
+    "back": "Retour à l’accueil"
+  },
   "Maintenance": {
     "title": "WILDIA TCG — Maintenance",
     "description": "Le site est momentanément indisponible. Il revient très vite.",
@@ -585,6 +592,13 @@
       "viewer": "Lecteur"
     },
     "nav": {
+      "groups": {
+        "overview": "Vue d’ensemble",
+        "players": "Joueurs",
+        "catalog": "Catalogue",
+        "promotions": "Promotions",
+        "platform": "Plateforme"
+      },
       "home": "Accueil",
       "accounts": "Registre des comptes",
       "boosters": "Boosters",
@@ -634,6 +648,9 @@
         "caption": "Comptes inscrits, du plus récent au plus ancien",
         "name": "Nom affiché",
         "email": "E-mail",
+        "userId": "Identifiant auth",
+        "openProfile": "Voir le profil",
+        "openProfileAccessibleName": "Voir le profil de {name}",
         "signedUp": "Inscription",
         "lastSignIn": "Dernière connexion",
         "locale": "Locale",
@@ -964,5 +981,16 @@
         }
       }
     }
+  },
+  "Seo": {
+    "homeTitle": "Wildia TCG — Jeu de cartes d'animaux en ligne",
+    "homeDescription": "Wildia TCG (WildiaTCG) est un jeu de cartes à collectionner gratuit. Chaque carte est un animal réel : ouvrez des boosters, collectionnez des espèces selon leur rareté UICN et farmez des pièces.",
+    "catalogTitle": "Catalogue des cartes animaux",
+    "catalogDescription": "Parcourez le catalogue Wildia TCG : toutes les cartes d'animaux, filtrables par rareté, du commun au mythique.",
+    "boostersTitle": "Ouvrir des boosters",
+    "boostersDescription": "Ouvrez des boosters Wildia TCG, révélez 5 cartes d'animaux et agrandissez votre collection.",
+    "cardNotFound": "Carte introuvable",
+    "loginTitle": "Connexion",
+    "signupTitle": "Créer un compte"
   }
 }

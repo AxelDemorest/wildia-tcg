@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { noIndexMetadata } from "@/server/seo/metadata";
 import { AuthSplit } from "@/components/auth/auth-split";
 import { AuthCard } from "@/components/auth-card";
 import { parseOAuthError } from "@/lib/auth/oauth-error";
@@ -13,6 +15,12 @@ type Props = {
 };
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Seo" });
+  return noIndexMetadata(t("loginTitle"));
+}
 
 export default async function LoginPage({ params, searchParams }: Props) {
   const { locale } = await params;
