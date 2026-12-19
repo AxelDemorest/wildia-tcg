@@ -56,3 +56,46 @@ test("a player swaps two cards of their showcase in their settings and the swap 
     null,
   ]);
 });
+
+test("after a save the showcase selects show the saved cards without a reload", async ({
+  page,
+}) => {
+  const cardA = await createCatalogCard("common", uniqueName("Carte A"));
+  const cardB = await createCatalogCard("common", uniqueName("Carte B"));
+  const player = await createPlayer();
+  await grantCard(player.id, cardA);
+  await grantCard(player.id, cardB);
+  await signIn(page, player);
+
+  await page.goto(`/fr/players/${player.id}/settings`);
+  await page.getByLabel("Emplacement 1", { exact: true }).selectOption(cardA);
+  await page.getByLabel("Emplacement 2", { exact: true }).selectOption(cardB);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+
+  await expect(page.getByText("Profil enregistré.")).toBeVisible();
+  await expect(page.getByLabel("Emplacement 1", { exact: true })).toHaveValue(cardA);
+  await expect(page.getByLabel("Emplacement 2", { exact: true })).toHaveValue(cardB);
+});
+
+test("after a refused save the form keeps what the player entered and the showcase stays empty", async ({
+  page,
+}) => {
+  const takenName = uniqueName("Pris E2E");
+  await createPlayer({ display_name: takenName });
+  const cardA = await createCatalogCard("common", uniqueName("Carte A"));
+  const player = await createPlayer();
+  await grantCard(player.id, cardA);
+  await signIn(page, player);
+
+  await page.goto(`/fr/players/${player.id}/settings`);
+  await page.getByLabel("Pseudo affiché").fill(takenName);
+  await page.getByLabel("Emplacement 1", { exact: true }).selectOption(cardA);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+
+  await expect(page.locator("form p[role='alert']")).toHaveText(
+    "Ce pseudo est déjà pris : choisissez-en un autre.",
+  );
+  await expect(page.getByLabel("Pseudo affiché")).toHaveValue(takenName);
+  await expect(page.getByLabel("Emplacement 1", { exact: true })).toHaveValue(cardA);
+  expect(await showcaseSlotsOf(player.id)).toEqual([]);
+});
