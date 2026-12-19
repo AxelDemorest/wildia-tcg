@@ -43,3 +43,27 @@ export function validateShowcaseSlotSelection(
   }
   return { ok: true };
 }
+
+type ShowcaseSlotsTable = {
+  upsert: (
+    rows: { profile_id: string; slot: number; card_id: string | null }[],
+  ) => PromiseLike<{ error: unknown }>;
+};
+
+/**
+ * Writes the six slots in one upsert (one request, one transaction: all or nothing). Cleared
+ * slots are written as null. Throws `showcase_failed` when the database refuses a row.
+ */
+export async function saveShowcaseSlots(
+  profileId: string,
+  slots: ShowcaseSlotSelection,
+  table: ShowcaseSlotsTable,
+): Promise<void> {
+  const rows = Array.from({ length: SHOWCASE_SLOT_COUNT }, (_, index) => ({
+    profile_id: profileId,
+    slot: index + 1,
+    card_id: slots[index] ?? null,
+  }));
+  const { error } = await table.upsert(rows);
+  if (error) throw new Error("showcase_failed", { cause: error });
+}

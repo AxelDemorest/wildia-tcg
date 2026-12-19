@@ -510,6 +510,7 @@
       "display_name_reserved": "This display name is reserved: pick another one.",
       "display_name_required": "Your display name can't be empty.",
       "showcase_not_owned": "You must own every card selected in the showcase.",
+      "showcase_failed": "Profile saved, but not the showcase. Try again.",
       "failed": "Could not save profile."
     },
     "bannerError": {

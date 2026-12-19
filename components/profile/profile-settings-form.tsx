@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/ui/surface";
@@ -43,10 +43,19 @@ export function ProfileSettingsForm({
     bannerInitial,
   );
 
+  // React resets a form after its action and a <select> never takes a new default value after
+  // mount, so the showcase would fall back to its page-load value. Submitting through a
+  // transition skips that reset; `action` stays for the no-JavaScript case.
+  function submitProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => profileAction(formData));
+  }
+
   return (
     <div className="space-y-8">
       <Surface className="p-6">
-        <form action={profileAction} className="space-y-4">
+        <form action={profileAction} onSubmit={submitProfile} className="space-y-4">
           <input type="hidden" name="locale" value={locale} />
           <div>
             <label htmlFor="displayName" className="block text-sm font-medium text-white/85">
