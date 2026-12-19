@@ -29,6 +29,9 @@ test("a visitor signs up with a pseudo, confirms the e-mail, fills their public 
   await test.step("open the link of the confirmation mail", async () => {
     await page.goto(await waitForConfirmLink(email));
     await expect(page).toHaveURL(/\/fr$/);
+    const skip = page.getByRole("dialog").getByRole("button", { name: "Passer" });
+    await expect(skip).toBeVisible({ timeout: 20_000 });
+    await skip.click();
   });
 
   await test.step("fill the public profile", async () => {

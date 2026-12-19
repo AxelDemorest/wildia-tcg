@@ -133,6 +133,11 @@ describe.each<OwnedTableCase>([
     insert: () => ({ user_id: owner.id, version: "2026-01-01" }),
     update: () => ({ version: "2026-01-01" }),
   },
+  {
+    table: "player_tutorials",
+    insert: () => ({ user_id: owner.id }),
+    update: () => ({ completed_at: "2026-01-01T00:00:00.000Z" }),
+  },
 ])("$table: a player's own rows", ({ table, insert, update }) => {
   it("are visible to their owner only", async () => {
     const total = await visibleCount(admin, table, "user_id", owner.id);

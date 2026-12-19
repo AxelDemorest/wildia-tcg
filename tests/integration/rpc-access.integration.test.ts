@@ -281,6 +281,7 @@ describe("internal helpers", () => {
     "private.dedupe_display_names()",
     "private.require_display_name()",
     "private.card_reports_before_write()",
+    "private.start_player_tutorial()",
   ])("%s is executable by neither anon nor authenticated", (fn) => {
     const [row] = sql<{ anon: boolean; authenticated: boolean }>(
       `select has_function_privilege('anon', '${fn}', 'EXECUTE') as anon,

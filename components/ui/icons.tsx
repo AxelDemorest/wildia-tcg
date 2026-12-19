@@ -59,6 +59,16 @@ export function ProfileIcon({ className = "size-4" }: IconProps) {
   );
 }
 
+export function HelpIcon({ className = "size-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.25c-.7.4-1.1.9-1.1 1.75" />
+      <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
 export function BellIcon({ className = "size-4" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>

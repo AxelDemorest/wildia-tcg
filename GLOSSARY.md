@@ -12,6 +12,10 @@ _Avoid_: Account, user, utilisateur Auth
 Création d’un compte joueur (e-mail et mot de passe, Google ou Discord selon le choix du visiteur).
 _Avoid_: Sign-up, register, onboarding (quand on parle uniquement de l’auth)
 
+**Tutoriel** :
+Parcours guidé, en petites fenêtres, qui présente les zones du jeu. Il se lance depuis l’en-tête et démarre tout seul juste après l’**Inscription**. Le joueur passe d’une zone à l’autre avec Suivant, ou le quitte avec Passer.
+_Avoid_: Onboarding, tour, walkthrough
+
 **Connexion** :
 Établissement d’une session sur un compte joueur déjà existé, par la même famille de méthodes que l’inscription.
 _Avoid_: Login (comme nom métier), sign-in

@@ -20,14 +20,23 @@ export async function HeaderCurrencyOrb({ userId }: Props) {
 
   if (!economy) {
     return (
-      <div className={`${pillClass} text-muted`} title={t("balanceError")} aria-label={t("balanceUnavailable")}>
+      <div
+        data-tour="coins"
+        className={`${pillClass} text-muted`}
+        title={t("balanceError")}
+        aria-label={t("balanceUnavailable")}
+      >
         <CoinIcon className="size-5 opacity-50" />—
       </div>
     );
   }
 
   return (
-    <div className={pillClass} title={`${Math.floor(economy.balance).toLocaleString()} ${t("currencyShort")}`}>
+    <div
+      data-tour="coins"
+      className={pillClass}
+      title={`${Math.floor(economy.balance).toLocaleString()} ${t("currencyShort")}`}
+    >
       <CoinIcon className="size-5" />
       {formatCompact(economy.balance)}
       <span className="hidden text-xs font-medium text-muted sm:inline">{t("currencyShort")}</span>

@@ -33,7 +33,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
   }
 
   return (
-    <AuthSplit locale={locale}>
+    <AuthSplit locale={locale} wideWall>
       <AuthCard
         locale={locale}
         mode="login"

@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteStatsBar, SiteStatsBarShell } from "@/components/layout/site-stats-bar";
 import { SiteHeader } from "@/components/site-header";
 import { SiteHeaderSkeleton } from "@/components/site-header-skeleton";
+import { TutorialRoot } from "@/components/tutorial/tutorial-root";
 import { knownLocaleOrDefault } from "@/i18n/routing";
 
 type Props = {
@@ -20,7 +21,7 @@ export default async function SiteLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <>
+    <TutorialRoot>
       <Suspense fallback={<SiteStatsBarShell />}>
         <SiteStatsBar />
       </Suspense>
@@ -53,6 +54,6 @@ export default async function SiteLayout({ children, params }: Props) {
           </Suspense>
         </SiteChatColumn>
       </div>
-    </>
+    </TutorialRoot>
   );
 }

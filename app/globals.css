@@ -157,10 +157,75 @@ body {
   }
 }
 
+/* Tutorial step: the page dims first, then the modal rises. Next and Skip play it in reverse. */
+@keyframes tutorial-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tutorial-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tutorial-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tutorial-dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.4rem) scale(0.97);
+  }
+}
+
+.tutorial-overlay[data-state="open"] {
+  animation: tutorial-overlay-in 240ms ease-out;
+}
+
+.tutorial-overlay[data-state="closed"] {
+  animation: tutorial-overlay-out 160ms ease-in forwards;
+}
+
+.tutorial-dialog {
+  transform-origin: top center;
+}
+
+.tutorial-dialog[data-state="open"] {
+  animation: tutorial-dialog-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.tutorial-dialog[data-state="closed"] {
+  animation: tutorial-dialog-out 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .header-dropdown-in,
   .header-profile-menu[data-state="open"],
-  .header-profile-menu[data-state="closed"] {
+  .header-profile-menu[data-state="closed"],
+  .tutorial-overlay[data-state="open"],
+  .tutorial-overlay[data-state="closed"],
+  .tutorial-dialog[data-state="open"],
+  .tutorial-dialog[data-state="closed"] {
     animation: none;
   }
 
@@ -1313,7 +1378,7 @@ body:has([data-opening-screen]) [data-site-frame] {
 
 /*
  * Connexion et inscription, plein écran: the navbar, the stats bar and the footer step aside.
- * The form fills the left half; the coming-soon card wall fills the right (AuthSplit).
+ * The form sits on the left; the coming-soon card wall, a little wider, fills the right (AuthSplit).
  */
 body:has([data-auth-screen]) {
   height: 100dvh;
@@ -1326,11 +1391,39 @@ body:has([data-auth-screen]) footer.mt-auto {
   display: none;
 }
 body:has([data-auth-screen]) [data-site-frame],
-body:has([data-auth-screen]) [data-site-frame] > div,
-body:has([data-auth-screen]) main {
+body:has([data-auth-screen]) [data-site-frame] > div {
   min-height: 0;
   flex: 1 1 auto;
   overflow: hidden;
+}
+body:has([data-auth-screen]) main {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+/* Auth split: signup keeps room for the two-column card from lg; login gives the wall more width. */
+@media (min-width: 768px) {
+  body:has([data-auth-screen]) [data-auth-screen] > main {
+    flex: 0 0 48%;
+    width: 48%;
+  }
+  body:has([data-auth-screen]) [data-auth-screen] > section {
+    flex: 1 1 52%;
+  }
+  body:has([data-auth-wide-wall]) [data-auth-screen] > main {
+    flex: 0 0 38%;
+    width: 38%;
+    min-width: 27rem;
+  }
+  body:has([data-auth-wide-wall]) [data-auth-screen] > section {
+    flex: 0 0 62%;
+    width: 62%;
+  }
+}
+@media (min-width: 1024px) {
+  body:has([data-auth-screen]):not(:has([data-auth-wide-wall])) [data-auth-screen] > main {
+    min-width: 40rem;
+  }
 }
 body:has([data-auth-screen]) [data-site-frame] {
   padding: 0;

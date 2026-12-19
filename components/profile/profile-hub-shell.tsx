@@ -29,7 +29,10 @@ export async function ProfileHubShell({ profile, isOwn, stats, children }: Props
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 sm:px-4 lg:px-8">
-      <header className="flex flex-col gap-6 rounded-lg bg-white/[0.04] p-5 sm:p-6">
+      <header
+        data-tour="profile"
+        className="flex flex-col gap-6 rounded-lg bg-white/[0.04] p-5 sm:p-6"
+      >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-md bg-white/[0.04] sm:size-[72px]">

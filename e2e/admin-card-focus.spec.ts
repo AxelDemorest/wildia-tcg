@@ -26,12 +26,20 @@ async function signIn(page: Page, player: Player) {
 
 const adminNav = (page: Page) => page.getByRole("navigation", { name: "Espace administration" });
 
+async function openCardArt(page: Page, name: string) {
+  await page.getByLabel("Rechercher une carte").fill(name);
+  await page.getByRole("button", { name: "Rechercher" }).click();
+  await page.getByRole("link", { name: `Ouvrir ${name}` }).click();
+  await expect(page.locator("article header").getByRole("heading", { level: 2, name })).toBeVisible();
+}
+
 test("a super administrator opens the illustration focus page and saves a point", async ({
   page,
 }) => {
   const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
   await addTeamMember(staff.id, "super_admin");
-  const cardId = await createCatalogCard("common", "Lynx du test");
+  const cardName = uniqueName("Lynx du test");
+  const cardId = await createCatalogCard("common", cardName);
   const imagePath = `cards/test-${cardId}.webp`;
   const uploaded = await admin.storage
     .from("card-art")
@@ -56,15 +64,13 @@ test("a super administrator opens the illustration focus page and saves a point"
 
     await link.click();
     await expect(page).toHaveURL(/\/fr\/admin\/cards$/, { timeout: 20_000 });
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Recentrer les illustrations" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Illustrations" })).toBeVisible();
     await expect(
       page.getByText(
-        "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit.",
+        "Cherche une carte, puis recentre l’illustration, remplace la photo ou renomme la carte.",
       ),
     ).toBeVisible();
-    await expect(page).toHaveTitle("Recentrer les illustrations · Espace administration");
+    await expect(page).toHaveTitle("Illustrations · Espace administration");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
       "noindex, nofollow",
@@ -73,16 +79,19 @@ test("a super administrator opens the illustration focus page and saves a point"
       "aria-current",
       "page",
     );
+    await expect(page.getByRole("search")).toBeVisible();
+    await expect(page.getByRole("link", { name: `Ouvrir ${cardName}` })).toHaveCount(0);
 
-    const pick = page.getByRole("button", { name: "Choisir le point de focus de Lynx du test" });
+    await openCardArt(page, cardName);
+
+    const pick = page.getByRole("button", { name: `Choisir le point de focus de ${cardName}` });
     await pick.scrollIntoViewIfNeeded();
     await expect
       .poll(() => pick.locator("img").evaluate((img: HTMLImageElement) => img.naturalHeight))
       .toBeGreaterThan(0);
     await pick.click({ position: { x: 40, y: 30 } });
-    const item = page.getByRole("listitem").filter({ has: pick });
-    await item.getByRole("button", { name: "Enregistrer" }).click();
-    await expect(item.getByRole("status")).toHaveText("Enregistré");
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Enregistré" })).toBeVisible();
 
     const { data, error } = await admin
       .from("cards")
@@ -95,7 +104,79 @@ test("a super administrator opens the illustration focus page and saves a point"
     expect(Number(data.image_focus_y)).toBeGreaterThan(0);
     expect(Number(data.image_focus_y)).toBeLessThan(50);
   } finally {
-    await admin.storage.from("card-art").remove([imagePath]);
+    const current = await admin.from("cards").select("image_path").eq("id", cardId).maybeSingle();
+    const paths = [imagePath, current.data?.image_path].filter(
+      (path): path is string => typeof path === "string",
+    );
+    await admin.storage.from("card-art").remove([...new Set(paths)]);
+  }
+});
+
+test("a super administrator replaces a card image and renames the card", async ({ page }) => {
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
+  await addTeamMember(staff.id, "super_admin");
+  const cardName = uniqueName("Loutre du test");
+  const cardId = await createCatalogCard("common", cardName);
+  const imagePath = `cards/test-${cardId}.webp`;
+  const uploaded = await admin.storage
+    .from("card-art")
+    .upload(imagePath, readFileSync("assets/brand/card-back.webp"), {
+      contentType: "image/webp",
+      upsert: true,
+    });
+  if (uploaded.error) throw uploaded.error;
+  const updated = await admin.from("cards").update({ image_path: imagePath }).eq("id", cardId);
+  if (updated.error) throw updated.error;
+  const renamed = uniqueName("Loutre renommée");
+
+  try {
+    await signIn(page, staff);
+    await page.goto("/fr/admin/cards");
+    await expect(page.getByRole("heading", { level: 1, name: "Illustrations" })).toBeVisible({
+      timeout: 20_000,
+    });
+    await openCardArt(page, cardName);
+
+    await page.getByLabel("Nouvelle image").setInputFiles("assets/brand/card-back.webp");
+    await page.getByRole("button", { name: "Remplacer" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Image remplacée" })).toBeVisible({
+      timeout: 20_000,
+    });
+
+    const afterImage = await admin.from("cards").select("image_path").eq("id", cardId).single();
+    if (afterImage.error) throw afterImage.error;
+    expect(afterImage.data.image_path).not.toBe(imagePath);
+    expect(afterImage.data.image_path).toMatch(/\.webp$/);
+    const oldFile = await admin.storage.from("card-art").download(imagePath);
+    expect(oldFile.error).not.toBeNull();
+    const newFile = await admin.storage.from("card-art").download(afterImage.data.image_path);
+    expect(newFile.error).toBeNull();
+
+    await page.getByLabel("Nom français").fill(renamed);
+    await page.getByLabel("Nom anglais").fill(renamed);
+    await page.getByRole("button", { name: "Renommer" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Nom enregistré" })).toBeVisible();
+    await expect(
+      page.locator("article header").getByRole("heading", { level: 2, name: renamed }),
+    ).toBeVisible();
+
+    const names = await admin
+      .from("card_translations")
+      .select("locale, name")
+      .eq("card_id", cardId);
+    if (names.error) throw names.error;
+    expect(names.data).toEqual(
+      expect.arrayContaining([
+        { locale: "fr", name: renamed },
+        { locale: "en", name: renamed },
+      ]),
+    );
+  } finally {
+    const current = await admin.from("cards").select("image_path").eq("id", cardId).maybeSingle();
+    const paths = [imagePath, current.data?.image_path].filter(
+      (path): path is string => typeof path === "string",
+    );
+    await admin.storage.from("card-art").remove([...new Set(paths)]);
   }
 });
 
@@ -118,6 +199,6 @@ test("a moderator has no Illustrations entry and is sent to the admin home", asy
   expect(response.status()).toBe(307);
   expect(new URL(response.headers()["location"], "http://localhost").pathname).toBe("/fr/admin");
   const body = await response.text();
-  expect(body).not.toContain("Recentrer les illustrations · Espace administration");
-  expect(body).not.toContain("tête de l’animal");
+  expect(body).not.toContain("Illustrations · Espace administration");
+  expect(body).not.toContain("Cherche une carte");
 });

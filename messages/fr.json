@@ -694,15 +694,33 @@
       "loadFailed": "Les prix n’ont pas pu être chargés. Les paquets restent affichés."
     },
     "cards": {
-      "title": "Recentrer les illustrations",
-      "subtitle": "Clique sur la photo à l’endroit de la tête de l’animal : l’aperçu de la carte suit.",
-      "empty": "Aucune illustration dans le catalogue.",
+      "title": "Illustrations",
+      "subtitle": "Cherche une carte, puis recentre l’illustration, remplace la photo ou renomme la carte.",
+      "search": "Rechercher une carte",
+      "searchSubmit": "Rechercher",
+      "searchHint": "Tape un nom, un nom scientifique ou un identifiant pour afficher les cartes.",
+      "empty": "Aucune carte ne correspond à cette recherche.",
       "loadFailed": "Les illustrations n’ont pas pu être chargées.",
+      "open": "Ouvrir {name}",
+      "backToResults": "Retour aux résultats",
       "pick": "Choisir le point de focus de {name}",
       "save": "Enregistrer",
       "reset": "Centrer",
       "saved": "Enregistré",
-      "error": "L’enregistrement a échoué."
+      "error": "L’enregistrement a échoué.",
+      "noImage": "Cette carte n’a pas encore d’illustration. Ajoute une photo ci-dessous.",
+      "replaceTitle": "Remplacer l’image",
+      "replaceHelp": "JPEG, PNG ou WebP. La photo est convertie en WebP ; l’ancien fichier est retiré du stockage.",
+      "file": "Nouvelle image",
+      "replace": "Remplacer",
+      "replaced": "Image remplacée",
+      "invalidType": "Choisis une image JPEG, PNG ou WebP.",
+      "tooLarge": "L’image dépasse 5 Mo.",
+      "renameTitle": "Renommer la carte",
+      "nameFr": "Nom français",
+      "nameEn": "Nom anglais",
+      "rename": "Renommer",
+      "renamed": "Nom enregistré"
     },
     "contest": {
       "title": "Concours d'ouverture",
@@ -992,5 +1010,54 @@
     "cardNotFound": "Carte introuvable",
     "loginTitle": "Connexion",
     "signupTitle": "Créer un compte"
+  },
+  "Tutorial": {
+    "launch": "Tutoriel",
+    "skip": "Passer",
+    "next": "Suivant",
+    "done": "Terminer",
+    "progress": "Étape {current} sur {total}",
+    "steps": {
+      "welcome": {
+        "title": "Bienvenue sur Wildia",
+        "body": "Wildia TCG est un jeu de cartes d’animaux. Ce tutoriel te montre chaque zone, une par une."
+      },
+      "catalog": {
+        "title": "Le catalogue",
+        "body": "Toutes les espèces du jeu sont ici. La rareté suit le statut de conservation UICN : plus l’animal est menacé, plus la carte est rare."
+      },
+      "boosters": {
+        "title": "La boutique boosters",
+        "body": "Tu dépenses tes pièces pour ouvrir un pack. Chaque emplacement se joue une fois par fenêtre, puis tu révèles les cartes une par une."
+      },
+      "coins": {
+        "title": "Les pièces",
+        "body": "Les pièces servent à ouvrir des boosters. Tes cartes en rapportent en farmant, même quand tu es hors ligne.",
+        "guestTitle": "Les pièces",
+        "guestBody": "Les pièces servent à ouvrir des boosters. Crée un compte pour en recevoir, puis farme avec les cartes de ton classeur."
+      },
+      "collection": {
+        "title": "Le classeur",
+        "body": "Toutes les cartes que tu possèdes sont ici, avec leur quantité. Un doublon n’est jamais perdu : il farme aussi.",
+        "guestTitle": "Le classeur",
+        "guestBody": "Le classeur rassemble les cartes d’un joueur. Crée un compte pour commencer ta collection."
+      },
+      "farm": {
+        "title": "Le farm",
+        "body": "Chaque carte rapporte des pièces en continu. Le gain s’accumule et se crédite à ta prochaine visite.",
+        "guestTitle": "Le farm",
+        "guestBody": "Les cartes d’un joueur rapportent des pièces en continu, même hors ligne. C’est ce farm qui alimente les ouvertures."
+      },
+      "profile": {
+        "title": "Ton profil",
+        "body": "Ta vitrine, tes stats et tes réglages. Tu choisis si ton profil est visible des autres joueurs.",
+        "guestTitle": "Le profil joueur",
+        "guestBody": "Chaque joueur a un profil, une vitrine et un classeur. Tu choisis plus tard s’il est visible des autres."
+      },
+      "salon": {
+        "title": "Le salon",
+        "body": "Le salon de l’accueil est le fil public des joueurs. Tu peux le lire ; pour écrire, il faut être connecté."
+      }
+    }
   }
 }

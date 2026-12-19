@@ -10,6 +10,7 @@ import { HeaderProfileSkeleton } from "@/components/layout/header-profile-skelet
 import { SiteNavPills, type SiteNavItem } from "@/components/layout/site-nav-pills";
 import { LocaleSelect } from "@/components/locale-switcher";
 import { HeaderNotifications } from "@/components/layout/header-notifications";
+import { TutorialLaunchButton } from "@/components/tutorial/tutorial-launch-button";
 import { BinderIcon, BoosterIcon, CatalogIcon, HomeIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { getRequestUser } from "@/server/auth/require-user";
@@ -19,6 +20,7 @@ type Props = { locale: string };
 export async function SiteHeader({ locale }: Props) {
   const t = await getTranslations("Home");
   const tLayout = await getTranslations("Layout");
+  const tTutorial = await getTranslations("Tutorial");
   const user = await getRequestUser();
 
   const navItems: SiteNavItem[] = [
@@ -67,6 +69,8 @@ export async function SiteHeader({ locale }: Props) {
               {tLayout("rules")}
             </Link>
           </div>
+
+          <TutorialLaunchButton label={tTutorial("launch")} />
 
           <span className="hidden sm:inline-flex">
             <LocaleSelect label={tLayout("language")} />

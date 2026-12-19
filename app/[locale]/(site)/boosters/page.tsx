@@ -37,7 +37,9 @@ export default async function BoostersPage({ params }: Props) {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <div data-tour="boosters">
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      </div>
       <ShopExplainer />
       <ShopReminder />
       <BoosterShop

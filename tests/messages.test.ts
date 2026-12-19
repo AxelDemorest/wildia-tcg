@@ -555,6 +555,22 @@ const profileErrorCodes: Record<ProfileErrorCode, true> = {
   failed: true,
 };
 
+describe("Tutorial messages", () => {
+  it("has the same keys in fr and en", () => {
+    expect(flatKeys(en.Tutorial).sort()).toEqual(flatKeys(fr.Tutorial).sort());
+  });
+
+  it.each(
+    ["launch", "skip", "next", "done", "progress"].flatMap((key) => [
+      ["fr", key],
+      ["en", key],
+    ]),
+  )("has a non-empty %s Tutorial.%s message", (locale, key) => {
+    const text = messageAt(locale === "fr" ? fr : en, `Tutorial.${key}`);
+    expect(typeof text === "string" && text.trim().length > 0).toBe(true);
+  });
+});
+
 describe("Profile settings error messages", () => {
   it.each(
     Object.keys(profileErrorCodes).flatMap((code) => [

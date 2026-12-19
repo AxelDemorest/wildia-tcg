@@ -40,7 +40,7 @@ export function AcceptTermsBox({ accepted, onAcceptedChange }: Props) {
   const showHint = triedWithout && !accepted;
 
   return (
-    <div className="flex flex-col gap-1.5 text-sm">
+    <div className="flex w-full flex-col items-start gap-1.5 text-left text-sm">
       <label className="flex items-start gap-2">
         <input
           type="checkbox"

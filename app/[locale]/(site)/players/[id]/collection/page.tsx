@@ -81,7 +81,7 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <header className="space-y-1">
+      <header data-tour="collection" className="space-y-1">
         <h2 className="text-2xl font-extrabold uppercase tracking-tight text-foreground">
           {isOwn ? t("title") : t("titleVisitor", { name: displayName })}
         </h2>
@@ -90,7 +90,11 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
         </p>
       </header>
 
-      {isOwn && <CollectionEconomyBanner userId={profile.id} />}
+      {isOwn && (
+        <div data-tour="farm">
+          <CollectionEconomyBanner userId={profile.id} />
+        </div>
+      )}
 
       {loadError ? (
         <Surface className="p-6 text-center text-sm text-red-300">{loadError}</Surface>

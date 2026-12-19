@@ -54,7 +54,9 @@ export default async function CardsPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <div data-tour="catalog">
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      </div>
 
       {loadError ? (
         <Surface className="p-6 text-center text-sm text-red-300">{loadError}</Surface>
