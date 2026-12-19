@@ -114,6 +114,14 @@ describe("team_members storage rules", () => {
     expect(policies.total).toBe(0);
   });
 
+  it("no policy of another table reads it: the API roles cannot, so every query would fail", () => {
+    // 20261219150000 did, and every signed-in read of profiles and user_cards failed with 42501.
+    const rows = sql<{ policy: string }>(
+      "select tablename || '.' || policyname as policy from pg_policies where qual ilike '%team_members%' or with_check ilike '%team_members%'",
+    );
+    expect(rows).toEqual([]);
+  });
+
   it("deleting an account removes its team role", async () => {
     const leaving = await createPlayer();
     await addTeamMember(leaving.id, "moderator");
