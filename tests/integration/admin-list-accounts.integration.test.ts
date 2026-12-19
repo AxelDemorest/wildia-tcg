@@ -28,6 +28,8 @@ afterAll(cleanup);
 
 type AccountRow = {
   id: string;
+  /** The same id under a second key (20261219140000), kept for code that reads it. */
+  user_id: string;
   display_name: string | null;
   email: string;
   signed_up_at: string;
@@ -66,6 +68,7 @@ describe("admin_list_accounts", () => {
     expect(result.total).toBe(1);
     const [account] = result.accounts;
     expect(account.id).toBe(player.id);
+    expect(account.user_id).toBe(player.id);
     expect(account.display_name).toBe(`Fiche ${token}`);
     expect(account.email).toBe(player.email);
     expect(new Date(account.signed_up_at).getTime()).toBe(new Date(profile!.created_at).getTime());
