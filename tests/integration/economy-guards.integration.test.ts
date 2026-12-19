@@ -11,6 +11,7 @@ import {
   createPlayer,
   deletePlayer,
   grantCard,
+  showcaseSlotsOf,
   uniqueName,
   type Player,
 } from "./supabase";
@@ -82,16 +83,6 @@ async function readProfile(id: string) {
   return data;
 }
 
-async function readShowcaseSlots(profileId: string) {
-  const { data, error } = await admin
-    .from("profile_showcase_slots")
-    .select("slot, card_id")
-    .eq("profile_id", profileId)
-    .order("slot");
-  if (error) throw error;
-  return data;
-}
-
 async function addLedgerRow(player: Player): Promise<string> {
   const { data, error } = await admin
     .from("currency_ledger")
@@ -150,7 +141,7 @@ describe("profiles: what a player may change on their own row", () => {
     });
 
     expect(error).not.toBeNull();
-    expect(await readShowcaseSlots(player.id)).toEqual([]);
+    expect(await showcaseSlotsOf(player.id)).toEqual([]);
   });
 
   it("can fill up to six showcase slots with owned cards, then clear a slot", async () => {
@@ -169,7 +160,7 @@ describe("profiles: what a player may change on their own row", () => {
       expect(error).toBeNull();
     }
 
-    expect(await readShowcaseSlots(player.id)).toEqual(
+    expect(await showcaseSlotsOf(player.id)).toEqual(
       cardIds.map((card_id, index) => ({ slot: index + 1, card_id })),
     );
 
@@ -179,7 +170,7 @@ describe("profiles: what a player may change on their own row", () => {
       card_id: null,
     });
     expect(clear.error).toBeNull();
-    expect((await readShowcaseSlots(player.id)).find((row) => row.slot === 3)?.card_id).toBeNull();
+    expect((await showcaseSlotsOf(player.id)).find((row) => row.slot === 3)?.card_id).toBeNull();
   });
 
   it("rejects a seventh showcase slot", async () => {

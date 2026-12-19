@@ -510,6 +510,7 @@
       "display_name_reserved": "Ce pseudo est réservé : choisissez-en un autre.",
       "display_name_required": "Votre pseudo ne peut pas être vide.",
       "showcase_not_owned": "Vous devez posséder chaque carte choisie dans la vitrine.",
+      "showcase_failed": "Profil enregistré, mais pas la vitrine. Réessayez.",
       "failed": "Impossible d’enregistrer le profil."
     },
     "bannerError": {

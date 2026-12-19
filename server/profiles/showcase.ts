@@ -2,9 +2,9 @@ import "server-only";
 
 import {
   FEATURED_SHOWCASE_SLOT,
-  SHOWCASE_SLOT_MAX,
-  SHOWCASE_SLOT_MIN,
+  saveShowcaseSlots,
   type ShowcaseSlot,
+  type ShowcaseSlotSelection,
 } from "@/lib/profiles/showcase";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,21 +33,10 @@ export async function getFeaturedShowcaseCardId(profileId: string): Promise<stri
   return data?.card_id ?? null;
 }
 
-export async function setShowcaseSlot(
+export async function setShowcaseSlots(
   profileId: string,
-  slot: number,
-  cardId: string | null,
+  slots: ShowcaseSlotSelection,
 ): Promise<void> {
-  if (slot < SHOWCASE_SLOT_MIN || slot > SHOWCASE_SLOT_MAX) {
-    throw new Error("invalid_showcase_slot");
-  }
-
   const supabase = await createClient();
-  const { error } = await supabase.from("profile_showcase_slots").upsert({
-    profile_id: profileId,
-    slot,
-    card_id: cardId,
-  });
-
-  if (error) throw new Error(error.message);
+  await saveShowcaseSlots(profileId, slots, supabase.from("profile_showcase_slots"));
 }

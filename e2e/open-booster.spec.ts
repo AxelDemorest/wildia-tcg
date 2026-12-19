@@ -8,6 +8,7 @@ import {
   createPlayer,
   drawsOf,
   giveCoins,
+  setPlayerBalance,
   setShopSlot,
   waitForShopWindowMargin,
   type Player,
@@ -75,7 +76,7 @@ test("a player opens one emplacement of their shop offer and lands on the face-d
   await page.clock.install();
 
   const player = await createPlayer();
-  await giveCoins(player.id, 1000);
+  await setPlayerBalance(player.id, 1000);
   const standard = await boosterBySlug("standard");
   const premium = await boosterBySlug("premium");
 
