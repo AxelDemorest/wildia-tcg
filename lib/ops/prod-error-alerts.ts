@@ -175,12 +175,36 @@ function clip(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 }
 
-/** "2026-12-19 · 15:00 → 15:15 UTC", with the end's day too when the window crosses midnight. */
+const PARIS_TIME = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** The day ("19/12/2026") and the time ("16:00") of an instant in Paris, summer time included. */
+function parisTime(iso: string): { day: string; time: string } {
+  const parts = PARIS_TIME.formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return {
+    day: `${part("day")}/${part("month")}/${part("year")}`,
+    time: `${part("hour")}:${part("minute")}`,
+  };
+}
+
+/**
+ * "19/12/2026 · 16:00 → 16:15 (heure de Paris)", with the end's day too when the window crosses
+ * midnight in Paris.
+ */
 function windowTitle({ start, end }: LogWindow): string {
-  const endDay = end.slice(0, 10);
-  const endText =
-    endDay === start.slice(0, 10) ? end.slice(11, 16) : `${endDay} ${end.slice(11, 16)}`;
-  return `${start.slice(0, 10)} · ${start.slice(11, 16)} → ${endText} UTC`;
+  const from = parisTime(start);
+  const to = parisTime(end);
+  const toText = to.day === from.day ? to.time : `${to.day} ${to.time}`;
+  return `${from.day} · ${from.time} → ${toText} (heure de Paris)`;
 }
 
 /**

@@ -186,7 +186,7 @@ describe("buildAlert", () => {
       roleId: undefined,
     });
 
-    expect(alert?.embeds[0].title).toBe("2026-12-19 · 15:00 → 15:15 UTC");
+    expect(alert?.embeds[0].title).toBe("19/12/2026 · 16:00 → 16:15 (heure de Paris)");
     expect(alert?.embeds[0].url).toBe(logsUrl);
     expect(alert?.embeds[0].description).toBe(
       [
@@ -226,14 +226,24 @@ describe("buildAlert", () => {
     expect(description.length).toBeLessThanOrEqual(4096);
   });
 
-  it("names both days when the window crosses midnight", () => {
-    const alert = buildAlert({
-      window: { start: "2026-12-19T23:50:00.000Z", end: "2026-12-20T00:05:00.000Z" },
+  const titleOf = (start: string, end: string) =>
+    buildAlert({
+      window: { start, end },
       postgres: [pg("XX000", "boom")],
       api: [],
       logsUrl,
       roleId: undefined,
-    });
-    expect(alert?.embeds[0].title).toBe("2026-12-19 · 23:50 → 2026-12-20 00:05 UTC");
+    })?.embeds[0].title;
+
+  it("names both days when the window crosses midnight in Paris", () => {
+    expect(titleOf("2026-12-19T22:50:00.000Z", "2026-12-19T23:05:00.000Z")).toBe(
+      "19/12/2026 · 23:50 → 20/12/2026 00:05 (heure de Paris)",
+    );
+  });
+
+  it("gives the time in Paris in summer too (UTC+2)", () => {
+    expect(titleOf("2026-07-01T12:00:00.000Z", "2026-07-01T12:15:00.000Z")).toBe(
+      "01/07/2026 · 14:00 → 14:15 (heure de Paris)",
+    );
   });
 });

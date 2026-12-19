@@ -1,6 +1,6 @@
 # Alertes d'erreurs de prod
 
-Toutes les 15 minutes, `.github/workflows/prod-error-alerts.yml` lit les logs de prod de Supabase (projet FaunaTCG) écrits depuis le dernier passage. S'il y trouve des erreurs anormales, il poste un message sur le salon Discord des PR : le type d'erreur, son nombre sur la fenêtre et un lien vers l'explorateur de logs. Supabase n'envoie lui-même aucune alerte sur les logs (CYR-138).
+Toutes les 15 minutes, `.github/workflows/prod-error-alerts.yml` lit les logs de prod de Supabase (projet FaunaTCG) écrits depuis le dernier passage. S'il y trouve des erreurs anormales, il poste un message sur le salon Discord des PR : la fenêtre lue (en heure de Paris), le type d'erreur, son nombre sur la fenêtre et un lien vers l'explorateur de logs. Supabase n'envoie lui-même aucune alerte sur les logs (CYR-138).
 
 ## Mise en place
 
