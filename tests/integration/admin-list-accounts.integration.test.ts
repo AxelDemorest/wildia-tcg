@@ -51,7 +51,7 @@ async function list(
 const tokenOf = () => randomUUID().replaceAll("-", "").slice(0, 12);
 
 describe("admin_list_accounts", () => {
-  it("returns an account's id, name, e-mail, sign-up and last sign-in dates, locale and profile visibility", async () => {
+  it("returns an account's auth user id, name, e-mail, sign-up and last sign-in dates, locale and profile visibility", async () => {
     const token = tokenOf();
     const player = await createPlayer({ display_name: `Fiche ${token}`, locale: "en" });
     const { error } = await admin.from("profiles").update({ is_public: false }).eq("id", player.id);
@@ -90,8 +90,8 @@ describe("admin_list_accounts", () => {
     const page2 = await list({ p_search: token, p_limit: 2, p_offset: 2 });
     const past = await list({ p_search: token, p_limit: 2, p_offset: 4 });
 
-    expect(page1.accounts.map((a) => a.id)).toEqual([third.id, second.id]);
-    expect(page2.accounts.map((a) => a.id)).toEqual([first.id]);
+    expect(page1.accounts.map((a) => a.user_id)).toEqual([third.id, second.id]);
+    expect(page2.accounts.map((a) => a.user_id)).toEqual([first.id]);
     expect(past.accounts).toEqual([]);
     expect([page1.total, page2.total, past.total]).toEqual([3, 3, 3]);
   });
@@ -103,8 +103,8 @@ describe("admin_list_accounts", () => {
     const lower = await list({ p_search: `camille${token}` });
     const upper = await list({ p_search: `CAMILLE${token}` });
 
-    expect(lower.accounts.map((a) => a.id)).toEqual([account.id]);
-    expect(upper.accounts.map((a) => a.id)).toEqual([account.id]);
+    expect(lower.accounts.map((a) => a.user_id)).toEqual([account.id]);
+    expect(upper.accounts.map((a) => a.user_id)).toEqual([account.id]);
   });
 
   it("matches an e-mail only when asked to", async () => {
@@ -116,7 +116,7 @@ describe("admin_list_accounts", () => {
     const refused = await list({ p_search: emailPart, p_search_email: false });
     const omitted = await list({ p_search: emailPart });
 
-    expect(asked.accounts.map((a) => a.id)).toEqual([account.id]);
+    expect(asked.accounts.map((a) => a.user_id)).toEqual([account.id]);
     expect(refused).toEqual({ total: 0, accounts: [] });
     expect(omitted).toEqual({ total: 0, accounts: [] });
   });
@@ -133,7 +133,7 @@ describe("admin_list_accounts", () => {
 
     const result = await list({ p_search: `${token}${wanted}` });
 
-    expect(result.accounts.map((a) => a.id)).toEqual([literal.id]);
+    expect(result.accounts.map((a) => a.user_id)).toEqual([literal.id]);
     expect(result.total).toBe(1);
   });
 });
@@ -160,7 +160,7 @@ describe("admin_list_accounts balance", () => {
 
     const result = await list({ p_search: token });
 
-    const balances = Object.fromEntries(result.accounts.map((a) => [a.id, Number(a.balance)]));
+    const balances = Object.fromEntries(result.accounts.map((a) => [a.user_id, Number(a.balance)]));
     expect(balances).toEqual({
       [rich.id]: SIGNUP_BONUS_COINS + 1200,
       [poor.id]: SIGNUP_BONUS_COINS + 7,

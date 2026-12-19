@@ -40,30 +40,30 @@ export function rarityFromIucnStatus(status: IucnStatus): CardRarity | null {
   return RARITY_BY_IUCN_STATUS[status];
 }
 
-/** Colours follow the IUCN Red List scale, from green (LC) to black (EX). */
-export function iucnAccentClass(status: IucnStatus): string {
+/** Star colour on IUCN tags: same Red List scale, from green (LC) to zinc (EX). */
+export function iucnStarClass(status: IucnStatus): string {
   switch (status) {
     case "LC":
-      return "bg-emerald-50 text-emerald-800";
+      return "text-emerald-400";
     case "NT":
-      return "bg-lime-50 text-lime-800";
+      return "text-lime-400";
     case "VU":
-      return "bg-yellow-50 text-yellow-800";
+      return "text-yellow-400";
     case "EN":
-      return "bg-orange-50 text-orange-800";
+      return "text-orange-400";
     case "CR":
-      return "bg-red-50 text-red-800";
+      return "text-red-400";
     case "EW":
-      return "bg-purple-50 text-purple-900";
+      return "text-purple-400";
     case "EX":
-      return "bg-zinc-900 text-white";
+      return "text-zinc-300";
     case "DD":
     case "NE":
-      return "bg-zinc-50 text-zinc-600";
+      return "text-zinc-400";
   }
 }
 
-/** Solid fill for the IUCN seal printed on cards (same scale as `iucnAccentClass`). */
+/** Solid fill for the IUCN seal printed on cards (same scale as `iucnStarClass`). */
 export function iucnSolidClass(status: IucnStatus): string {
   switch (status) {
     case "LC":

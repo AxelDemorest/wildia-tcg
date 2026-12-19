@@ -1,4 +1,9 @@
-import { AdminArrowDownIcon, AdminLockIcon } from "@/components/admin/admin-icons";
+import {
+  AdminArrowDownIcon,
+  AdminArrowRightIcon,
+  AdminLockIcon,
+} from "@/components/admin/admin-icons";
+import { Link } from "@/i18n/navigation";
 import { GrantCoinsButton, type GrantCoinsLabels } from "@/components/admin/grant-coins-button";
 import { CoinIcon } from "@/components/ui/icons";
 import type { AppLocale } from "@/i18n/routing";
@@ -11,6 +16,10 @@ export type AccountsTableLabels = {
   caption: string;
   name: string;
   email: string;
+  userId: string;
+  openProfile: string;
+  /** Accessible name for the profile link, given how the row names the account. */
+  openProfileAccessibleNameFor: (name: string) => string;
   signedUp: string;
   lastSignIn: string;
   locale: string;
@@ -50,16 +59,12 @@ const head =
 // name cell included (approved over the mockup).
 const cell =
   "h-[52px] border-t border-admin-neutral-soft px-3 whitespace-nowrap group-first:border-t-0 group-hover:bg-admin-row-hover";
-// 12 px of padding either side (not 16) keeps the eight columns of the super administrateur within
-// the 944 px the table has at 1280 px. With the button column the e-mail, the widest cell, wraps
-// from 1024 px (two lines fit the row's 52 px): a 54-character address would push the table past.
-const wrappingEmail = "lg:whitespace-normal lg:[overflow-wrap:anywhere]";
 
 /**
  * The registre des comptes inscrits, newest first: read-only, but for the super administrateur's
  * last column, an "Ajouter des pièces" button per account, named after the account's display name,
- * else its e-mail, an icon-only square. It scrolls sideways when narrower than 880 px, the name
- * column staying in view.
+ * else its e-mail, an icon-only square. Cells stay on one line; the wrapper scrolls horizontally
+ * when the table is wider than the card. The name column stays in view while scrolling.
  * Phone variants of the mockup below 1024 px: no avatar, a text arrow on the sort column, plain
  * profile text. An account without e-mail shows a dash. With no account, one cell across all the
  * columns says the search matched nothing.
@@ -68,8 +73,8 @@ export function AccountsTable({ accounts, locale, labels, grantCoins }: Props) {
   return (
     // Relative: the hidden header of the last column is positioned within the scroller, not past
     // the page.
-    <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[880px] border-separate border-spacing-0">
+    <div className="relative max-w-full overflow-x-auto">
+      <table className="w-max min-w-full border-separate border-spacing-0">
         <caption className="sr-only">{labels.caption}</caption>
         <thead>
           <tr>
@@ -78,6 +83,9 @@ export function AccountsTable({ accounts, locale, labels, grantCoins }: Props) {
             </th>
             <th scope="col" className={`${head} text-admin-muted`}>
               {labels.email}
+            </th>
+            <th scope="col" className={`${head} text-admin-muted`}>
+              {labels.userId}
             </th>
             <th scope="col" aria-sort="descending" className={`${head} text-admin-ink`}>
               <span className="inline-flex items-center gap-1">
@@ -104,6 +112,9 @@ export function AccountsTable({ accounts, locale, labels, grantCoins }: Props) {
             >
               {labels.balance}
             </th>
+            <th scope="col" className={`${head} text-admin-muted`}>
+              <span className="sr-only">{labels.openProfile}</span>
+            </th>
             {grantCoins && (
               <th scope="col" className={head}>
                 <span className="sr-only">{grantCoins.header}</span>
@@ -114,13 +125,13 @@ export function AccountsTable({ accounts, locale, labels, grantCoins }: Props) {
         <tbody>
           {accounts.length === 0 && (
             <tr>
-              <td colSpan={grantCoins ? 8 : 7} className="h-[52px] px-4 text-admin-muted">
+              <td colSpan={grantCoins ? 10 : 9} className="h-[52px] px-4 text-admin-muted">
                 {labels.empty}
               </td>
             </tr>
           )}
           {accounts.map((account) => (
-            <tr key={account.id} className="group">
+            <tr key={account.userId} className="group">
               <th
                 scope="row"
                 className={`${cell} sticky left-0 bg-white text-left font-medium text-admin-ink ${stickyLine}`}
@@ -137,9 +148,10 @@ export function AccountsTable({ accounts, locale, labels, grantCoins }: Props) {
                   )}
                 </span>
               </th>
-              <td className={grantCoins ? `${cell} ${wrappingEmail}` : cell}>
+              <td className={cell}>
                 {account.email ?? <span className="text-admin-muted">—</span>}
               </td>
+              <td className={`${cell} font-mono text-xs text-admin-muted`}>{account.userId}</td>
               <td className={`${cell} tabular-nums`}>
                 {formatAdminDate(account.signedUpAt, locale)}
               </td>
@@ -172,10 +184,24 @@ export function AccountsTable({ accounts, locale, labels, grantCoins }: Props) {
                   {formatCount(account.balance, locale)}
                 </span>
               </td>
+              <td className={cell}>
+                <Link
+                  href={`/players/${account.userId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-8 items-center gap-1 rounded-md border border-admin-line bg-white px-2.5 text-xs font-semibold text-admin-ink transition hover:bg-admin-row-hover"
+                  aria-label={labels.openProfileAccessibleNameFor(
+                    account.displayName ?? account.email ?? labels.noDisplayName,
+                  )}
+                >
+                  {labels.openProfile}
+                  <AdminArrowRightIcon className="size-3.5 shrink-0" />
+                </Link>
+              </td>
               {grantCoins && (
                 <td className={cell}>
                   <GrantCoinsButton
-                    userId={account.id}
+                    userId={account.userId}
                     locale={locale}
                     labels={grantCoins.labelsFor(
                       account.displayName ?? account.email ?? labels.noDisplayName,

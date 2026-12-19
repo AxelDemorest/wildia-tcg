@@ -1,8 +1,7 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { headerControlClass } from "@/components/layout/header-dropdown";
+import { ProfileIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { MOCK_AVATAR_PATH } from "@/lib/profiles/mock-avatar";
 
 export async function HeaderGuestActions() {
   const t = await getTranslations("Home");
@@ -21,12 +20,8 @@ export async function HeaderGuestActions() {
       >
         {t("signup")}
       </Link>
-      <Link
-        href="/login"
-        className={headerControlClass}
-        aria-label={t("login")}
-      >
-        <Image src={MOCK_AVATAR_PATH} alt="" fill sizes="36px" className="object-cover" priority />
+      <Link href="/login" className={headerControlClass} aria-label={t("login")}>
+        <ProfileIcon className="size-5 text-muted" />
       </Link>
     </>
   );

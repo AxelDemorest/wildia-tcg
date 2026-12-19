@@ -135,7 +135,10 @@ test("coming back with the browser's Back button reloads the offer: the timer is
   await expect(page.getByRole("timer")).toBeVisible();
 
   // Client-side navigation away from the page, then wait: the window keeps running.
-  await page.getByRole("link", { name: "Ma collection" }).first().click();
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("link", { name: "Ma collection" })
+    .click();
   await expect(page).toHaveURL(new RegExp(`/fr/players/${player.id}/collection`));
   await page.waitForTimeout(20_000);
 

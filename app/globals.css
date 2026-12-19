@@ -157,10 +157,75 @@ body {
   }
 }
 
+/* Tutorial step: the page dims first, then the modal rises. Next and Skip play it in reverse. */
+@keyframes tutorial-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tutorial-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tutorial-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tutorial-dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.4rem) scale(0.97);
+  }
+}
+
+.tutorial-overlay[data-state="open"] {
+  animation: tutorial-overlay-in 240ms ease-out;
+}
+
+.tutorial-overlay[data-state="closed"] {
+  animation: tutorial-overlay-out 160ms ease-in forwards;
+}
+
+.tutorial-dialog {
+  transform-origin: top center;
+}
+
+.tutorial-dialog[data-state="open"] {
+  animation: tutorial-dialog-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.tutorial-dialog[data-state="closed"] {
+  animation: tutorial-dialog-out 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .header-dropdown-in,
   .header-profile-menu[data-state="open"],
-  .header-profile-menu[data-state="closed"] {
+  .header-profile-menu[data-state="closed"],
+  .tutorial-overlay[data-state="open"],
+  .tutorial-overlay[data-state="closed"],
+  .tutorial-dialog[data-state="open"],
+  .tutorial-dialog[data-state="closed"] {
     animation: none;
   }
 
@@ -578,15 +643,12 @@ h6 {
 
 .tcg-card-body {
   position: absolute;
-  inset: 8.5cqw 8.5cqw 7.5cqw;
+  inset: 8.5cqw;
   z-index: 1;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2.2cqw;
 }
 
-/* Preview window: the species sits inside the frame, never edge to edge. */
+/* Preview window: the species sits inside the frame, never edge to edge, down to the bottom. */
 .tcg-card-art {
   position: relative;
   flex: 1;
@@ -629,92 +691,80 @@ h6 {
     0 1cqw 2cqw rgb(0 0 0 / 0.4);
 }
 
-.tcg-card-divider {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 70%;
-  height: 2.6cqw;
+/* Rarity tag, the same badge as the card page scaled to the card; centred on the seal's line. */
+.tcg-card-badge {
+  position: absolute;
+  top: 2cqw;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  max-width: 60%;
+  height: max(15px, 9cqw);
+  translate: -50% 0;
+}
+
+.tcg-card-badge > span {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1cqw 2.6cqw;
+  font-size: max(7px, 3.4cqw);
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow: 0 1cqw 2cqw rgb(0 0 0 / 0.4);
+}
+
+/* Name over the bottom of the art, on a black fade. */
+.tcg-card-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2cqw;
+  padding: 12cqw 3.6cqw 3cqw;
   background: linear-gradient(
-      90deg,
-      transparent,
-      var(--card-line) 30%,
-      var(--card-line) 70%,
-      transparent
-    )
-    center / 100% max(1px, 0.3cqw) no-repeat;
+    to top,
+    rgb(0 0 0 / 0.85) 0%,
+    rgb(0 0 0 / 0.6) 40%,
+    rgb(0 0 0 / 0.25) 75%,
+    transparent 100%
+  );
+  color: #fff;
 }
 
-.tcg-card-divider > span {
-  width: 2.2cqw;
-  height: 2.2cqw;
-  rotate: 45deg;
-  background-color: var(--card-line);
-}
-
-/* Two lines tall whatever the name, so every art window has the same size. */
 .tcg-card-name {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 2.3em;
-  color: var(--card-line);
-  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
-  font-size: max(8.5px, 5.4cqw);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: max(0.04em, 0.55cqw);
-  text-align: center;
-  text-transform: uppercase;
-  hyphens: auto;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
-}
-
-.tcg-card-name > span {
   display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  text-wrap: balance;
-}
-
-.tcg-card-footer {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: center;
-  max-width: 100%;
-  min-height: 8cqw;
-}
-
-/* Rarity badge, recoloured to the card metal. */
-.tcg-card-footer > span {
-  max-width: 100%;
-  overflow: hidden;
-  border-radius: 9999px;
-  border-color: color-mix(in srgb, var(--card-line) 70%, transparent);
-  background-color: rgb(0 0 0 / 0.25);
-  padding: 1.1cqw 3.4cqw;
-  color: var(--card-line);
-  font-size: max(8px, 3.3cqw);
-  letter-spacing: max(0.06em, 0.4cqw);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font-family: var(--font-lexend), system-ui, sans-serif;
+  font-size: max(11px, 7.4cqw);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-align: left;
+  hyphens: auto;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
 }
 
 .tcg-card-quantity {
-  position: absolute;
-  top: 2cqw;
-  left: 2cqw;
-  z-index: 1;
-  border-radius: 9999px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: max(16px, 8.4cqw);
+  height: max(16px, 8.4cqw);
+  margin-bottom: -0.2cqw;
+  border-radius: 50%;
   background-color: var(--card-line);
-  padding: 0.8cqw 2.6cqw;
   color: var(--card-base-deep);
-  font-size: max(9px, 3.6cqw);
+  font-size: max(8px, 3.9cqw);
   font-weight: 700;
-  line-height: 1.2;
-  box-shadow: 0 1cqw 2cqw rgb(0 0 0 / 0.4);
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .tcg-card-shine {
@@ -739,7 +789,7 @@ h6 {
   mix-blend-mode: screen;
 }
 
-/* Legendary trims: polished gold bevel on the art, stamped lettering, glossy gold badge. */
+/* Legendary trims: polished gold bevel on the art. */
 .tcg-card[data-rarity="legendary"] .tcg-card-art {
   border-color: transparent;
   background:
@@ -750,31 +800,9 @@ h6 {
     0 0 4cqw -1cqw rgb(184 134 11 / 0.55),
     0 2cqw 4cqw -2cqw rgb(60 36 0 / 0.75);
 }
-.tcg-card[data-rarity="legendary"] .tcg-card-name {
-  text-shadow:
-    0 1px 0 rgb(255 248 224 / 0.75),
-    0 -0.5px 0 rgb(26 16 4 / 0.35);
-}
-.tcg-card[data-rarity="legendary"] .tcg-card-footer > span {
-  border-color: rgb(74 48 6 / 0.55);
-  background: linear-gradient(
-    180deg,
-    rgb(255 250 230 / 0.8) 0%,
-    rgb(255 233 168 / 0.55) 45%,
-    rgb(212 165 60 / 0.45) 55%,
-    rgb(255 241 184 / 0.6) 100%
-  );
-  text-shadow: 0 1px 0 rgb(255 248 224 / 0.6);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.65),
-    inset 0 -1px 0 rgb(122 84 16 / 0.35),
-    0 0.6cqw 1.4cqw -0.6cqw rgb(74 48 6 / 0.55);
-}
 .tcg-card[data-rarity="legendary"] .tcg-card-quantity {
   color: #fff1bf;
-  box-shadow:
-    0 0 0 max(1px, 0.35cqw) #f0cf74,
-    0 1cqw 2cqw rgb(0 0 0 / 0.4);
+  box-shadow: 0 0 0 max(1px, 0.35cqw) #f0cf74;
 }
 .tcg-card[data-rarity="legendary"] .tcg-card-shine {
   background:
@@ -800,28 +828,31 @@ h6 {
     );
   mix-blend-mode: screen;
 }
-/* Sweetlips trims: yellow art border over a dark-stripe hairline, badge on dark stripe brown. */
+/* Sweetlips trims: yellow art border over a dark-stripe hairline, edition tag on dark stripe brown. */
 .tcg-card[data-edition="sweetlips"] .tcg-card-art {
   border-color: var(--sweet-rim);
   box-shadow:
     0 0 0 max(1px, 0.9cqw) rgb(34 20 15 / 0.7),
     0 2cqw 4cqw -2cqw rgb(2 10 30 / 0.8);
 }
-.tcg-card[data-edition="sweetlips"] .tcg-card-name {
-  text-shadow:
-    0 1px 0 rgb(34 20 15 / 0.8),
-    0 0 3cqw rgb(245 198 35 / 0.35);
-}
-.tcg-card[data-edition="sweetlips"] .tcg-card-footer > span {
+.tcg-card[data-edition="sweetlips"] .tcg-card-badge > span {
   border: 1px solid rgb(255 217 74 / 0.7);
-  background-color: rgb(34 20 15 / 0.65);
+  background-color: rgb(34 20 15 / 0.85);
+  color: var(--card-line);
 }
 
-/* Mythic trims: rainbow ring on the art border, pale lettering. */
+/* Mythic trims: rainbow ring on the art border. */
 @property --holo-angle {
   syntax: "<angle>";
   inherits: true;
   initial-value: 0deg;
+}
+
+/* Mythic rarity tag: deep violet with a faint pink sheen and a pale hairline; the rainbow stays on the rim. */
+.rarity-badge-mythic {
+  border: 1px solid rgb(232 213 255 / 0.4);
+  background: linear-gradient(120deg, #3b1d6e 0%, #1a0f2e 55%, #4d1d55 100%);
+  color: #f0e4ff;
 }
 .tcg-card[data-rarity="mythic"] .tcg-card-rim rect:first-of-type {
   stroke: rgb(11 6 20 / 0.72);
@@ -835,20 +866,6 @@ h6 {
     0 0 0 max(1px, 0.9cqw) rgb(0 0 0 / 0.5),
     0 0 4cqw -1cqw rgb(196 181 253 / 0.3),
     0 2cqw 4cqw -2cqw rgb(0 0 0 / 0.8);
-}
-.tcg-card[data-rarity="mythic"] .tcg-card-name {
-  text-shadow:
-    0 1px 0 rgb(0 0 0 / 0.6),
-    0 0 3cqw rgb(196 181 253 / 0.4);
-}
-.tcg-card[data-rarity="mythic"] .tcg-card-footer > span {
-  border-color: rgb(232 213 255 / 0.4);
-  background:
-    var(--holo) 0 0 / 200% 100%,
-    rgb(11 6 20 / 0.7);
-  box-shadow:
-    inset 0 1px 0 rgb(232 213 255 / 0.18),
-    0 0 3cqw -1cqw rgb(125 211 252 / 0.35);
 }
 .tcg-card[data-rarity="mythic"] .tcg-card-shine {
   background: linear-gradient(
@@ -935,7 +952,7 @@ h6 {
   }
 }
 
-/* Mythic is always alive: ring spin, foil drift and badge slide run at rest; hover only adds the sheen and the lift. */
+/* Mythic is always alive: ring spin and foil drift run at rest; hover only adds the sheen and the lift. */
 @media (prefers-reduced-motion: no-preference) {
   .tcg-card[data-rarity="legendary"]::before {
     animation: tcg-legend-foil-drift 7s ease-in-out infinite alternate;
@@ -946,9 +963,6 @@ h6 {
   .tcg-card[data-rarity="mythic"]::before {
     animation: tcg-petrol-drift 5s ease-in-out infinite alternate;
   }
-  .tcg-card[data-rarity="mythic"] .tcg-card-footer > span {
-    animation: tcg-holo-slide 3s ease-in-out infinite alternate;
-  }
 }
 
 @media (hover: hover) {
@@ -958,12 +972,6 @@ h6 {
       -10px 4px 28px -14px rgb(125 211 252 / 0.55),
       10px -4px 28px -14px rgb(196 181 253 / 0.6),
       inset 0 0 0 1px rgb(232 213 255 / 0.22);
-  }
-}
-
-@keyframes tcg-holo-slide {
-  to {
-    background-position: 100% 0;
   }
 }
 
@@ -1370,7 +1378,7 @@ body:has([data-opening-screen]) [data-site-frame] {
 
 /*
  * Connexion et inscription, plein écran: the navbar, the stats bar and the footer step aside.
- * The form fills the left half; the coming-soon card wall fills the right (AuthSplit).
+ * The form sits on the left; the coming-soon card wall, a little wider, fills the right (AuthSplit).
  */
 body:has([data-auth-screen]) {
   height: 100dvh;
@@ -1383,11 +1391,39 @@ body:has([data-auth-screen]) footer.mt-auto {
   display: none;
 }
 body:has([data-auth-screen]) [data-site-frame],
-body:has([data-auth-screen]) [data-site-frame] > div,
-body:has([data-auth-screen]) main {
+body:has([data-auth-screen]) [data-site-frame] > div {
   min-height: 0;
   flex: 1 1 auto;
   overflow: hidden;
+}
+body:has([data-auth-screen]) main {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+/* Auth split: signup keeps room for the two-column card from lg; login gives the wall more width. */
+@media (min-width: 768px) {
+  body:has([data-auth-screen]) [data-auth-screen] > main {
+    flex: 0 0 48%;
+    width: 48%;
+  }
+  body:has([data-auth-screen]) [data-auth-screen] > section {
+    flex: 1 1 52%;
+  }
+  body:has([data-auth-wide-wall]) [data-auth-screen] > main {
+    flex: 0 0 38%;
+    width: 38%;
+    min-width: 27rem;
+  }
+  body:has([data-auth-wide-wall]) [data-auth-screen] > section {
+    flex: 0 0 62%;
+    width: 62%;
+  }
+}
+@media (min-width: 1024px) {
+  body:has([data-auth-screen]):not(:has([data-auth-wide-wall])) [data-auth-screen] > main {
+    min-width: 40rem;
+  }
 }
 body:has([data-auth-screen]) [data-site-frame] {
   padding: 0;
@@ -2840,8 +2876,7 @@ body:has([data-auth-screen]) [data-site-frame] > div {
 }
 
 .coming-soon-card-wall .tcg-card[data-rarity="mythic"],
-.coming-soon-card-wall .tcg-card[data-rarity="mythic"]::before,
-.coming-soon-card-wall .tcg-card[data-rarity="mythic"] .tcg-card-footer > span {
+.coming-soon-card-wall .tcg-card[data-rarity="mythic"]::before {
   animation: none;
 }
 
@@ -2850,6 +2885,36 @@ body:has([data-auth-screen]) [data-site-frame] > div {
     animation: none;
     transform: none;
     will-change: auto;
+  }
+}
+
+/* Route loader: full-screen Wildia logo whose letters fill with green while the next page loads. */
+.route-loader {
+  animation: route-loader-in 0.15s ease-out;
+  transition: opacity 0.3s ease;
+}
+.route-loader[data-phase="leaving"] {
+  opacity: 0;
+}
+.route-loader-fill {
+  transition: clip-path 0.2s linear;
+}
+.route-loader[data-phase="done"] .route-loader-fill {
+  transition: clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes route-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loader,
+  .route-loader-fill,
+  .route-loader[data-phase="done"] .route-loader-fill {
+    animation: none;
+    transition: none;
   }
 }
 

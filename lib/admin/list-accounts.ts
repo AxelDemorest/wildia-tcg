@@ -4,7 +4,8 @@ import type { StaffSession, TeamRole } from "@/lib/auth/staff-session";
 
 /** An account as admin_list_accounts returns it: snake_case, ISO dates. */
 type AccountRecord = {
-  id: string;
+  /** auth.users.id for the account (same value as profiles.id). */
+  user_id: string;
   display_name: string | null;
   /** Null for an account auth.users holds without an e-mail. */
   email: string | null;
@@ -32,7 +33,8 @@ export type AccountsQuery = { search: string; page: number };
 
 /** An account of the registry, as the page shows it. */
 export type RegistryAccount = {
-  id: string;
+  /** auth.users.id — used for grants, profile links and support lookups. */
+  userId: string;
   displayName: string | null;
   /**
    * In clear, or masked for a rôle d’équipe that does not see e-mails; null, for every rôle, when
@@ -78,7 +80,7 @@ function emailsMaskedFor(role: TeamRole): boolean {
 }
 
 const toRegistryAccount = (record: AccountRecord, emailsMasked: boolean): RegistryAccount => ({
-  id: record.id,
+  userId: record.user_id,
   displayName: record.display_name,
   email: emailsMasked && record.email !== null ? maskEmail(record.email) : record.email,
   signedUpAt: record.signed_up_at,

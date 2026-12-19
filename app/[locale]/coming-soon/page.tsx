@@ -1,21 +1,40 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { knownLocaleOrDefault } from "@/i18n/routing";
 import { CardCarouselWallSection } from "@/components/coming-soon/card-carousel-wall-section";
 import { LegalLinks } from "@/components/coming-soon/legal-links";
 import { ContestSection } from "@/components/coming-soon/contest-section";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { BrandWordmark } from "@/components/layout/brand-wordmark";
+import { isComingSoonMode } from "@/server/site/coming-soon";
 
 type Props = { params: Promise<{ locale: string }> };
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await connection();
+  if (!(await isComingSoonMode())) {
+    return { title: { absolute: "Wildia TCG" }, robots: { index: false, follow: false } };
+  }
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "ComingSoon" });
-  return { title: t("title"), description: t("description") };
+  return {
+    title: { absolute: t("title") },
+    description: t("description"),
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function ComingSoonPage({ params }: Props) {
+  await connection();
   const { locale } = await params;
+  if (!(await isComingSoonMode())) {
+    permanentRedirect(`/${knownLocaleOrDefault(locale)}`);
+  }
+
   setRequestLocale(locale);
   const t = await getTranslations("ComingSoon");
 

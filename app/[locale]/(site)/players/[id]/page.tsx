@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { PLAYER_ID_RE } from "@/lib/profiles/hub";
+import { DEFAULT_PROFILE_HUB_TAB, PLAYER_ID_RE, profileHubPath } from "@/lib/profiles/hub";
 import { getUser } from "@/server/auth/require-user";
 import { getPublicProfileForViewer } from "@/server/profiles/queries";
 
@@ -28,5 +28,5 @@ export default async function PlayerHubIndexPage({ params }: Props) {
 
   if (!PLAYER_ID_RE.test(id)) notFound();
 
-  redirect(`/${locale}/players/${id}/collection`);
+  redirect(`/${locale}${profileHubPath(id, DEFAULT_PROFILE_HUB_TAB)}`);
 }

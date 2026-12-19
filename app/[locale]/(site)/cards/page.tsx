@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { publicPageMetadata } from "@/server/seo/metadata";
 import { CatalogFilters } from "@/components/cards/catalog-filters";
 import { TradingCard } from "@/components/cards/trading-card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -19,6 +21,17 @@ type Props = {
 function parseRarity(value: string | undefined): CardRarity | null {
   if (!value) return null;
   return CARD_RARITIES.includes(value as CardRarity) ? (value as CardRarity) : null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Seo" });
+  return publicPageMetadata({
+    locale,
+    path: "/cards",
+    title: t("catalogTitle"),
+    description: t("catalogDescription"),
+  });
 }
 
 export default async function CardsPage({ params, searchParams }: Props) {
@@ -41,7 +54,9 @@ export default async function CardsPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <div data-tour="catalog">
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      </div>
 
       {loadError ? (
         <Surface className="p-6 text-center text-sm text-red-300">{loadError}</Surface>

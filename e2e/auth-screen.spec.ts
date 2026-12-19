@@ -69,8 +69,9 @@ for (const screen of screens) {
     expect(emailField!.y).toBeGreaterThanOrEqual(separator!.y + separator!.height);
     await expect(main.getByLabel(screen.password)).toBeVisible();
 
-    // The Code de parrainage field is on the signup only, above the OAuth buttons: it applies
-    // to both ways of signing up.
+    // The Code de parrainage field is on the signup only: it applies to both ways of signing up.
+    // On a wide screen it sits to the right of the e-mail form, in a column of the same width;
+    // on a narrow one, above the form. The OAuth buttons span the card.
     if (screen.referral === null) {
       await expect(main.getByLabel(/Code de parrainage|Referral code/)).toHaveCount(0);
     } else {
@@ -79,11 +80,27 @@ for (const screen of screens) {
       await expect(referralField).toHaveAttribute("maxlength", "8");
       await expect(referralField).not.toHaveAttribute("required", "");
       const referralBox = await referralField.boundingBox();
+      const emailBox = await main.getByLabel(screen.email).boundingBox();
       const firstOAuth = await main
         .getByRole("button", { name: screen.google, exact: true })
         .boundingBox();
-      expect(referralBox && firstOAuth).toBeTruthy();
-      expect(referralBox!.y + referralBox!.height).toBeLessThanOrEqual(firstOAuth!.y);
+      expect(referralBox && emailBox && firstOAuth).toBeTruthy();
+      const besideForm = referralBox!.x >= emailBox!.x + emailBox!.width;
+      const aboveForm = referralBox!.y + referralBox!.height <= emailBox!.y;
+      expect(besideForm || aboveForm).toBe(true);
+      if (besideForm) {
+        expect(Math.abs(referralBox!.width - emailBox!.width)).toBeLessThan(2);
+        expect(firstOAuth!.width).toBeGreaterThan(emailBox!.width);
+        const submitBox = await main.getByRole("button", { name: screen.submit }).boundingBox();
+        const termsBox = await main.getByRole("checkbox").boundingBox();
+        const crossBox = await main.getByText(screen.crossSentence).boundingBox();
+        expect(submitBox && termsBox && crossBox).toBeTruthy();
+        expect(Math.abs(submitBox!.width - firstOAuth!.width)).toBeLessThan(2);
+        expect(termsBox!.x).toBeLessThan(emailBox!.x + 4);
+        expect(
+          Math.abs(crossBox!.x + crossBox!.width / 2 - (submitBox!.x + submitBox!.width / 2)),
+        ).toBeLessThan(8);
+      }
     }
 
     // The cross link goes to the other page and keeps the page to come back to.

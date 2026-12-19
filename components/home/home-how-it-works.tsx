@@ -151,6 +151,7 @@ export async function HomeHowItWorks() {
   return (
     <section
       id="how-it-works"
+      data-tour="how-it-works"
       className="relative scroll-mt-4 border-t border-border pb-16 pt-12 sm:pb-20 sm:pt-16"
     >
       <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">

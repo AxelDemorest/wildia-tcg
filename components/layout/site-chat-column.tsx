@@ -11,7 +11,10 @@ export function SiteChatColumn({ children }: Props) {
   if (pathname !== "/" && pathname !== "") return null;
 
   return (
-    <div className="sticky top-[7.25rem] hidden h-[calc(100dvh-8.25rem)] w-[19rem] shrink-0 xl:block">
+    <div
+      data-tour="salon"
+      className="sticky top-[7.25rem] hidden h-[calc(100dvh-8.25rem)] w-[19rem] shrink-0 xl:block"
+    >
       {children}
     </div>
   );

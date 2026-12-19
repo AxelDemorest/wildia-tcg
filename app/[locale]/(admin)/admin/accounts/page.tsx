@@ -99,6 +99,10 @@ export default async function AdminAccountsPage({ params, searchParams }: Props)
               caption: t("table.caption"),
               name: t("table.name"),
               email: t("table.email"),
+              userId: t("table.userId"),
+              openProfile: t("table.openProfile"),
+              openProfileAccessibleNameFor: (name) =>
+                t("table.openProfileAccessibleName", { name }),
               signedUp: t("table.signedUp"),
               lastSignIn: t("table.lastSignIn"),
               locale: t("table.locale"),
