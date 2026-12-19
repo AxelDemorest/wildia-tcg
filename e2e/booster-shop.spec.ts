@@ -8,6 +8,7 @@ import {
   economyConfigValue,
   giveCoins,
   moveShopOffer,
+  setPlayerBalance,
   setShopSlot,
   setShopSlotCount,
   shopWindowEndMs,
@@ -309,7 +310,9 @@ for (const viewport of [
     page,
   }) => {
     const player = await createPlayer();
-    await giveCoins(player.id, 100);
+    // One coin short of the price, whatever the signup bonus or the local price.
+    const standard = await boosterBySlug("standard");
+    await setPlayerBalance(player.id, standard.costCoins - 1);
     await forceSlotZeroToStandard(player);
     await signIn(page, player);
     if (viewport.size) await page.setViewportSize(viewport.size);

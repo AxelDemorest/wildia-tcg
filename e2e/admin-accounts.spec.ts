@@ -9,6 +9,7 @@ import {
   deletePlayer,
   giveCoins,
   ledgerOf,
+  SIGNUP_BONUS_COINS,
   type Player,
   uniqueName,
 } from "../tests/integration/supabase";
@@ -472,7 +473,9 @@ test("a super admin pages through a search", async ({ page }) => {
 });
 
 // CYR-118: the balance column, the sum of the account's coin ledger at its last calculation.
-const BALANCE = 1250;
+// Every new account starts with the signup bonus; the tests grant GRANTED on top of it.
+const GRANTED = 1250;
+const BALANCE = SIGNUP_BONUS_COINS + GRANTED;
 const balanceTexts = {
   fr: { header: "Solde", written: new Intl.NumberFormat("fr").format(BALANCE) },
   en: { header: "Balance", written: new Intl.NumberFormat("en").format(BALANCE) },
@@ -488,7 +491,7 @@ for (const [role, locale] of [
   }) => {
     const token = randomUUID().replaceAll("-", "").slice(0, 10);
     const target = await createPlayer({ display_name: `Cible ${token}` });
-    await giveCoins(target.id, BALANCE);
+    await giveCoins(target.id, GRANTED);
     const staff = await createPlayer({ display_name: `Equipe ${role}` });
     await addTeamMember(staff.id, role);
     await signIn(page, staff);
@@ -507,7 +510,7 @@ for (const [role, locale] of [
 
 test("after a grant of 500, the row shows the old balance plus 500", async ({ page }) => {
   const { token, target, row } = await superAdminOnTarget(page);
-  await giveCoins(target.id, BALANCE);
+  await giveCoins(target.id, GRANTED);
   await page.reload();
   const balanceCell = row.getByRole("cell").nth(5);
   await expect(balanceCell).toHaveText(new Intl.NumberFormat("fr").format(BALANCE), {
