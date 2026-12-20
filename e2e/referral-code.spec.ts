@@ -145,7 +145,9 @@ test("on a public profile, neither a visitor nor another player sees the Parrain
       await test.step(`${who} gets the 404 page on the referral page`, async () => {
         const response = await page.goto(`/fr/players/${holder.id}/referral`);
         expect(response?.status()).toBe(404);
-        await expect(page.getByText("This page could not be found.")).toBeVisible();
+        await expect(
+          page.getByRole("heading", { level: 1, name: "Cette page s’est fait la malle." }),
+        ).toBeVisible();
         await expect(page.getByText(code)).toHaveCount(0);
       });
     }

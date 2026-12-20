@@ -39,8 +39,9 @@ test("a player without a team role is quietly sent to the site home", async ({ p
   expect(new URL(response.headers()["location"], "http://localhost").pathname).toBe("/fr");
   const body = await response.text();
   expect(body).not.toContain("Espace administration");
-  // The admin's noindex is for staff only: nothing admin-specific in the redirect body.
-  expect(body).not.toMatch(/<meta[^>]+name="robots"/);
+  // The admin's noindex is for staff only: nothing admin-specific in the redirect body. Every
+  // page carries the site's own robots tag (index, follow) since #84, so look for the noindex.
+  expect(body).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/);
 });
 
 test("a visitor signs in and comes back to the admin page they asked for", async ({ page }) => {

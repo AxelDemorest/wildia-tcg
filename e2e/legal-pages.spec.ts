@@ -155,7 +155,9 @@ test("an unknown legal slug, even an Object prototype key, answers 404 with the 
   const response = await page.goto("/fr/legal/constructor");
 
   expect(response?.status()).toBe(404);
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Cette page s’est fait la malle." }),
+  ).toBeVisible();
 });
 
 // Footer "Légal" column, in the registry order.

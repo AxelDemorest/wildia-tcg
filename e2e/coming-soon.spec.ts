@@ -17,8 +17,10 @@ async function setComingSoon(value: boolean): Promise<void> {
   if (error) throw error;
 }
 
+// Without following redirects: while the server still holds the mode off, /fr/coming-soon answers
+// 308 to the home page, whose 200 would end the wait too early (CYR-139).
 async function comingSoonStatus(page: Page): Promise<number> {
-  const response = await page.request.get("/fr/coming-soon");
+  const response = await page.request.get("/fr/coming-soon", { maxRedirects: 0 });
   return response.status();
 }
 
