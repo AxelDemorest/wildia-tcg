@@ -1,16 +1,26 @@
 # Alertes d'erreurs de prod
 
-Toutes les 15 minutes, `.github/workflows/prod-error-alerts.yml` lit les logs de prod de Supabase (projet FaunaTCG) écrits depuis le dernier passage. S'il y trouve des erreurs anormales, il poste un message sur le salon Discord des PR : la fenêtre lue (en heure de Paris), le type d'erreur, son nombre sur la fenêtre et un lien vers l'explorateur de logs. Supabase n'envoie lui-même aucune alerte sur les logs (CYR-138).
+Toutes les 15 minutes, `.github/workflows/prod-error-alerts.yml` lit les logs de prod de Supabase (projet FaunaTCG) écrits depuis le dernier passage. S'il y trouve des erreurs anormales, il poste un message sur le salon Discord des PR : la fenêtre lue, et pour chaque erreur son type, son nombre sur la fenêtre et l'heure de sa dernière occurrence (« dernière 01:19 », en heure de Paris, pour voir si elle dure encore), avec un lien vers l'explorateur de logs. Supabase n'envoie lui-même aucune alerte sur les logs (CYR-138).
+
+**Qui le lance** (CYR-140) : une tâche `pg_cron` de la base de prod, `dispatch-prod-error-alerts`, à 0, 15, 30 et 45 de chaque heure. Elle appelle l'API GitHub « workflow dispatch », comme le bouton _Run workflow_ (migration `20261220100000_prod_error_alerts_dispatch.sql`). Le planning de GitHub ne l'avait lancé que 3 fois en 12 h : il reste en secours, une fois par heure (à 7), pour le cas où Supabase lui-même est en panne.
 
 ## Mise en place
 
 1. **Token Supabase** (un membre du projet) : _Account → Access Tokens_, un token limité au projet de prod avec la seule permission `analytics_logs_read`. Il ne peut que lire les logs.
 2. **Secret GitHub** (propriétaire du repo seulement) : _Settings → Secrets and variables → Actions → New repository secret_, nom `SUPABASE_LOGS_TOKEN`.
-3. Rien d'autre : `DISCORD_WEBHOOK_URL` et `DISCORD_OWNERS_ROLE_ID` sont ceux de `discord-pr.yml`.
+3. **Token GitHub** (propriétaire du repo seulement) : _Settings → Developer settings → Fine-grained tokens_, limité au repo `AxelDemorest/wildia-tcg`, avec la seule permission _Actions : Read and write_ (un token classique demanderait le droit `repo` complet). Puis, dans l'éditeur SQL du projet de prod :
 
-GitHub ne lit une planification que sur `main` : les alertes démarrent à la mise en prod qui y amène le workflow. _Actions → Prod error alerts → Run workflow_ lance un passage tout de suite.
+   ```sql
+   select vault.create_secret('<token>', 'github_prod_alerts_dispatch_token');
+   ```
 
-Si les logs ne peuvent plus être lus (token expiré ou révoqué), le run échoue et Discord reçoit « Alertes de prod en panne », au plus une fois par heure.
+   Pour le remplacer à son expiration : `select vault.update_secret(id, '<nouveau token>') from vault.secrets where name = 'github_prod_alerts_dispatch_token';`. Sans ce secret (bases locales, CI), la tâche n'appelle rien.
+
+4. Rien d'autre : `DISCORD_WEBHOOK_URL` et `DISCORD_OWNERS_ROLE_ID` sont ceux de `discord-pr.yml`.
+
+La tâche `pg_cron` lance le workflow de `main` : il faut que la migration soit appliquée en prod et que le workflow soit sur `main`. _Actions → Prod error alerts → Run workflow_ lance un passage tout de suite.
+
+Si les logs ne peuvent plus être lus (token expiré ou révoqué), le run échoue et Discord reçoit « Alertes de prod en panne » : au plus deux fois par heure pour les passages automatiques (celui de `pg_cron` à 0 et celui de GitHub à 7), à chaque fois pour un passage lancé à la main. Si les alertes ne passent plus du tout (token GitHub expiré dans Vault), seul le passage de secours de GitHub tourne encore : vérifier _Actions → Prod error alerts_.
 
 ## Ce qui déclenche une alerte
 
