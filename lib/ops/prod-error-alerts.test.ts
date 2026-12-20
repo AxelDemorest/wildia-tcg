@@ -10,17 +10,22 @@ import {
   type PostgresErrorRow,
 } from "./prod-error-alerts";
 
-const pg = (sqlstate: string, message: string, count = 1): PostgresErrorRow => ({
-  sqlstate,
-  message,
-  count,
-});
-const api = (status: number, method: string, path: string, count = 1): ApiErrorRow => ({
-  status,
-  method,
-  path,
-  count,
-});
+// As the logs API gives it: UTC, no zone, microseconds. 15:10 UTC is 16:10 in Paris in December.
+const LAST_SEEN = "2026-12-19T15:10:42.123456";
+
+const pg = (
+  sqlstate: string,
+  message: string,
+  count = 1,
+  last_seen = LAST_SEEN,
+): PostgresErrorRow => ({ sqlstate, message, count, last_seen });
+const api = (
+  status: number,
+  method: string,
+  path: string,
+  count = 1,
+  last_seen = LAST_SEEN,
+): ApiErrorRow => ({ status, method, path, count, last_seen });
 
 describe("nextWindow", () => {
   const now = new Date("2026-12-19T15:17:42.123Z");
@@ -64,6 +69,7 @@ describe("log queries", () => {
       expect(sql).toContain("timestamp >= toDateTime64('2026-12-19 15:00:00', 6, 'UTC')");
       expect(sql).toContain("timestamp < toDateTime64('2026-12-19 15:15:00', 6, 'UTC')");
       expect(sql).toContain("limit 200");
+      expect(sql).toContain("max(timestamp) as last_seen");
       expect(sql).not.toMatch(/select \*|count\(\*\)|unnest/);
     }
   });
@@ -191,12 +197,39 @@ describe("buildAlert", () => {
     expect(alert?.embeds[0].description).toBe(
       [
         "**Postgres**",
-        "`57 ×` 42501 · permission denied for table team_members",
-        '`1 ×` 42P07 · relation "x" already exists',
+        "`57 ×` 42501 · permission denied for table team_members · dernière 16:10",
+        '`1 ×` 42P07 · relation "x" already exists · dernière 16:10',
         "",
         "**API**",
-        "`50 ×` 403 GET /rest/v1/profiles",
+        "`50 ×` 403 GET /rest/v1/profiles · dernière 16:10",
       ].join("\n"),
+    );
+  });
+
+  it("gives each error's last time in Paris, so an error that has stopped shows it", () => {
+    // The 2026-12-20 alert: a window of 00:47 → 03:24 in Paris, errors last seen at 01:19.
+    const alert = buildAlert({
+      window: { start: "2026-12-19T23:47:00.000Z", end: "2026-12-20T02:24:00.000Z" },
+      postgres: [],
+      api: [api(404, "GET", "/rest/v1/player_tutorials", 25, "2026-12-20T00:19:47.858000")],
+      logsUrl,
+      roleId: undefined,
+    });
+    expect(alert?.embeds[0].description).toContain(
+      "`25 ×` 404 GET /rest/v1/player_tutorials · dernière 01:19",
+    );
+  });
+
+  it("dates the last time when it is not on the day the window ends", () => {
+    const alert = buildAlert({
+      window: { start: "2026-12-19T22:50:00.000Z", end: "2026-12-19T23:05:00.000Z" },
+      postgres: [pg("XX000", "boom", 1, "2026-12-19T22:58:00.000000")],
+      api: [],
+      logsUrl,
+      roleId: undefined,
+    });
+    expect(alert?.embeds[0].description).toContain(
+      "`1 ×` XX000 · boom · dernière 19/12/2026 23:58",
     );
   });
 
