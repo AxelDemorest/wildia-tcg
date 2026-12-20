@@ -31,8 +31,8 @@ describe("the content of the new legal documents", () => {
     ["privacy", "en", ["Supabase", "Vercel", "Google", "Discord", "referral", PUBLISHER.rgpdEmail]],
     ["terms", "fr", ["boutique boosters", "pièces", "16", PUBLISHER.contentReportEmail]],
     ["terms", "en", ["booster shop", "coins", "16", PUBLISHER.contentReportEmail]],
-    ["credits", "fr", ["Wikipédia", "CC BY-SA", "Wikidata", "Pixabay"]],
-    ["credits", "en", ["Wikipedia", "CC BY-SA", "Wikidata", "Pixabay"]],
+    ["credits", "fr", ["Wikipédia", "CC BY-SA", "Wikidata", "Pixabay", "Wikimedia Commons"]],
+    ["credits", "en", ["Wikipedia", "CC BY-SA", "Wikidata", "Pixabay", "Wikimedia Commons"]],
     [
       "draw-transparency",
       "fr",

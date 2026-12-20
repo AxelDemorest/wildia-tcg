@@ -13,6 +13,9 @@ export type RevealedCard = DrawnCard &
     | "image_path"
     | "image_focus_x"
     | "image_focus_y"
+    | "image_from_wikimedia"
+    | "image_author"
+    | "image_source_url"
     | "stats"
   >;
 
@@ -40,6 +43,9 @@ export function enrichDrawnCards(
           image_path: null,
           image_focus_x: DEFAULT_IMAGE_FOCUS,
           image_focus_y: DEFAULT_IMAGE_FOCUS,
+          image_from_wikimedia: false,
+          image_author: null,
+          image_source_url: null,
           stats: { power: 0, defense: 0, speed: 0 },
         };
       }
@@ -52,6 +58,9 @@ export function enrichDrawnCards(
         image_path: catalog.image_path,
         image_focus_x: catalog.image_focus_x,
         image_focus_y: catalog.image_focus_y,
+        image_from_wikimedia: catalog.image_from_wikimedia,
+        image_author: catalog.image_author,
+        image_source_url: catalog.image_source_url,
         stats: catalog.stats,
       };
     }),

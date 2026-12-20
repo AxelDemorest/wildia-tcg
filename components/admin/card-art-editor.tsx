@@ -1,6 +1,8 @@
 import { CardFocusEditor } from "@/components/admin/card-focus-editor";
 import { CardImageReplaceForm } from "@/components/admin/card-image-replace-form";
 import { CardRenameForm } from "@/components/admin/card-rename-form";
+import { CardWikimediaCreditForm } from "@/components/admin/card-wikimedia-credit-form";
+import { CardPhotoCredit } from "@/components/cards/card-photo-credit";
 import type { AdminCatalogCard } from "@/lib/cards/types";
 
 type Labels = {
@@ -15,6 +17,20 @@ type Labels = {
   nameEn: string;
   rename: string;
   renamed: string;
+  creditTitle: string;
+  wikimedia: string;
+  author: string;
+  sourceUrl: string;
+  creditSave: string;
+  creditSaved: string;
+  photo: string;
+  license: string;
+  source: string;
+  adaptedWebp: string;
+  pixabay: string;
+  pixabayLicense: string;
+  pixabayHomeUrl: string;
+  pixabayLicenseUrl: string;
   replaceTitle: string;
   replaceHelp: string;
   file: string;
@@ -54,6 +70,21 @@ export function CardArtEditor({ card, labels }: Props) {
         <p className="text-sm text-admin-muted">{labels.noImage}</p>
       )}
 
+      <CardPhotoCredit
+        card={card}
+        labels={{
+          photo: labels.photo,
+          license: labels.license,
+          source: labels.source,
+          adaptedWebp: labels.adaptedWebp,
+          pixabay: labels.pixabay,
+          pixabayLicense: labels.pixabayLicense,
+          pixabayHomeUrl: labels.pixabayHomeUrl,
+          pixabayLicenseUrl: labels.pixabayLicenseUrl,
+        }}
+        className="text-center text-[11px] leading-4 text-admin-muted"
+      />
+
       <section className="flex flex-col gap-2 border-t border-admin-line pt-4">
         <h3 className="text-sm font-semibold text-admin-ink">{labels.replaceTitle}</h3>
         <p className="text-sm text-admin-muted">{labels.replaceHelp}</p>
@@ -66,6 +97,25 @@ export function CardArtEditor({ card, labels }: Props) {
             error: labels.error,
             invalidType: labels.invalidType,
             tooLarge: labels.tooLarge,
+          }}
+        />
+      </section>
+
+      <section className="flex flex-col gap-2 border-t border-admin-line pt-4">
+        <h3 className="text-sm font-semibold text-admin-ink">{labels.creditTitle}</h3>
+        <CardWikimediaCreditForm
+          key={`${card.id}-${card.image_from_wikimedia}-${card.image_author ?? ""}-${card.image_source_url ?? ""}`}
+          cardId={card.id}
+          fromWikimedia={card.image_from_wikimedia}
+          author={card.image_author}
+          sourceUrl={card.image_source_url}
+          labels={{
+            wikimedia: labels.wikimedia,
+            author: labels.author,
+            sourceUrl: labels.sourceUrl,
+            save: labels.creditSave,
+            saved: labels.creditSaved,
+            error: labels.error,
           }}
         />
       </section>
