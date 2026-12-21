@@ -266,6 +266,27 @@ describe("balance", () => {
     expect(await exhaustedIndexes(player, windowIndex)).toEqual([0]);
   });
 
+  it("refuses an opening past the daily quota as daily_open_limit, leaving the emplacement available", async () => {
+    await createCard("common");
+    const boosterId = await createBooster({ common: 1 }, 100, true, 5, 0);
+    const { player, windowIndex } = await playerWithSlots(1000, boosterId);
+    const { error: insertError } = await admin.from("draw_logs").insert(
+      Array.from({ length: 10 }, () => ({
+        user_id: player.id,
+        booster_id: boosterId,
+        results: [],
+        roll_seed: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      })),
+    );
+    if (insertError) throw insertError;
+
+    const refused = await openSlot(player, windowIndex, 0);
+
+    expect(refused.error?.message).toBe("daily_open_limit");
+    expect(await balanceOf(player.id)).toBe(1000);
+    expect(await exhaustedIndexes(player, windowIndex)).toEqual([]);
+  });
+
   // Would catch: a balance read outside the profile lock: both openings see the full balance.
   it("lets only one of two concurrent openings of different emplacements through when the balance covers one price", async () => {
     await createCard("common");

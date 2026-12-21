@@ -88,6 +88,7 @@ const EXPECTED_REFUSALS = new Set([
   "window_closed",
   "slot_exhausted",
   "booster_unavailable",
+  "daily_open_limit",
   // send_salon_message: the message typed is refused, or too many messages in a minute.
   "empty",
   "too_long",

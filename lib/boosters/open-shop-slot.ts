@@ -21,6 +21,7 @@ export type OpenShopSlotErrorCode =
   | "slot_exhausted"
   | "window_closed"
   | "booster_unavailable"
+  | "daily_open_limit"
   | "failed";
 
 const RPC_ERROR_CODES: readonly OpenShopSlotErrorCode[] = [
@@ -29,6 +30,7 @@ const RPC_ERROR_CODES: readonly OpenShopSlotErrorCode[] = [
   "slot_exhausted",
   "window_closed",
   "booster_unavailable",
+  "daily_open_limit",
 ];
 
 /** Maps an RPC error message to a stable code, by exact equality; anything else is "failed". */
@@ -57,6 +59,7 @@ const REFUSAL_RELOADS_OFFER: Record<RefusalCode, boolean> = {
   window_closed: true,
   slot_not_found: false,
   booster_unavailable: false,
+  daily_open_limit: false,
   insufficient_balance: false,
   rate_limited: false,
   invalid: false,

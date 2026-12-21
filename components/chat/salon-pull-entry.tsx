@@ -19,7 +19,7 @@ type Props = {
 export function SalonPullEntry({ entry, locale, anonymousName, labels }: Props) {
   const name = entry.authorName ?? anonymousName;
   const { card, quantity } = entry;
-  const farm = formatFarmPerHour(card.farmPerHour, quantity, locale);
+  const farm = formatFarmPerHour(card.farmPerHour, locale);
 
   return (
     <li className="shrink-0 overflow-hidden rounded-md bg-white/[0.04] p-3">

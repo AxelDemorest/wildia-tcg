@@ -38,7 +38,7 @@
     "feature_boosters_title": "Boosters to open",
     "feature_boosters_description": "Spend your coins on 5-card packs and reveal the cards one by one.",
     "feature_farm_title": "Passive farming",
-    "feature_farm_description": "Your cards keep earning coins, even while you’re offline.",
+    "feature_farm_description": "Your species keep earning coins, for up to 3 hours away.",
     "feature_binder_title": "A binder to sort",
     "feature_binder_description": "Find all your cards, sorted by rarity, name or quantity.",
     "feature_profile_title": "Player profile",
@@ -55,9 +55,9 @@
     "faq_rarity_q": "How do rarities work?",
     "faq_rarity_a": "There are six rarities, from common to mythic. They come from each species’ conservation status on the IUCN Red List: a least-concern species is common, a critically endangered one is legendary, and a species extinct in the wild is mythic.",
     "faq_farm_q": "How does coin farming work?",
-    "faq_farm_a": "Every card you own earns coins continuously, and the higher its rarity, the more it earns. Earnings keep building while you’re offline and are credited on your next visit.",
+    "faq_farm_a": "Every species you own earns coins continuously, and the higher its rarity, the more it earns. Extra copies do not farm. Earnings build for up to 3 hours away, then stop until your next visit.",
     "faq_duplicates_q": "What are duplicates for?",
-    "faq_duplicates_a": "Each extra copy of a card raises the quantity shown in your binder and also earns coins: a duplicate is never wasted.",
+    "faq_duplicates_a": "Each extra copy of a card raises the quantity shown in your binder. A duplicate does not farm: only the first copy of the species earns coins.",
     "faq_fairness_q": "Are the draws fair?",
     "faq_fairness_a": "Yes. Draws are computed on the server using odds specific to each booster, and can’t be tampered with from your browser.",
     "faq_profile_q": "Are my profile and collection public?",
@@ -371,8 +371,10 @@
       "slot_not_found": "This slot does not exist.",
       "slot_exhausted": "This slot has already been opened.",
       "window_closed": "This offer has ended. A new offer is available.",
-      "booster_unavailable": "This booster is no longer available."
+      "booster_unavailable": "This booster is no longer available.",
+      "daily_open_limit": "You have already opened 10 boosters today. Come back tomorrow."
     },
+    "dailyOpens": "Openings left today: {remaining} / {limit}",
     "reminder": "Coins have no monetary value and cannot be withdrawn. Opening a booster is a random draw and its result is final. See <link>Draw transparency</link>."
   },
   "DevGrants": {
@@ -1028,25 +1030,25 @@
       },
       "boosters": {
         "title": "The booster shop",
-        "body": "You spend coins to open a pack. Each slot can be played once per window, then you reveal the cards one by one."
+        "body": "You spend coins to open a pack. Each slot can be played once per 20-minute window, up to 10 openings a day, then you reveal the cards one by one."
       },
       "coins": {
         "title": "Coins",
-        "body": "Coins are spent to open boosters. Your cards earn them by farming, even while you are offline.",
+        "body": "Coins are spent to open boosters. Your species earn them by farming, for up to 3 hours away. You can open 10 boosters a day.",
         "guestTitle": "Coins",
         "guestBody": "Coins are spent to open boosters. Create an account to receive some, then farm with the cards in your binder."
       },
       "collection": {
         "title": "The binder",
-        "body": "Every card you own is here, with its quantity. A duplicate is never wasted: it farms as well.",
+        "body": "Every card you own is here, with its quantity. A duplicate does not raise the farm: only the first copy of the species earns coins.",
         "guestTitle": "The binder",
         "guestBody": "A binder holds a player's cards. Create an account to start your collection."
       },
       "farm": {
         "title": "Farming",
-        "body": "Each card earns coins over time. The gain builds up and is credited on your next visit.",
+        "body": "Each species earns coins over time, for up to 3 hours away. The gain is credited on your next visit.",
         "guestTitle": "Farming",
-        "guestBody": "A player's cards earn coins over time, even offline. That farm is what pays for new openings."
+        "guestBody": "A player's species earn coins over time, for up to 3 hours away. That farm is what pays for new openings."
       },
       "profile": {
         "title": "Your profile",

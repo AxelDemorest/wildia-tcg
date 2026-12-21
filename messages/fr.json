@@ -38,7 +38,7 @@
     "feature_boosters_title": "Boosters à ouvrir",
     "feature_boosters_description": "Dépense tes pièces dans des packs de 5 cartes et révèle-les une par une.",
     "feature_farm_title": "Farm passif",
-    "feature_farm_description": "Tes cartes rapportent des pièces en continu, même quand tu es hors ligne.",
+    "feature_farm_description": "Tes espèces rapportent des pièces en continu, jusqu’à 3 heures d’absence.",
     "feature_binder_title": "Un classeur à trier",
     "feature_binder_description": "Retrouve toutes tes cartes, triées par rareté, par nom ou par quantité.",
     "feature_profile_title": "Profil joueur",
@@ -55,9 +55,9 @@
     "faq_rarity_q": "Comment fonctionnent les raretés ?",
     "faq_rarity_a": "Il existe six raretés, de commune à mythique. Elles sont déduites du statut de conservation de l’espèce selon la liste rouge de l’UICN : une espèce de préoccupation mineure est commune, une espèce en danger critique est légendaire, et une espèce éteinte à l’état sauvage est mythique.",
     "faq_farm_q": "Comment fonctionne le farm de pièces ?",
-    "faq_farm_a": "Chaque carte que tu possèdes rapporte des pièces en continu, d’autant plus que sa rareté est élevée. Le gain s’accumule même quand tu es déconnecté : il est crédité à ta prochaine visite.",
+    "faq_farm_a": "Chaque espèce que tu possèdes rapporte des pièces en continu, d’autant plus que sa rareté est élevée. Les copies en double ne farment pas. Le gain s’accumule jusqu’à 3 heures d’absence, puis s’arrête jusqu’à ta prochaine visite.",
     "faq_duplicates_q": "À quoi servent les doublons ?",
-    "faq_duplicates_a": "Chaque copie supplémentaire d’une carte augmente la quantité affichée dans ton classeur et rapporte aussi des pièces : un doublon n’est jamais perdu.",
+    "faq_duplicates_a": "Chaque copie supplémentaire d’une carte augmente la quantité affichée dans ton classeur. Un doublon ne farme pas : seule la première copie de l’espèce rapporte des pièces.",
     "faq_fairness_q": "Les tirages sont-ils équitables ?",
     "faq_fairness_a": "Oui. Les tirages sont calculés côté serveur selon des probabilités propres à chaque booster, et ne peuvent pas être modifiés depuis ton navigateur.",
     "faq_profile_q": "Mon profil et ma collection sont-ils publics ?",
@@ -371,8 +371,10 @@
       "slot_not_found": "Cet emplacement n’existe pas.",
       "slot_exhausted": "Cet emplacement est déjà ouvert.",
       "window_closed": "Cette offre est terminée. Une nouvelle offre est disponible.",
-      "booster_unavailable": "Ce booster n’est plus disponible."
+      "booster_unavailable": "Ce booster n’est plus disponible.",
+      "daily_open_limit": "Vous avez déjà ouvert 10 boosters aujourd’hui. Revenez demain."
     },
+    "dailyOpens": "Ouvertures restantes aujourd’hui : {remaining} / {limit}",
     "reminder": "Les pièces n’ont aucune valeur monétaire et ne donnent lieu à aucun retrait. L’ouverture d’un booster est un tirage aléatoire dont le résultat est définitif. Voir <link>Transparence des tirages</link>."
   },
   "DevGrants": {
@@ -1028,25 +1030,25 @@
       },
       "boosters": {
         "title": "La boutique boosters",
-        "body": "Tu dépenses tes pièces pour ouvrir un pack. Chaque emplacement se joue une fois par fenêtre, puis tu révèles les cartes une par une."
+        "body": "Tu dépenses tes pièces pour ouvrir un pack. Chaque emplacement se joue une fois par fenêtre de 20 minutes, jusqu’à 10 ouvertures par jour, puis tu révèles les cartes une par une."
       },
       "coins": {
         "title": "Les pièces",
-        "body": "Les pièces servent à ouvrir des boosters. Tes cartes en rapportent en farmant, même quand tu es hors ligne.",
+        "body": "Les pièces servent à ouvrir des boosters. Tes espèces en rapportent en farmant, jusqu’à 3 heures d’absence. Tu peux ouvrir 10 boosters par jour.",
         "guestTitle": "Les pièces",
         "guestBody": "Les pièces servent à ouvrir des boosters. Crée un compte pour en recevoir, puis farme avec les cartes de ton classeur."
       },
       "collection": {
         "title": "Le classeur",
-        "body": "Toutes les cartes que tu possèdes sont ici, avec leur quantité. Un doublon n’est jamais perdu : il farme aussi.",
+        "body": "Toutes les cartes que tu possèdes sont ici, avec leur quantité. Un doublon n’augmente pas le farm : seule la première copie de l’espèce rapporte des pièces.",
         "guestTitle": "Le classeur",
         "guestBody": "Le classeur rassemble les cartes d’un joueur. Crée un compte pour commencer ta collection."
       },
       "farm": {
         "title": "Le farm",
-        "body": "Chaque carte rapporte des pièces en continu. Le gain s’accumule et se crédite à ta prochaine visite.",
+        "body": "Chaque espèce rapporte des pièces en continu, jusqu’à 3 heures d’absence. Le gain se crédite à ta prochaine visite.",
         "guestTitle": "Le farm",
-        "guestBody": "Les cartes d’un joueur rapportent des pièces en continu, même hors ligne. C’est ce farm qui alimente les ouvertures."
+        "guestBody": "Les espèces d’un joueur rapportent des pièces en continu, jusqu’à 3 heures d’absence. C’est ce farm qui alimente les ouvertures."
       },
       "profile": {
         "title": "Ton profil",
