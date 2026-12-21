@@ -68,7 +68,7 @@ const DOCUMENTS = {
     body: { fr: contestPrivacyFr, en: contestPrivacyEn },
   },
   "draw-transparency": {
-    effectiveDate: "2026-12-01",
+    effectiveDate: "2026-12-21",
     title: { fr: "Transparence des tirages", en: "Draw transparency" },
     footerLabel: { fr: "Transparence", en: "Transparency" },
     body: { fr: drawTransparencyFr, en: drawTransparencyEn },

@@ -274,6 +274,7 @@ describe("internal helpers", () => {
   it.each([
     "private.booster_shop_window()",
     "private.pick_shop_booster()",
+    "private.opens_today(uuid)",
     "private.open_booster_for(uuid, uuid, text)",
     "private.guard_provider_identity()",
     "private.purge_salon_messages()",
@@ -282,6 +283,7 @@ describe("internal helpers", () => {
     "private.require_display_name()",
     "private.card_reports_before_write()",
     "private.start_player_tutorial()",
+    "private.dispatch_prod_error_alerts()",
   ])("%s is executable by neither anon nor authenticated", (fn) => {
     const [row] = sql<{ anon: boolean; authenticated: boolean }>(
       `select has_function_privilege('anon', '${fn}', 'EXECUTE') as anon,

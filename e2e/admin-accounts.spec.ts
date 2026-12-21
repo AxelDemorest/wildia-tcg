@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Locator, type Page } from "./fixtures";
 import {
   addTeamMember,
   cleanup,
@@ -21,6 +21,20 @@ test.afterAll(cleanup);
 test.beforeEach(() => {
   test.setTimeout(120_000);
 });
+
+/**
+ * The cell of `row` under the column whose header reads `header`: the registry is read by header,
+ * not by position, so a column added to the table does not shift what a test reads (CYR-139).
+ */
+async function cellUnder(table: Locator, row: Locator, header: string): Promise<Locator> {
+  const headers = (await table.locator("thead th").allInnerTexts()).map((text) =>
+    // The sort column carries an arrow on phones.
+    text.replace(/[↓↑]/g, "").trim(),
+  );
+  const index = headers.indexOf(header);
+  expect(index, `column "${header}" in ${JSON.stringify(headers)}`).toBeGreaterThanOrEqual(0);
+  return row.locator(":scope > th, :scope > td").nth(index);
+}
 
 async function signIn(page: Page, player: Player) {
   await page.goto("/fr/login");
@@ -51,12 +65,15 @@ test("a super admin finds an account", async ({ page }) => {
   await expect(rows).toHaveCount(1);
   const row = rows.first();
   await expect(row.getByRole("rowheader")).toContainText(`Cible ${token}`);
-  const cells = row.getByRole("cell");
-  await expect(cells.nth(0)).toHaveText(target.email);
-  await expect(cells.nth(1)).toHaveText(/^\d{1,2} \S+ \d{4}$/);
-  await expect(cells.nth(2)).toHaveText(/^\d{1,2} \S+ \d{4}, \d{2}:\d{2}$/);
-  await expect(cells.nth(3)).toHaveText("FR");
-  await expect(cells.nth(4)).toHaveText("Public");
+  const email = await cellUnder(table, row, "E-mail");
+  await expect(email).toHaveText(target.email);
+  await expect(await cellUnder(table, row, "Identifiant auth")).toHaveText(target.id);
+  await expect(await cellUnder(table, row, "Inscription")).toHaveText(/^\d{1,2} \S+ \d{4}$/);
+  await expect(await cellUnder(table, row, "Dernière connexion")).toHaveText(
+    /^\d{1,2} \S+ \d{4}, \d{2}:\d{2}$/,
+  );
+  await expect(await cellUnder(table, row, "Locale")).toHaveText("FR");
+  await expect(await cellUnder(table, row, "Profil")).toHaveText("Public");
 
   // Newest first, said to assistive technology; the count is the search's.
   await expect(table.getByRole("columnheader", { name: "Inscription" })).toHaveAttribute(
@@ -65,8 +82,11 @@ test("a super admin finds an account", async ({ page }) => {
   );
   await expect(page.getByText("1 compte", { exact: true })).toBeVisible();
 
-  // The super admin's only action on a row: adding coins. No link.
-  await expect(table.getByRole("link")).toHaveCount(0);
+  // The super admin's actions on a row: the account's profile, in a new tab, and adding coins.
+  const profile = row.getByRole("link", { name: `Voir le profil de Cible ${token}` });
+  await expect(table.getByRole("link")).toHaveCount(1);
+  await expect(profile).toHaveAttribute("href", `/fr/players/${target.id}`);
+  await expect(profile).toHaveAttribute("target", "_blank");
   await expect(table.getByRole("button")).toHaveCount(1);
   await expect(
     row.getByRole("button", { name: `Ajouter des pièces à Cible ${token}` }),
@@ -75,7 +95,6 @@ test("a super admin finds an account", async ({ page }) => {
   await test.step("on a phone, the table scrolls sideways and the name stays in view", async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     const name = row.getByRole("rowheader");
-    const email = cells.nth(0);
     const scroller = await table.evaluateHandle((el) => {
       let node: HTMLElement | null = el.parentElement;
       while (node && node.scrollWidth <= node.clientWidth) node = node.parentElement;
@@ -117,7 +136,9 @@ test("a viewer sees masked e-mails and searches by name only", async ({ page }) 
   const row = page.getByRole("table").locator("tbody tr");
   await expect(row).toHaveCount(1);
   await expect(row.getByRole("rowheader")).toContainText(`Cible ${token}`);
-  await expect(row.getByRole("cell").nth(0)).toHaveText("t•••@e•••.test");
+  await expect(await cellUnder(page.getByRole("table"), row, "E-mail")).toHaveText(
+    "t•••@e•••.test",
+  );
 
   // The browser never receives the clear e-mail: not in the HTML, flight payload included.
   const html = await (await page.request.get(`/fr/admin/accounts?q=${token}`)).text();
@@ -153,7 +174,7 @@ test("a moderator finds an account by its full e-mail, in clear", async ({ page 
   const row = page.getByRole("table").locator("tbody tr");
   await expect(row).toHaveCount(1, { timeout: 20_000 });
   await expect(row.getByRole("rowheader")).toContainText(`Cible ${token}`);
-  await expect(row.getByRole("cell").nth(0)).toHaveText(target.email);
+  await expect(await cellUnder(page.getByRole("table"), row, "E-mail")).toHaveText(target.email);
   await expect(page.getByText("E-mails masqués pour votre rôle")).toHaveCount(0);
 
   // Read-only for this rôle: no button in the table, and the subtitle says so.
@@ -382,7 +403,9 @@ test("a super admin gives a reason, and a reason over 200 characters is refused 
   });
 });
 
-test("at 1280 px the registry does not scroll sideways and each row's add-coins button is icon-only and fully visible", async ({
+// Since #84 (account id and profile link columns), cells stay on one line and the table scrolls
+// sideways in its frame when wider than the card: the page itself never does (CYR-139).
+test("at 1280 px the page does not scroll sideways, the registry scrolls in its frame, and each row's add-coins button is icon-only and fully visible once reached", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -390,30 +413,42 @@ test("at 1280 px the registry does not scroll sideways and each row's add-coins 
   const table = page.getByRole("table");
   const name = `Ajouter des pièces à Cible ${token}`;
 
-  // The table's scrolling container: the nearest ancestor that clips or scrolls horizontally.
-  const scroller = await table.evaluateHandle((el) => {
+  const viewport = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth);
+
+  // The table's frame: the nearest ancestor that scrolls horizontally, and stays within the page.
+  const frame = await table.evaluateHandle((el) => {
     let node: HTMLElement | null = el.parentElement;
-    while (node && !["auto", "scroll", "hidden"].includes(getComputedStyle(node).overflowX)) {
+    while (node && !["auto", "scroll"].includes(getComputedStyle(node).overflowX)) {
       node = node.parentElement;
     }
-    return node ?? el.parentElement;
+    return node;
   });
-  const { scrollWidth, clientWidth } = await scroller.evaluate((el) => ({
-    scrollWidth: (el as HTMLElement).scrollWidth,
-    clientWidth: (el as HTMLElement).clientWidth,
-  }));
-  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  const frameBox = await frame.evaluate((el) => {
+    if (!(el instanceof HTMLElement)) return null;
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  expect(frameBox).not.toBeNull();
+  expect(frameBox!.x).toBeGreaterThanOrEqual(0);
+  expect(frameBox!.x + frameBox!.width).toBeLessThanOrEqual(viewport.clientWidth);
 
   const buttons = table.getByRole("button", { name: /^Ajouter des pièces à / });
   const count = await buttons.count();
   expect(count).toBeGreaterThanOrEqual(1);
-  const tableBox = (await table.boundingBox())!;
   for (let index = 0; index < count; index += 1) {
-    const box = (await buttons.nth(index).boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(tableBox.x);
-    expect(box.x + box.width).toBeLessThanOrEqual(tableBox.x + tableBox.width);
-    expect(box.y).toBeGreaterThanOrEqual(tableBox.y);
-    expect(box.y + box.height).toBeLessThanOrEqual(tableBox.y + tableBox.height);
+    const button = buttons.nth(index);
+    await button.scrollIntoViewIfNeeded();
+    const box = (await button.boundingBox())!;
+    const visible = await frame.evaluate((el) => {
+      const { x, width } = (el as HTMLElement).getBoundingClientRect();
+      return { x, width };
+    });
+    expect(box.x).toBeGreaterThanOrEqual(visible.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(visible.x + visible.width);
   }
 
   // Icon only: no visible text, the label comes in the `title` attribute (tooltip on hover).
@@ -452,7 +487,9 @@ test("a super admin pages through a search", async ({ page }) => {
     timeout: 20_000,
   });
   await expect(rows).toHaveCount(1);
-  await expect(rows.first().getByRole("cell").nth(2)).toHaveText("Jamais");
+  await expect(
+    await cellUnder(page.getByRole("table"), rows.first(), "Dernière connexion"),
+  ).toHaveText("Jamais");
   await expect(page.getByText("51–51 sur 51 comptes", { exact: true })).toBeVisible();
   await expect(page.getByRole("searchbox")).toHaveValue(token);
   await expect(page.getByRole("link", { name: "Suivant" })).toHaveCount(0);
@@ -481,7 +518,7 @@ const balanceTexts = {
   en: { header: "Balance", written: new Intl.NumberFormat("en").format(BALANCE) },
 };
 
-// The super admin's column sits before the action column, the viewer's is the last one.
+// Read under its header: the super admin's table has action columns after it, the viewer's does not.
 for (const [role, locale] of [
   ["super_admin", "fr"],
   ["viewer", "en"],
@@ -503,8 +540,7 @@ for (const [role, locale] of [
     await expect(row).toHaveCount(1, { timeout: 20_000 });
     const { header, written } = balanceTexts[locale];
     await expect(table.getByRole("columnheader", { name: header })).toBeVisible();
-    // Just before the action column (super admin), else the last column: after the 5 others.
-    await expect(row.getByRole("cell").nth(5)).toHaveText(written);
+    await expect(await cellUnder(table, row, header)).toHaveText(written);
   });
 }
 
@@ -512,7 +548,7 @@ test("after a grant of 500, the row shows the old balance plus 500", async ({ pa
   const { token, target, row } = await superAdminOnTarget(page);
   await giveCoins(target.id, GRANTED);
   await page.reload();
-  const balanceCell = row.getByRole("cell").nth(5);
+  const balanceCell = await cellUnder(page.getByRole("table"), row, "Solde");
   await expect(balanceCell).toHaveText(new Intl.NumberFormat("fr").format(BALANCE), {
     timeout: 20_000,
   });

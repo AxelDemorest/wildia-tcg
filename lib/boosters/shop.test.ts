@@ -10,6 +10,7 @@ describe("parseBoosterShopOffer", () => {
     const result = parseBoosterShopOffer({
       window_index: 9_876_543,
       ends_at: "2026-11-16T10:03:00+00:00",
+      openings_remaining: 7,
       slots: [
         {
           slot_index: 0,
@@ -27,6 +28,7 @@ describe("parseBoosterShopOffer", () => {
     expect(result).toEqual({
       windowIndex: 9_876_543,
       endsAt: "2026-11-16T10:03:00+00:00",
+      openingsRemaining: 7,
       slots: [
         {
           slotIndex: 0,
@@ -57,14 +59,14 @@ describe("parseBoosterShopOffer", () => {
 describe("shopWindowSeconds", () => {
   it("recovers the fenêtre boutique length from the end of window N, (N + 1) × length", () => {
     const windowIndex = 9_876_543;
-    const endsAt = new Date((windowIndex + 1) * 600 * 1000).toISOString();
-    expect(shopWindowSeconds({ windowIndex, endsAt })).toBe(600);
+    const endsAt = new Date((windowIndex + 1) * 1200 * 1000).toISOString();
+    expect(shopWindowSeconds({ windowIndex, endsAt })).toBe(1200);
   });
 
   it("reads the Postgres timestamp format with an offset", () => {
-    // 2025-11-16T10:00:00Z is the end of window 2_938_811 for 600 s windows.
-    expect(shopWindowSeconds({ windowIndex: 2_938_811, endsAt: "2025-11-16T10:00:00+00:00" })).toBe(
-      600,
+    // 2025-11-16T10:00:00Z is the end of window 1_469_405 for 1200 s windows.
+    expect(shopWindowSeconds({ windowIndex: 1_469_405, endsAt: "2025-11-16T10:00:00+00:00" })).toBe(
+      1200,
     );
   });
 });

@@ -9,6 +9,7 @@ import { Surface } from "@/components/ui/surface";
 import { Link, useRouter } from "@/i18n/navigation";
 import { refusalReloadsOffer } from "@/lib/boosters/open-shop-slot";
 import { markPendingReveal } from "@/lib/boosters/pending-reveal";
+import { DAILY_OPEN_LIMIT } from "@/lib/boosters/daily-opens";
 import { shopWindowSeconds, type BoosterShopOffer } from "@/lib/boosters/shop";
 import { parseShopNotice } from "@/lib/boosters/shop-notice";
 import { openShopSlot } from "@/server/actions/open-booster";
@@ -96,6 +97,9 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
         windowIndex={offer.windowIndex}
         windowSeconds={shopWindowSeconds(offer)}
       />
+      <p className="text-sm text-muted">
+        {t("dailyOpens", { remaining: offer.openingsRemaining, limit: DAILY_OPEN_LIMIT })}
+      </p>
       {notice && !pending && (
         <p
           className="rounded-xl bg-white/[0.04] px-4 py-3 text-sm text-foreground"
@@ -115,7 +119,7 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
             key={slot.slotIndex}
             slot={slot}
             isOpening={openingSlot === slot.slotIndex}
-            disabled={pending}
+            disabled={pending || offer.openingsRemaining <= 0}
             onOpen={handleOpen}
           />
         ))}

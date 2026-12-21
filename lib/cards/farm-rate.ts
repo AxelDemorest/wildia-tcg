@@ -1,7 +1,7 @@
 import type { CardRarity, CardStats } from "@/lib/cards/types";
 
 /**
- * Coins per second per copy owned (see docs/economy.md).
+ * Coins per second per species owned (see docs/economy.md). Extra copies do not farm.
  * Hourly targets: 4.17 / 6.25 / 9.38 / 14.58 / 22.92 / 35.42.
  * Six decimals match `cards.farm_rate_base` numeric(14, 6).
  */

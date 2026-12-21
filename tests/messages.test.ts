@@ -23,6 +23,7 @@ const errorCodes: Record<ErrorCode, true> = {
   slot_exhausted: true,
   window_closed: true,
   booster_unavailable: true,
+  daily_open_limit: true,
   failed: true,
 };
 

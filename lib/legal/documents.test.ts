@@ -36,9 +36,9 @@ describe("the content of the new legal documents", () => {
     [
       "draw-transparency",
       "fr",
-      ["fenêtre boutique", "offre boutique", "emplacement", "pièces", "600"],
+      ["fenêtre boutique", "offre boutique", "emplacement", "pièces", "1200"],
     ],
-    ["draw-transparency", "en", ["coins", "600"]],
+    ["draw-transparency", "en", ["coins", "1200"]],
   ] as [string, AppLocale, string[]][])(
     "the %s body in %s mentions %j",
     (slug, locale, expected) => {
@@ -55,12 +55,12 @@ describe("the privacy policy's description of the salon", () => {
 });
 
 // The fixed prose states no figure that Paramètres du jeu can change: the only number it writes
-// is the 600 s of the shop window, and it has no percentage (the chances are in the dynamic part).
+// is the 1200 s of the shop window, and it has no percentage (the chances are in the dynamic part).
 describe("the draw transparency prose", () => {
-  it.each(LOCALES)("writes no number but 600 and no percentage in %s", (locale) => {
+  it.each(LOCALES)("writes no number but 1200 and no percentage in %s", (locale) => {
     const body = bodyOf("draw-transparency", locale);
     const numbers = [...body.matchAll(/\d+/g)].map((match) => match[0]);
-    expect(numbers.filter((number) => number !== "600")).toEqual([]);
+    expect(numbers.filter((number) => number !== "1200")).toEqual([]);
     expect(body).not.toContain("%");
   });
 });

@@ -55,6 +55,7 @@ describe("offre boutique", () => {
     expect(error).toBeNull();
     const offer = parseBoosterShopOffer(data);
     const expectedCount = await slotCount();
+    expect(offer.openingsRemaining).toBe(10);
     expect(offer.slots.map((slot) => slot.slotIndex)).toEqual(
       Array.from({ length: expectedCount }, (_, i) => i),
     );
@@ -173,7 +174,7 @@ describe("offre boutique, persistance", () => {
 });
 
 describe("fenêtre boutique", () => {
-  it("is measured on the database clock, in 600 s windows ending on a boundary", async () => {
+  it("is measured on the database clock, in 1200 s windows ending on a boundary", async () => {
     const player = await createPlayer();
 
     const before = shopWindowNow();
@@ -182,7 +183,7 @@ describe("fenêtre boutique", () => {
 
     expect(offer.windowIndex).toBeGreaterThanOrEqual(before);
     expect(offer.windowIndex).toBeLessThanOrEqual(after);
-    expect(Date.parse(offer.endsAt)).toBe((offer.windowIndex + 1) * 600_000);
+    expect(Date.parse(offer.endsAt)).toBe((offer.windowIndex + 1) * 1_200_000);
   });
 
   it("gives a new offre in the next fenêtre boutique and purges the player's past ones", async () => {

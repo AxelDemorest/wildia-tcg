@@ -12,7 +12,6 @@ import {
   createCard,
   createPlayer,
   drawsOf,
-  giveCoins,
   grantCard,
   inventoryOf,
   ledgerOf,
@@ -66,16 +65,16 @@ async function setMultiplier(value: number): Promise<void> {
   if (error) throw error;
 }
 
-/** A player whose cards farm 1 coin per second in total: 0.5 × 1 + 0.25 × 2. */
+/** A player whose two species farm 1 coin per second in total. Extra copies do not farm. */
 async function playerFarmingOneCoinPerSecond(): Promise<Player> {
   const player = await createPlayer();
   await grantCard(player.id, await createCard("common", 0.5), 1);
-  await grantCard(player.id, await createCard("common", 0.25), 2);
+  await grantCard(player.id, await createCard("common", 0.5), 1);
   return player;
 }
 
 describe("farm (sync_user_economy)", () => {
-  it("credits floor(Σ rate × copies × elapsed seconds × multiplier) and logs how", async () => {
+  it("credits floor(Σ rate of owned species × farm seconds × multiplier) and logs how", async () => {
     const player = await playerFarmingOneCoinPerSecond();
     await setAwayFor(player.id, 3600);
     const m = await multiplier();
@@ -88,6 +87,32 @@ describe("farm (sync_user_economy)", () => {
     const [row] = await ledgerOf(player.id, "farm_accrual");
     expect(row.amount).toBe(result.accrued);
     expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1, multiplier: m });
+  });
+
+  it("does not farm extra copies of a species already owned", async () => {
+    const player = await createPlayer();
+    const cardId = await createCard("common", 1);
+    await grantCard(player.id, cardId, 3);
+    await setAwayFor(player.id, 10);
+
+    const result = await sync(player);
+
+    expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * (await multiplier())));
+    const [row] = await ledgerOf(player.id, "farm_accrual");
+    expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1 });
+  });
+
+  it("credits at most 3 hours of farm when the player was away longer", async () => {
+    const player = await playerFarmingOneCoinPerSecond();
+    await setAwayFor(player.id, 4 * 3600);
+    const m = await multiplier();
+
+    const result = await sync(player);
+
+    expect(result.delta_seconds).toBeGreaterThanOrEqual(4 * 3600);
+    expect(result.accrued).toBe(Math.floor(1 * 3 * 3600 * m));
+    const [row] = await ledgerOf(player.id, "farm_accrual");
+    expect(row.metadata).toMatchObject({ farm_seconds: 3 * 3600 });
   });
 
   it("applies the global multiplier from economy_config", async () => {
@@ -247,6 +272,46 @@ describe("booster opening (open_booster_pack, server only)", () => {
     expect(results.filter((r) => r.error?.message === "insufficient_balance")).toHaveLength(1);
     expect(await balanceOf(player.id)).toBe(50);
     expect(await drawsOf(player.id)).toHaveLength(1);
+  });
+
+  it("refuses an eleventh opening on the same Paris calendar day, without charging", async () => {
+    const player = await createPlayer();
+    await setPlayerBalance(player.id, 2000);
+    await createCard("common");
+    const boosterId = await createBooster({ common: 1 }, 100);
+
+    for (let i = 0; i < 10; i += 1) {
+      const { error } = await open(player, boosterId);
+      expect(error).toBeNull();
+    }
+
+    const refused = await open(player, boosterId);
+
+    expect(refused.error?.message).toBe("daily_open_limit");
+    expect(await drawsOf(player.id)).toHaveLength(10);
+    expect(await balanceOf(player.id)).toBe(1000);
+  });
+
+  it("does not count openings from the previous Paris calendar day toward today's quota", async () => {
+    const player = await createPlayer();
+    await setPlayerBalance(player.id, 200);
+    await createCard("common");
+    const boosterId = await createBooster({ common: 1 }, 100);
+    const { error: insertError } = await admin.from("draw_logs").insert(
+      Array.from({ length: 10 }, () => ({
+        user_id: player.id,
+        booster_id: boosterId,
+        results: [],
+        roll_seed: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        created_at: new Date(Date.now() - 36 * 3600 * 1000).toISOString(),
+      })),
+    );
+    if (insertError) throw insertError;
+
+    const { error } = await open(player, boosterId);
+
+    expect(error).toBeNull();
+    expect(await drawsOf(player.id)).toHaveLength(11);
   });
 });
 

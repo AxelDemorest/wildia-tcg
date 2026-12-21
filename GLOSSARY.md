@@ -154,12 +154,16 @@ _Avoid_: Résolution, feedback joueur
 Monnaie gagnée en jeu (farming, bonus) et dépensée pour ouvrir des boosters.
 _Avoid_: Crédits, gems, gold
 
+**Farm** :
+Gain continu de **Pièces** par chaque espèce du **Classeur**, une seule fois par espèce même en plusieurs copies. Il s’accumule jusqu’à 3 heures d’absence, puis s’arrête jusqu’à la prochaine visite.
+_Avoid_: Farming de doublons, farm hors ligne illimité
+
 **Journal des pièces** :
 Liste, en ajout seul, de tous les mouvements de pièces d’un compte (farm, achat de booster, ajout de pièces, récompenses de **Parrainage**) ; le solde d’un joueur est la somme de son journal. Le joueur lit ses propres lignes.
 _Avoid_: Ledger (libellé métier), historique (réservé aux paramètres), transactions
 
 **Multiplicateur global du farm** :
-Facteur appliqué aux pièces que rapportent toutes les cartes de tous les joueurs, réglé par le super administrateur entre 0 et 5. Il vaut au prochain calcul des pièces de chaque joueur, pour tout le temps écoulé depuis son calcul précédent.
+Facteur appliqué aux pièces que rapportent toutes les espèces de tous les joueurs, réglé par le super administrateur entre 0 et 5. Il vaut au prochain calcul des pièces de chaque joueur, pour le temps farmé depuis son calcul précédent, plafonné à 3 heures.
 _Avoid_: Bonus de farm, boost, taux global
 
 ## Boosters
@@ -169,8 +173,12 @@ Modèle de pack : prix en pièces, nombre de cartes tirées par ouverture, et r�
 _Avoid_: SKU, template (en conversation métier)
 
 **Ouverture** :
-Action payante qui tire les cartes d’un pack et les ajoute à la collection du joueur, sans stocker de pack non ouvert.
+Action payante qui tire les cartes d’un pack et les ajoute à la collection du joueur, sans stocker de pack non ouvert. Un compte en fait au plus **10** par jour civil (heure de Paris).
 _Avoid_: Achat de pack (quand on parle du paiement différé)
+
+**Quota quotidien d’ouvertures** :
+Plafond de 10 **Ouvertures** par **Compte joueur** et par jour civil, heure de Paris. Au-delà, la boutique refuse l’ouverture jusqu’au lendemain.
+_Avoid_: Limite de farm, cooldown boutique
 
 **Révélation** :
 Étape après l’ouverture où le joueur retourne puis écarte les cartes tirées une par une, d’abord en dos de carte ; les cartes sont déjà en collection même s’il quitte avant la fin, puis un récapitulatif d’ouverture clôt l’expérience.
@@ -191,7 +199,7 @@ Espace où le joueur voit les packs proposés contre des pièces et peut les ouv
 _Avoid_: Catalogue, shop (trop vague)
 
 **Fenêtre boutique** :
-Intervalle de temps global (ex. dix minutes) auquel la vitrine de chaque joueur peut être renouvelée.
+Intervalle de temps global de vingt minutes auquel la vitrine de chaque joueur peut être renouvelée.
 _Avoid_: Rotation (seul), saison
 
 **Offre boutique** :
