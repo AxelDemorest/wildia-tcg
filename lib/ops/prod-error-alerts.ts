@@ -4,11 +4,25 @@
  * with Node alone (type stripping), in a GitHub Actions job that holds secrets and installs no package.
  */
 
-/** One Postgres error message of the window, with how many times it was logged. */
-export type PostgresErrorRow = { sqlstate: string; message: string; count: number };
+/**
+ * One Postgres error message of the window, with how many times it was logged and when last.
+ * `last_seen` is the logs API's timestamp, UTC without a zone: `2026-12-20T00:19:47.858000`.
+ */
+export type PostgresErrorRow = {
+  sqlstate: string;
+  message: string;
+  count: number;
+  last_seen: string;
+};
 
-/** One API (edge) answer of status 400 or more, by method and path, with its count. */
-export type ApiErrorRow = { status: number; method: string; path: string; count: number };
+/** One API (edge) answer of status 400 or more, by method and path, with its count and last time. */
+export type ApiErrorRow = {
+  status: number;
+  method: string;
+  path: string;
+  count: number;
+  last_seen: string;
+};
 
 /** A window of logs, half-open: start included, end excluded. ISO strings on whole minutes, UTC. */
 export type LogWindow = { start: string; end: string };
@@ -53,7 +67,8 @@ function windowFilter(window: LogWindow): string {
 export function postgresErrorsSql(window: LogWindow): string {
   return `select log_attributes['parsed.sql_state_code'] as sqlstate,
   substring(event_message, 1, 300) as message,
-  count() as count
+  count() as count,
+  max(timestamp) as last_seen
 from logs
 where source = 'postgres_logs'
   and log_attributes['parsed.error_severity'] in ('ERROR', 'FATAL', 'PANIC')
@@ -68,7 +83,8 @@ export function apiErrorsSql(window: LogWindow): string {
   return `select toInt32OrZero(log_attributes['response.status_code']) as status,
   log_attributes['request.method'] as method,
   log_attributes['request.path'] as path,
-  count() as count
+  count() as count,
+  max(timestamp) as last_seen
 from logs
 where source = 'edge_logs'
   and toInt32OrZero(log_attributes['response.status_code']) >= 400
@@ -186,9 +202,18 @@ const PARIS_TIME = new Intl.DateTimeFormat("fr-FR", {
   hourCycle: "h23",
 });
 
+/**
+ * An instant of the logs API or of a window, as a Date. The logs API gives UTC without a zone and
+ * with microseconds (`2026-12-20T00:19:47.858000`): read as UTC, to the millisecond.
+ */
+function instant(text: string): Date {
+  const iso = text.replace(/(\.\d{3})\d+/, "$1");
+  return new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(iso) ? iso : `${iso}Z`);
+}
+
 /** The day ("19/12/2026") and the time ("16:00") of an instant in Paris, summer time included. */
-function parisTime(iso: string): { day: string; time: string } {
-  const parts = PARIS_TIME.formatToParts(new Date(iso));
+function parisTime(text: string): { day: string; time: string } {
+  const parts = PARIS_TIME.formatToParts(instant(text));
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? "";
   return {
@@ -206,6 +231,16 @@ function windowTitle({ start, end }: LogWindow): string {
   const to = parisTime(end);
   const toText = to.day === from.day ? to.time : `${to.day} ${to.time}`;
   return `${from.day} · ${from.time} → ${toText} (heure de Paris)`;
+}
+
+/**
+ * When an error was last logged, in Paris: "dernière 01:19", or "dernière 19/12/2026 23:50" when
+ * not on the day the window ends. Tells an error still going on from one that has stopped.
+ */
+function lastSeenText(lastSeen: string, window: LogWindow): string {
+  const seen = parisTime(lastSeen);
+  const time = seen.day === parisTime(window.end).day ? seen.time : `${seen.day} ${seen.time}`;
+  return `dernière ${time}`;
 }
 
 /**
@@ -228,10 +263,12 @@ export function buildAlert({
   const byCount = <T extends { count: number }>(rows: T[]) =>
     [...rows].sort((a, b) => b.count - a.count);
   const postgresLines = byCount(postgres.filter((row) => !isExpectedPostgresError(row))).map(
-    (row) => `\`${row.count} ×\` ${row.sqlstate} · ${clip(row.message.replaceAll("\n", " "), 160)}`,
+    (row) =>
+      `\`${row.count} ×\` ${row.sqlstate} · ${clip(row.message.replaceAll("\n", " "), 160)} · ${lastSeenText(row.last_seen, window)}`,
   );
   const apiLines = byCount(api.filter(isAlertingApiError)).map(
-    (row) => `\`${row.count} ×\` ${row.status} ${row.method} ${clip(row.path, 120)}`,
+    (row) =>
+      `\`${row.count} ×\` ${row.status} ${row.method} ${clip(row.path, 120)} · ${lastSeenText(row.last_seen, window)}`,
   );
   if (postgresLines.length === 0 && apiLines.length === 0) return null;
 
