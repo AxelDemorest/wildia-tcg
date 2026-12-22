@@ -6,7 +6,7 @@ import { PrivateProfile } from "@/components/profile/private-profile";
 import { ProfileHubShell } from "@/components/profile/profile-hub-shell";
 import { resolveProfileHubView } from "@/lib/profiles/hub-access";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { getProfileCollectionStats } from "@/server/inventory/collection-stats";
 import { getProfileAccessRow, getPublicProfileForViewer } from "@/server/profiles/queries";
 
@@ -23,7 +23,7 @@ export default async function PlayerHubLayout({ children, params }: Props) {
 
   if (!PLAYER_ID_RE.test(id)) notFound();
 
-  const viewer = await getUser();
+  const viewer = await getRequestUser();
   const profile = await getPublicProfileForViewer(id, viewer?.id ?? null).catch(() => null);
   if (!profile) {
     const view = await resolveProfileHubView({

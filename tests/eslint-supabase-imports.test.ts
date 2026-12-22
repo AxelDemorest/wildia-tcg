@@ -10,6 +10,7 @@ async function messagesFor(filePath: string, code: string) {
 }
 
 const feed = "components/chat/salon-live-feed.tsx";
+const session = "components/layout/player-session.tsx";
 
 describe("eslint restriction on Supabase imports", () => {
   it("allows @/lib/supabase/client in salon-live-feed.tsx", async () => {
@@ -28,6 +29,12 @@ describe("eslint restriction on Supabase imports", () => {
       expect(messages).toHaveLength(1);
     },
   );
+
+  it("allows @/lib/supabase/client in the client session module", async () => {
+    expect(
+      await messagesFor(session, 'import { createClient } from "@/lib/supabase/client";\n'),
+    ).toEqual([]);
+  });
 
   it("still forbids @/lib/supabase/client in any other component", async () => {
     const messages = await messagesFor(

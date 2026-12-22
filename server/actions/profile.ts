@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import {
   isDisplayNameCleared,
@@ -45,12 +45,11 @@ export async function saveProfileSettings(
   if (isDisplayNameCleared(input.displayName, profile?.display_name)) {
     return { ok: false, message: "display_name_required" };
   }
-  const locale = localeField.data;
 
   return runProfileUpdate({
     updateProfile: () => updateUserProfile(user.id, input),
-    // The header, the pseudo banner and the player pages all show the display name.
-    revalidate: () => revalidatePath(`/${locale}`, "layout"),
+    // The player pages show the display name; the header and the pseudo banner are read by the browser.
+    refresh,
   });
 }
 

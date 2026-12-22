@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { DeleteAccountOutcome } from "@/lib/account/delete-account";
 import { knownLocaleOrDefault } from "@/lib/auth/return-to";
@@ -28,6 +28,6 @@ export async function deleteOwnAccount(
   // sessions of the player keep tokens that find no user and no data.
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
-  revalidatePath(`/${locale}`, "layout");
+  refresh();
   redirect(outcome.redirectTo);
 }

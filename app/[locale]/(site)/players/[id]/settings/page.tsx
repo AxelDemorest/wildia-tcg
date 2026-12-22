@@ -5,7 +5,7 @@ import { DeleteAccountSection } from "@/components/profile/delete-account-sectio
 import { ProfileSettingsForm } from "@/components/profile/profile-settings-form";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { showcaseSlotsFromRows } from "@/lib/profiles/showcase";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { listUserCollection } from "@/server/inventory/queries";
 import { getOwnProfile } from "@/server/profiles/queries";
 import { listShowcaseSlots } from "@/server/profiles/showcase";
@@ -20,7 +20,7 @@ export default async function PlayerSettingsPage({ params }: Props) {
 
   if (!PLAYER_ID_RE.test(id)) notFound();
 
-  const viewer = await getUser();
+  const viewer = await getRequestUser();
   if (viewer?.id !== id) notFound();
 
   const profile = await getOwnProfile(id);
