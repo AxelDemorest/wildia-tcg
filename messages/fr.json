@@ -83,6 +83,11 @@
     "statsBoostersToday": "Boosters ouverts aujourd’hui",
     "statsPlayers": "Joueurs inscrits",
     "statsSpecies": "Espèces au catalogue",
+    "discordBanner": {
+      "message": "Pour connaître toutes les nouveautés, rejoins le serveur Discord officiel.",
+      "cta": "Rejoindre",
+      "dismiss": "Fermer le bandeau"
+    },
     "mainNavLabel": "Navigation principale",
     "faq": "FAQ",
     "rules": "Règles du jeu",

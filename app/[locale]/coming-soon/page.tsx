@@ -39,7 +39,7 @@ export default async function ComingSoonPage({ params }: Props) {
   const t = await getTranslations("ComingSoon");
 
   return (
-    <main className="flex h-dvh w-full flex-col gap-3 overflow-hidden bg-background p-3 sm:gap-4 sm:p-4 md:flex-row md:gap-6 md:p-5">
+    <main className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden bg-background p-3 sm:gap-4 sm:p-4 md:flex-row md:gap-6 md:p-5">
       <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="@container flex min-h-0 flex-1 flex-col justify-start overflow-y-auto overflow-x-hidden px-7 pb-5 pt-8 sm:px-12 md:px-14 md:pt-10 [scrollbar-width:thin]">
           {/* The claws asset has ~16% transparent padding on its left: pull it back so it lines up with the text below. */}
