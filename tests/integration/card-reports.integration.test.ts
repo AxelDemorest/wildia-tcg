@@ -10,6 +10,7 @@ import {
   cleanup,
   createCatalogCard,
   createPlayer,
+  sql,
   uniqueName,
   visitor,
   type Player,
@@ -144,15 +145,13 @@ describe("card report isolation", () => {
 describe("card report queue for the team", () => {
   it("lists an open report with the card, the player, the reasons, the comment and the locale", async () => {
     await clearReports();
-    const inserted = await playerA.client
-      .from("card_reports")
-      .insert(
-        openReport({
-          reasons: ["wrong_animal", "false_description"],
-          comment: "Ce n'est pas un lynx",
-          locale: "en",
-        }),
-      );
+    const inserted = await playerA.client.from("card_reports").insert(
+      openReport({
+        reasons: ["wrong_animal", "false_description"],
+        comment: "Ce n'est pas un lynx",
+        locale: "en",
+      }),
+    );
     expect(inserted.error).toBeNull();
 
     const queue = await admin
@@ -228,5 +227,50 @@ describe("card report queue for the team", () => {
       .from("card_reports")
       .insert(openReport({ comment: "C'est revenu" }));
     expect(again.error).toBeNull();
+  });
+});
+
+describe("has_open_card_report (CYR-143)", () => {
+  async function hasOpenReport(client: Player["client"], card: string) {
+    return client.rpc("has_open_card_report", { p_card_id: card });
+  }
+
+  it("tells a player only whether they themselves have an open report on the card", async () => {
+    await clearReports();
+    const otherCardId = await createCatalogCard("common", uniqueName("Autre carte"));
+    const inserted = await playerA.client.from("card_reports").insert(openReport());
+    expect(inserted.error).toBeNull();
+
+    const author = await hasOpenReport(playerA.client, cardId);
+    const elsewhere = await hasOpenReport(playerA.client, otherCardId);
+    const other = await hasOpenReport(playerB.client, cardId);
+
+    expect(author).toMatchObject({ data: true, error: null });
+    expect(elsewhere).toMatchObject({ data: false, error: null });
+    expect(other).toMatchObject({ data: false, error: null });
+  });
+
+  it("turns false for the author once the team has resolved the report", async () => {
+    await clearReports();
+    const inserted = await playerA.client.from("card_reports").insert(openReport());
+    expect(inserted.error).toBeNull();
+    expect((await hasOpenReport(playerA.client, cardId)).data).toBe(true);
+
+    const closed = await admin
+      .from("card_reports")
+      .update({ status: "resolved", internal_note: "ok" })
+      .eq("card_id", cardId);
+    expect(closed.error).toBeNull();
+
+    expect(await hasOpenReport(playerA.client, cardId)).toMatchObject({ data: false, error: null });
+  });
+
+  it("has a fixed search_path", () => {
+    const [row] = sql<{ proconfig: string[] | null }>(
+      `select proconfig from pg_proc
+       where pronamespace = 'public'::regnamespace and proname = 'has_open_card_report'`,
+    );
+
+    expect(row?.proconfig).toContain('search_path=""');
   });
 });

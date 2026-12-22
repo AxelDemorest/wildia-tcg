@@ -10,9 +10,9 @@ const BUCKET = "card-art";
 
 /**
  * Converts the upload to WebP, stores it under a new path, points the card at it, then deletes
- * the previous object. A failed conversion or upload leaves the card unchanged.
+ * the previous object. A failed conversion or upload leaves the card unchanged. Returns the slug.
  */
-export async function replaceCardImage(cardId: string, file: CardArtUpload): Promise<void> {
+export async function replaceCardImage(cardId: string, file: CardArtUpload): Promise<string> {
   const supabase = createServiceClient();
   const current = await supabase
     .from("cards")
@@ -69,4 +69,5 @@ export async function replaceCardImage(cardId: string, file: CardArtUpload): Pro
       console.error(`Card image replace: deleting ${previous} failed.`, removed.error);
     }
   }
+  return current.data.slug;
 }

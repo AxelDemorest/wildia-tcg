@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { pickTranslation } from "@/lib/cards/translation";
 import type {
@@ -110,8 +111,12 @@ export async function listCatalogCards(
 export async function getCatalogCardBySlug(
   locale: string,
   slug: string,
+  options?: {
+    /** A client without session, for a read that must not depend on the request's cookies. */
+    client?: SupabaseClient;
+  },
 ): Promise<CatalogCard | null> {
-  const supabase = await createClient();
+  const supabase = options?.client ?? (await createClient());
   const { data, error } = await supabase
     .from("cards")
     .select(CARD_COLUMNS)
@@ -124,6 +129,14 @@ export async function getCatalogCardBySlug(
   if (!data) return null;
 
   return mapCard(data as CardQueryRow, locale);
+}
+
+/** The card of a slug read without session, for pages that are cached and so hold no player data. */
+export function getPublicCatalogCardBySlug(
+  locale: string,
+  slug: string,
+): Promise<CatalogCard | null> {
+  return getCatalogCardBySlug(locale, slug, { client: publicClient() });
 }
 
 /** Playable species in the public catalogue (`cards` with `obtainable`). */
