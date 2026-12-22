@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  alertingApiErrors,
   apiErrorsSql,
   buildAlert,
   isAlertingApiError,
@@ -164,6 +165,38 @@ describe("isAlertingApiError", () => {
   });
 });
 
+describe("alertingApiErrors", () => {
+  const WEBSOCKET = "/realtime/v1/websocket";
+
+  it("ignores one or two failed websocket openings: the client reconnects by itself", () => {
+    // The 2026-12-22 alert: a single 502, connected again a second later.
+    expect(alertingApiErrors([api(502, "GET", WEBSOCKET, 1)])).toEqual([]);
+    expect(alertingApiErrors([api(502, "GET", WEBSOCKET, 2)])).toEqual([]);
+  });
+
+  it("alerts from three failed websocket openings in the window", () => {
+    const rows = [api(502, "GET", WEBSOCKET, 3)];
+    expect(alertingApiErrors(rows)).toEqual(rows);
+  });
+
+  it("counts the websocket's 5xx together, whatever their status, and not its 4xx", () => {
+    const failures = [api(502, "GET", WEBSOCKET, 2), api(503, "GET", WEBSOCKET, 1)];
+    expect(alertingApiErrors(failures)).toEqual(failures);
+    expect(
+      alertingApiErrors([api(502, "GET", WEBSOCKET, 2), api(401, "GET", WEBSOCKET, 9)]),
+    ).toEqual([]);
+  });
+
+  it("still alerts on a single 5xx of any other path, with or without a websocket failure", () => {
+    const failure = api(502, "POST", "/auth/v1/token", 1);
+    const realtimeApi = api(500, "POST", "/realtime/v1/api/broadcast", 1);
+    expect(alertingApiErrors([api(502, "GET", WEBSOCKET, 1), failure, realtimeApi])).toEqual([
+      failure,
+      realtimeApi,
+    ]);
+  });
+});
+
 describe("buildAlert", () => {
   const window = { start: "2026-12-19T15:00:00.000Z", end: "2026-12-19T15:15:00.000Z" };
   const logsUrl = "https://supabase.com/dashboard/project/ref/logs/explorer";
@@ -174,6 +207,18 @@ describe("buildAlert", () => {
         window,
         postgres: [pg("P0001", "insufficient_balance", 4)],
         api: [api(400, "POST", "/rest/v1/rpc/open_booster_shop_slot", 4)],
+        logsUrl,
+        roleId: "123",
+      }),
+    ).toBeNull();
+  });
+
+  it("sends nothing for a single failed websocket opening", () => {
+    expect(
+      buildAlert({
+        window,
+        postgres: [],
+        api: [api(502, "GET", "/realtime/v1/websocket")],
         logsUrl,
         roleId: "123",
       }),
