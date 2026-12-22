@@ -76,6 +76,7 @@ describe("openShopSlotErrorCode", () => {
     "slot_exhausted",
     "window_closed",
     "booster_unavailable",
+    "daily_open_limit",
   ])("maps the RPC message %s to the same stable code", (message) => {
     expect(openShopSlotErrorCode(message)).toBe(message);
   });

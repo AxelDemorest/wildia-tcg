@@ -96,6 +96,7 @@ describe("isExpectedPostgresError", () => {
     ["P0001", "window_closed"],
     ["P0001", "slot_exhausted"],
     ["P0001", "booster_unavailable"],
+    ["P0001", "daily_open_limit"],
     ["P0001", "rate_limited"],
     ["P0001", "too_long"],
     ["P0001", "unknown_code"],

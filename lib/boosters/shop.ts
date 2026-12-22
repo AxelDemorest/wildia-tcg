@@ -13,6 +13,8 @@ export type BoosterShopOffer = {
   windowIndex: number;
   endsAt: string;
   slots: BoosterShopSlot[];
+  /** Ouvertures still allowed today, from DAILY_OPEN_LIMIT down to 0. */
+  openingsRemaining: number;
 };
 
 /** Reads the JSON returned by the get_booster_shop_offer RPC; throws on an unexpected shape. */
@@ -41,6 +43,7 @@ export function parseBoosterShopOffer(data: unknown): BoosterShopOffer {
     windowIndex: Number(row.window_index),
     endsAt: String(row.ends_at),
     slots,
+    openingsRemaining: Number(row.openings_remaining),
   };
 }
 

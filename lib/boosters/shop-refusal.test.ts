@@ -11,6 +11,7 @@ const reloadsOffer: Record<RefusalCode, boolean> = {
   window_closed: true,
   slot_not_found: false,
   booster_unavailable: false,
+  daily_open_limit: false,
   insufficient_balance: false,
   rate_limited: false,
   invalid: false,

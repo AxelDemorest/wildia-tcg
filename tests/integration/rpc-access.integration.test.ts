@@ -275,6 +275,7 @@ describe("internal helpers", () => {
   it.each([
     "private.booster_shop_window()",
     "private.pick_shop_booster()",
+    "private.opens_today(uuid)",
     "private.open_booster_for(uuid, uuid, text)",
     "private.guard_provider_identity()",
     "private.purge_salon_messages()",
