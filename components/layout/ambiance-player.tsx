@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { CloseIcon, PauseIcon, PlayIcon } from "@/components/ui/icons";
 
@@ -11,22 +11,39 @@ const HIDDEN_KEY = "wildia.ambiance-player.hidden";
 /** Pause volontaire dans l’onglet courant. Un rechargement complet relance la piste. */
 let userPaused = false;
 
+const noSubscription = () => () => {};
+const hiddenListeners = new Set<() => void>();
+
+function subscribeHidden(onStoreChange: () => void) {
+  hiddenListeners.add(onStoreChange);
+  return () => {
+    hiddenListeners.delete(onStoreChange);
+  };
+}
+
+function emitHidden() {
+  for (const listener of hiddenListeners) listener();
+}
+
+function readHidden(): boolean {
+  try {
+    return sessionStorage.getItem(HIDDEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function AmbiancePlayer() {
   const t = useTranslations("Layout.ambiance");
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [clientReady, setClientReady] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const clientReady = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  const hidden = useSyncExternalStore(subscribeHidden, readHidden, () => false);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
-
-  useLayoutEffect(() => {
-    try {
-      setHidden(sessionStorage.getItem(HIDDEN_KEY) === "1");
-    } catch {
-      setHidden(false);
-    }
-    setClientReady(true);
-  }, []);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -98,10 +115,12 @@ export function AmbiancePlayer() {
   }, [clientReady, hidden]);
 
   useEffect(() => {
+    if (!clientReady || hidden) return;
+    const audio = audioRef.current;
     return () => {
-      audioRef.current?.pause();
+      audio?.pause();
     };
-  }, []);
+  }, [clientReady, hidden]);
 
   function togglePlayback() {
     const audio = audioRef.current;
@@ -124,7 +143,7 @@ export function AmbiancePlayer() {
     } catch {
       /* ignore */
     }
-    setHidden(true);
+    emitHidden();
   }
 
   if (!clientReady || hidden) return null;

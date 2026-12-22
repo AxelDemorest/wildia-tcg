@@ -21,8 +21,7 @@ export function ShopErrorDialog({ message, onDismiss }: Props) {
   const [open, setOpen] = useState(false);
   const [present, setPresent] = useState(false);
   const [shown, setShown] = useState<string | null>(null);
-
-  onDismissRef.current = onDismiss;
+  const [openedFor, setOpenedFor] = useState<string | null>(null);
 
   function cancelClose() {
     cancelCloseRef.current?.();
@@ -67,13 +66,26 @@ export function ShopErrorDialog({ message, onDismiss }: Props) {
     cancelCloseRef.current = cancel;
   }
 
-  useEffect(() => {
-    if (!message) return;
-    cancelClose();
+  // Keep the latest dismiss callback for the close animation, without writing the ref during render.
+  useLayoutEffect(() => {
+    onDismissRef.current = onDismiss;
+  }, [onDismiss]);
+
+  // Open when the shop reports a refusal. Compare against the last opened message, not `shown`:
+  // `shown` is cleared at the end of the close animation, while the parent still holds the text.
+  if (message && message !== openedFor) {
+    setOpenedFor(message);
     setShown(message);
     setPresent(true);
     setOpen(true);
-  }, [message]);
+  }
+  if (!message && openedFor) {
+    setOpenedFor(null);
+  }
+
+  useLayoutEffect(() => {
+    if (openedFor) cancelClose();
+  }, [openedFor]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
