@@ -35,6 +35,9 @@ export function SalonPullEntry({ entry, locale, anonymousName, labels }: Props) 
             <Link href={`/players/${entry.authorId}`} className="min-w-0 truncate hover:underline">
               {name}
             </Link>
+            {entry.authorPalierTag ? (
+              <span className="shrink-0 font-medium text-secondary">{entry.authorPalierTag}</span>
+            ) : null}
           </p>
           <p className="mt-2 whitespace-nowrap text-[13px] font-extrabold uppercase text-amber-200">
             {labels.title}

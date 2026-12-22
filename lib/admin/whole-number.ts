@@ -11,6 +11,23 @@ export function wholeNumberIn(raw: unknown, { min, max }: Bounds): number | null
   return value >= min && value <= max ? value : null;
 }
 
+/**
+ * A whole number within `bounds`, or empty (unlimited): `""`, `null` and `undefined` are empty.
+ * A number from JSON history is accepted when it is a whole value in bounds.
+ */
+export function emptyOrWholeNumberIn(
+  raw: unknown,
+  bounds: Bounds,
+): { ok: true; value: number | null } | { ok: false } {
+  if (raw === null || raw === undefined) return { ok: true, value: null };
+  if (typeof raw === "string" && raw.trim() === "") return { ok: true, value: null };
+  if (typeof raw === "number" && Number.isInteger(raw)) {
+    return raw >= bounds.min && raw <= bounds.max ? { ok: true, value: raw } : { ok: false };
+  }
+  const value = wholeNumberIn(raw, bounds);
+  return value === null ? { ok: false } : { ok: true, value };
+}
+
 /** Max fraction digits for booster rarity weights (relative chances, not percentages). */
 export const RARITY_CHANCE_FRACTION_DIGITS = 4;
 

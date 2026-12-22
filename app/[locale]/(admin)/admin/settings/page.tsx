@@ -6,6 +6,7 @@ import {
   type BoosterRefusals,
 } from "@/components/admin/booster-settings-card";
 import { ComingSoonCard } from "@/components/admin/coming-soon-card";
+import { PalierSettingsCard } from "@/components/admin/palier-settings-card";
 import { SettingCard } from "@/components/admin/setting-card";
 import { SettingsHistory } from "@/components/admin/settings-history";
 import { boosterName } from "@/lib/admin/booster-name";
@@ -59,7 +60,7 @@ export default async function AdminSettingsPage({ params }: Props) {
     );
   }
 
-  const { values, comingSoon, boosters, history } = settings;
+  const { values, comingSoon, boosters, paliers, history } = settings;
   const appLocale = knownLocaleOrDefault(locale);
   const slotsOutOfRange = t("fields.booster_shop_slot_count.outOfRange");
   const valueErrors: Record<EditableSetting, Record<SettingValueError, string>> = {
@@ -79,6 +80,8 @@ export default async function AdminSettingsPage({ params }: Props) {
     slots: t("boosters.fields.slots.label"),
     shopWeight: t("boosters.fields.shop_weight.label"),
     chances: t("boosters.chances"),
+    max: t("boosters.max"),
+    maxEmpty: t("boosters.maxEmpty"),
     rarities: byRarity((rarity) => tRarity(rarity)),
   };
   const boosterRefusals: BoosterRefusals = {
@@ -86,7 +89,9 @@ export default async function AdminSettingsPage({ params }: Props) {
     slots: t("boosters.fields.slots.outOfRange"),
     shopWeight: t("boosters.fields.shop_weight.outOfRange"),
     chance: t("boosters.chanceOutOfRange"),
+    max: t("boosters.maxOutOfRange"),
     noPositiveChance: t("boosters.noPositiveChance"),
+    maxTooLow: t("boosters.maxTooLow"),
     noAvailableBooster: t("boosters.noAvailableBooster"),
   };
   // Like each card's total and chance shares, from the saved values: they follow "Enregistrer".
@@ -149,6 +154,31 @@ export default async function AdminSettingsPage({ params }: Props) {
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
+          <h2 className="text-xl/7 font-semibold text-admin-ink">{t("paliers.title")}</h2>
+          <p className="text-admin-muted">{t("paliers.intro")}</p>
+        </div>
+        <div className="flex flex-wrap gap-4">
+          {paliers.map((palier) => (
+            <PalierSettingsCard
+              key={palier.id}
+              palier={palier}
+              title={t("paliers.cardTitle", { id: palier.id })}
+              labels={{
+                ...labels,
+                threshold: t("paliers.threshold"),
+                factor: t("paliers.factor"),
+                nameFr: t("paliers.nameFr"),
+                nameEn: t("paliers.nameEn"),
+                outOfRange: t("paliers.outOfRange"),
+                tooPrecise: t("paliers.tooPrecise"),
+              }}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
           <h2 className="text-xl/7 font-semibold text-admin-ink">{t("boosters.title")}</h2>
           <p className="text-admin-muted">{t("boosters.intro")}</p>
         </div>
@@ -179,6 +209,7 @@ export default async function AdminSettingsPage({ params }: Props) {
         values={values}
         comingSoon={comingSoon}
         boosters={boosters}
+        paliers={paliers}
         valueErrors={valueErrors}
         boosterRefusals={boosterRefusals}
         locale={appLocale}

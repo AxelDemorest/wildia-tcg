@@ -73,6 +73,9 @@ async function playerFarmingOneCoinPerSecond(): Promise<Player> {
   return player;
 }
 
+/** 1 coin/s is 3 600 coins/hour, above every seeded palier: factor of Biologiste. */
+const TOP_PALIER_FACTOR = 0.5;
+
 describe("farm (sync_user_economy)", () => {
   it("credits floor(Σ rate of owned species × farm seconds × multiplier) and logs how", async () => {
     const player = await playerFarmingOneCoinPerSecond();
@@ -82,11 +85,15 @@ describe("farm (sync_user_economy)", () => {
     const result = await sync(player);
 
     expect(result.delta_seconds).toBeGreaterThanOrEqual(3600);
-    expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * m));
+    expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * m * TOP_PALIER_FACTOR));
     expect(result.balance).toBe(SIGNUP_BONUS_COINS + result.accrued);
     const [row] = await ledgerOf(player.id, "farm_accrual");
     expect(row.amount).toBe(result.accrued);
-    expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1, multiplier: m });
+    expect(row.metadata).toMatchObject({
+      farm_rate_per_sec: 1,
+      multiplier: m,
+      palier_factor: TOP_PALIER_FACTOR,
+    });
   });
 
   it("does not farm extra copies of a species already owned", async () => {
@@ -97,9 +104,11 @@ describe("farm (sync_user_economy)", () => {
 
     const result = await sync(player);
 
-    expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * (await multiplier())));
+    expect(result.accrued).toBe(
+      Math.floor(1 * result.delta_seconds * (await multiplier()) * TOP_PALIER_FACTOR),
+    );
     const [row] = await ledgerOf(player.id, "farm_accrual");
-    expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1 });
+    expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1, palier_factor: TOP_PALIER_FACTOR });
   });
 
   it("credits at most 3 hours of farm when the player was away longer", async () => {
@@ -110,7 +119,7 @@ describe("farm (sync_user_economy)", () => {
     const result = await sync(player);
 
     expect(result.delta_seconds).toBeGreaterThanOrEqual(4 * 3600);
-    expect(result.accrued).toBe(Math.floor(1 * 3 * 3600 * m));
+    expect(result.accrued).toBe(Math.floor(1 * 3 * 3600 * m * TOP_PALIER_FACTOR));
     const [row] = await ledgerOf(player.id, "farm_accrual");
     expect(row.metadata).toMatchObject({ farm_seconds: 3 * 3600 });
   });
@@ -122,7 +131,7 @@ describe("farm (sync_user_economy)", () => {
     await setMultiplier(2);
     try {
       const result = await sync(player);
-      expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * 2));
+      expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * 2 * TOP_PALIER_FACTOR));
     } finally {
       await setMultiplier(original);
     }
@@ -156,8 +165,8 @@ describe("farm (sync_user_economy)", () => {
 
     const credits = await ledgerOf(player.id, "farm_accrual");
     expect(credits).toHaveLength(1);
-    expect(credits[0].amount).toBeGreaterThanOrEqual(3600);
-    expect(credits[0].amount).toBeLessThan(3610);
+    expect(credits[0].amount).toBeGreaterThanOrEqual(Math.floor(3600 * TOP_PALIER_FACTOR));
+    expect(credits[0].amount).toBeLessThan(Math.floor(3610 * TOP_PALIER_FACTOR) + 1);
     expect(results.reduce((sum, r) => sum + r.accrued, 0)).toBe(credits[0].amount);
   });
 });
@@ -245,7 +254,7 @@ describe("booster opening (open_booster_pack, server only)", () => {
 
     expect(error).toBeNull();
     const [farmed] = await ledgerOf(player.id, "farm_accrual");
-    expect(farmed.amount).toBeGreaterThanOrEqual(200);
+    expect(farmed.amount).toBeGreaterThanOrEqual(Math.floor(200 * TOP_PALIER_FACTOR));
     expect(Number(data!.balance)).toBe(SIGNUP_BONUS_COINS + farmed.amount - 100);
   });
 
@@ -340,5 +349,70 @@ describe("rarity draw (pick_weighted_rarity)", () => {
 
   it("falls back to common when no rarity has a weight", () => {
     expect(drawMany({}, 20)).toEqual({ common: 20 });
+  });
+});
+
+describe("rarity draw (pick_booster_rarities)", () => {
+  function drawPacks(
+    weights: Record<string, number>,
+    max: Record<string, number>,
+    slots: number,
+    times: number,
+  ): string[][] {
+    const rows = sql<{ rarities: string[] }>(
+      `select to_jsonb(private.pick_booster_rarities(
+         '${JSON.stringify(weights)}'::jsonb,
+         '${JSON.stringify(max)}'::jsonb,
+         ${slots}
+       )) as rarities
+       from generate_series(1, ${times})`,
+    );
+    return rows.map((row) => row.rarities);
+  }
+
+  it("never draws more cards of a rarity than its ceiling when another rarity can fill", () => {
+    const packs = drawPacks({ common: 1, rare: 1 }, { rare: 1 }, 5, 80);
+
+    expect(packs.every((pack) => pack.length === 5)).toBe(true);
+    expect(packs.every((pack) => pack.filter((rarity) => rarity === "rare").length <= 1)).toBe(true);
+    expect(packs.some((pack) => pack.includes("rare"))).toBe(true);
+    expect(packs.some((pack) => pack.includes("common"))).toBe(true);
+  });
+
+  it("keeps drawing a rarity when it is the only weighted one, even past its ceiling", () => {
+    const packs = drawPacks({ rare: 1 }, { rare: 1 }, 5, 20);
+
+    expect(packs.every((pack) => pack.every((rarity) => rarity === "rare"))).toBe(true);
+  });
+});
+
+describe("rarity then card (open_booster_pack)", () => {
+  it("draws only the weighted rarity, however many cards of another rarity exist", async () => {
+    const player = await createPlayer();
+    await setPlayerBalance(player.id, 1000);
+    await createCard("common");
+    await createCard("rare");
+    await createCard("rare");
+    await createCard("rare");
+    const boosterId = await createBooster({ common: 1 }, 100, true, 5);
+
+    const { data, error } = await open(player, boosterId);
+
+    expect(error).toBeNull();
+    expect(data!.cards.every((card) => card.rarity === "common")).toBe(true);
+  });
+
+  it("does not draw more cards of a rarity than the booster's ceiling", async () => {
+    const player = await createPlayer();
+    await setPlayerBalance(player.id, 1000);
+    await createCard("common");
+    await createCard("rare");
+    const boosterId = await createBooster({ common: 1, rare: 1 }, 100, true, 5, 0, { rare: 1 });
+
+    const { data, error } = await open(player, boosterId);
+
+    expect(error).toBeNull();
+    expect(data!.cards.filter((card) => card.rarity === "rare").length).toBeLessThanOrEqual(1);
+    expect(data!.cards).toHaveLength(5);
   });
 });

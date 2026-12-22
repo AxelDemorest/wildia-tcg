@@ -39,8 +39,30 @@ describe("parseProfileForm", () => {
       displayName: "Nohan",
       bio: "Fan de loutres",
       isPublic: true,
+      muteAmbiance: false,
       showcaseSlots: [CARD_A, null, CARD_B, null, null, null],
     });
+  });
+
+  it("reads muteAmbiance only when the checkbox is true", () => {
+    expect(
+      parseProfileForm(
+        form({
+          displayName: "Nohan",
+          muteAmbiance: "true",
+          ...emptyShowcaseFields(),
+        }),
+      )?.muteAmbiance,
+    ).toBe(true);
+    expect(
+      parseProfileForm(
+        form({
+          displayName: "Nohan",
+          muteAmbiance: "false",
+          ...emptyShowcaseFields(),
+        }),
+      )?.muteAmbiance,
+    ).toBe(false);
   });
 
   it("turns blank or missing fields into null, and anything but true into private", () => {
@@ -56,6 +78,7 @@ describe("parseProfileForm", () => {
       displayName: null,
       bio: null,
       isPublic: false,
+      muteAmbiance: false,
       showcaseSlots: Array.from({ length: 6 }, () => null),
     });
   });

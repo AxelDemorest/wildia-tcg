@@ -21,6 +21,9 @@ function catalogCard(slug: string, name: string): CatalogCard {
     image_path: `cards/${slug}.webp`,
     image_focus_x: 50,
     image_focus_y: 50,
+    image_from_wikimedia: false,
+    image_author: null,
+    image_source_url: null,
     farm_rate_base: 0.5,
     stats: { power: 7, defense: 5, speed: 3 },
     name,
@@ -39,6 +42,9 @@ const enriched = (card: (typeof stored)[number], catalog: CatalogCard) => ({
   image_path: catalog.image_path,
   image_focus_x: catalog.image_focus_x,
   image_focus_y: catalog.image_focus_y,
+  image_from_wikimedia: catalog.image_from_wikimedia,
+  image_author: catalog.image_author,
+  image_source_url: catalog.image_source_url,
   stats: catalog.stats,
 });
 

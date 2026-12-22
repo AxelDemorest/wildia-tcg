@@ -12,9 +12,9 @@ const isLocalSupabase = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(supaba
 const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
-    // Card-art replacements travel as Server Action bodies; the bucket accepts 5 MB.
+    // Card-art originals travel as Server Action bodies (20 MB); multipart adds a little overhead.
     serverActions: {
-      bodySizeLimit: "6mb",
+      bodySizeLimit: "21mb",
     },
   },
   // Local Supabase and some bookmarks use 127.0.0.1 while `next dev` binds as localhost.

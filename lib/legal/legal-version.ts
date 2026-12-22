@@ -3,8 +3,8 @@
  * here, and nowhere else, when it changes: every player is asked to accept again.
  * No markdown import: the proxy and the Playwright harness load this file.
  */
-export const TERMS_EFFECTIVE_DATE = "2026-12-01";
-export const PRIVACY_EFFECTIVE_DATE = "2026-12-18";
+export const TERMS_EFFECTIVE_DATE = "2026-12-22";
+export const PRIVACY_EFFECTIVE_DATE = "2026-12-22";
 
 /** The version of the pair: the later of the two effective dates (`YYYY-MM-DD` sorts as text). */
 export function legalVersion({ terms, privacy }: { terms: string; privacy: string }): string {

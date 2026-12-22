@@ -324,7 +324,7 @@ for (const viewport of [
     await openButton(emplacements(page).nth(0)).click();
 
     await expect(alertOf(page)).toHaveText("Solde insuffisant. Farmez ou attendez un peu.");
-    // Rendered above the grid, next to the timer: no scrolling needed to read it.
+    // Shown in a popup over the shop: no scrolling needed to read it.
     await expect(alertOf(page)).toBeInViewport();
     await expect(openButton(emplacements(page).nth(0))).toHaveCount(1);
     await expect(emplacements(page).nth(0)).not.toContainText("Épuisé");

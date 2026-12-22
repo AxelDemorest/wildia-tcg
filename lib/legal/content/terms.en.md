@@ -16,7 +16,7 @@ These texts may change. With each new version of the terms or of the privacy pol
 
 ## Coins
 
-Coins are the currency of the game. You earn them by playing or through an addition from the team, and you spend them to open boosters. They have no monetary value: they cannot be transferred to another player, refunded or converted into real money.
+Coins are the currency of the game. You earn them by playing or through an addition from the team, and you spend them to open boosters. They have no monetary value: they cannot be transferred to another player, refunded or converted into real money. Farm gain can be slowed according to your collection’s production; this tuning can change.
 
 ## The booster shop and openings
 

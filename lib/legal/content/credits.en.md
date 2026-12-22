@@ -1,6 +1,6 @@
 ## The sources of the cards
 
-The cards of the game rely on open data and images. This page names each source and its licence. No link is given card by card: the attribution applies to the whole catalogue.
+The cards of the game rely on open data and images. This page names each source and its licence. On the card page, a Pixabay illustration shows a credit to Pixabay and its licence; a Wikimedia Commons photo shows the author, the CC BY-SA licence, and Commons.
 
 ## Wikipedia
 
@@ -12,4 +12,8 @@ The scientific name of each species and its IUCN conservation status come from [
 
 ## Pixabay
 
-The photographs of the animals come from [Pixabay](https://pixabay.com/) and are used under the [Pixabay Content License](https://pixabay.com/service/license-summary/). We resized and converted them to the WebP format for the game.
+Most photographs of the animals come from [Pixabay](https://pixabay.com/) and are used under the [Pixabay Content License](https://pixabay.com/service/license-summary/). On the card page, the credit names Pixabay, links to that licence, and states that the image was converted to WebP. We resized and converted them to the WebP format for the game.
+
+## Wikimedia Commons
+
+Some photographs come from [Wikimedia Commons](https://commons.wikimedia.org/) and are used under the [Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/) licence. On the card page, the credit names the author (linked to the Commons file page), links to that licence, names Wikimedia Commons, and states that the image was converted to WebP. We cropped, resized and converted those photos to the WebP format. If you reuse such an illustration, you must credit the author and share it under the same terms.

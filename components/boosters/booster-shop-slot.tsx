@@ -48,7 +48,7 @@ export function BoosterShopSlot({ slot, isOpening, disabled, onOpen }: Props) {
         </p>
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 px-1 pb-0.5 pt-4">
+      <div className="mt-auto flex flex-col gap-2 px-1 pb-0.5 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <p className={`flex items-center gap-1.5 ${slot.exhausted ? "opacity-50" : ""}`}>
           <CoinIcon className="size-4 shrink-0 sm:size-[18px]" />
           <span aria-hidden className="text-lg font-bold tabular-nums text-foreground">
@@ -58,7 +58,7 @@ export function BoosterShopSlot({ slot, isOpening, disabled, onOpen }: Props) {
         </p>
 
         {slot.exhausted ? (
-          <p className="rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1.5 text-xs font-semibold text-muted">
+          <p className="w-full rounded-md border border-white/[0.07] bg-white/[0.03] px-3 py-1.5 text-center text-xs font-semibold text-muted sm:w-auto sm:rounded-full sm:text-left">
             {t("exhausted")}
           </p>
         ) : (
@@ -68,7 +68,7 @@ export function BoosterShopSlot({ slot, isOpening, disabled, onOpen }: Props) {
             aria-label={isOpening ? undefined : t("open", { name, position: slot.slotIndex + 1 })}
             onClick={() => onOpen(slot.slotIndex)}
             disabled={disabled}
-            className="inline-flex items-center gap-1.5 rounded-full border border-secondary/25 bg-brand/90 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_6px_18px_-8px_rgb(79_214_156/0.7)] transition hover:border-secondary/50 hover:bg-brand-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:border-white/[0.07] disabled:bg-white/[0.06] disabled:text-white/40 disabled:shadow-none sm:text-sm"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-brand/90 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-white/40 sm:w-auto sm:rounded-full sm:text-sm"
           >
             {isOpening ? t("opening") : t("openCta")}
             {!isOpening && (

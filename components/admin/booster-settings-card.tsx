@@ -9,6 +9,7 @@ import {
   BOOSTER_SHOP_WEIGHT,
   BOOSTER_SLOTS,
   RARITY_CHANCE,
+  RARITY_MAX,
   boosterFieldValues,
   byRarity,
   type BoosterCard,
@@ -26,8 +27,12 @@ export type BoosterRefusals = {
   slots: string;
   shopWeight: string;
   chance: string;
+  /** A rarity ceiling out of its bounds. */
+  max: string;
   /** All six chances at 0. */
   noPositiveChance: string;
+  /** Ceilings of rarities with a chance cannot fill the booster. */
+  maxTooLow: string;
   /** No booster left that the boutique could offer. */
   noAvailableBooster: string;
 };
@@ -40,6 +45,10 @@ type Labels = {
   shopWeight: string;
   /** The legend of the chances. */
   chances: string;
+  /** The column of each rarity's ceiling. */
+  max: string;
+  /** Placeholder when a rarity has no ceiling. */
+  maxEmpty: string;
   rarities: Record<CardRarity, string>;
   save: string;
   saved: string;
@@ -74,6 +83,9 @@ function draftOf(booster: BoosterSettings): BoosterCard<string> {
     shopWeight: String(booster.shopWeight),
     isActive: booster.isActive,
     rarityWeights: byRarity((rarity) => String(booster.rarityWeights[rarity])),
+    rarityMax: byRarity((rarity) =>
+      booster.rarityMax[rarity] === null ? "" : String(booster.rarityMax[rarity]),
+    ),
   };
 }
 
@@ -95,10 +107,14 @@ function failureMessages(
     case "invalid_values": {
       const { fields } = failure;
       if (fields.rarityWeights) return { fields, chances: refusals.chance, card: null };
+      if (fields.rarityMax) return { fields, chances: refusals.max, card: null };
+      if (fields.maxes) return { fields, chances: refusals.maxTooLow, card: null };
       return { fields, chances: fields.chances ? refusals.noPositiveChance : null, card: null };
     }
     case "no_positive_chance":
       return { fields: {}, chances: refusals.noPositiveChance, card: null };
+    case "rarity_max_too_low":
+      return { fields: {}, chances: refusals.maxTooLow, card: null };
     case "no_available_booster":
       return { fields: {}, chances: null, card: refusals.noAvailableBooster };
     default:
@@ -297,14 +313,22 @@ export function BoosterSettingsCard({
 
         <fieldset className="flex flex-col gap-2.5">
           <legend className="mb-2.5 font-semibold text-admin-ink">{labels.chances}</legend>
-          <div className="grid gap-x-6 gap-y-2.5 @md:grid-cols-2">
+          <div className="flex flex-col gap-2.5">
+            <div className="grid grid-cols-[minmax(0,1fr)_72px_3rem_64px] items-end gap-x-3 text-xs/4 text-admin-muted">
+              <span />
+              <span>{labels.chances}</span>
+              <span />
+              <span className="text-right">{labels.max}</span>
+            </div>
             {CARD_RARITIES.map((rarity) => {
               const inputId = `${id}-${rarity}`;
+              const maxId = `${inputId}-max`;
               const shareId = `${inputId}-share`;
               const invalid = fields.rarityWeights?.[rarity] !== undefined;
+              const maxInvalid = fields.rarityMax?.[rarity] !== undefined;
               return (
-                <div key={rarity} className="flex items-center gap-3">
-                  <label htmlFor={inputId} className="min-w-0 flex-1 text-admin-text">
+                <div key={rarity} className="grid grid-cols-[minmax(0,1fr)_72px_3rem_64px] items-center gap-x-3">
+                  <label htmlFor={inputId} className="min-w-0 text-admin-text">
                     {labels.rarities[rarity]}
                   </label>
                   <input
@@ -334,6 +358,29 @@ export function BoosterSettingsCard({
                   >
                     {chanceShares[rarity]}
                   </span>
+                  <input
+                    id={maxId}
+                    type="number"
+                    name={`rarityMax.${rarity}`}
+                    value={draft.rarityMax[rarity]}
+                    onChange={(event) =>
+                      edit({
+                        ...draft,
+                        rarityMax: { ...draft.rarityMax, [rarity]: event.target.value },
+                      })
+                    }
+                    min={RARITY_MAX.min}
+                    max={RARITY_MAX.max}
+                    step={1}
+                    inputMode="numeric"
+                    placeholder={labels.maxEmpty}
+                    aria-label={`${labels.rarities[rarity]} · ${labels.max}`}
+                    aria-invalid={maxInvalid ? true : undefined}
+                    aria-describedby={maxInvalid ? chancesErrorId : undefined}
+                    className={`h-9 w-16 shrink-0 rounded-[8px] border bg-white px-2 text-admin-ink tabular-nums ${
+                      maxInvalid ? "border-admin-danger" : "border-admin-line-strong"
+                    }`}
+                  />
                 </div>
               );
             })}

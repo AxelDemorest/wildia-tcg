@@ -1,10 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { BoosterShopSlot } from "@/components/boosters/booster-shop-slot";
 import { ShopCountdown } from "@/components/boosters/shop-countdown";
+import { ShopErrorDialog } from "@/components/boosters/shop-error-dialog";
 import { Surface } from "@/components/ui/surface";
 import { Link, useRouter } from "@/i18n/navigation";
 import { refusalReloadsOffer } from "@/lib/boosters/open-shop-slot";
@@ -29,15 +30,8 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
   // Why the shop shows in place of a révélation, if it does: the URL alone says so, Back included.
   const notice = parseShopNotice(useSearchParams().get("notice"));
   const [error, setError] = useState<string | null>(null);
-  const errorRef = useRef<HTMLParagraphElement>(null);
   const [openingSlot, setOpeningSlot] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
-
-  // The refusal sits above the grid. Opening scrolls the pack into view, so bring the message back.
-  useEffect(() => {
-    if (!error) return;
-    errorRef.current?.scrollIntoView({ block: "nearest" });
-  }, [error]);
 
   function handleOpen(slotIndex: number) {
     if (!offer) return;
@@ -97,9 +91,17 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
         windowIndex={offer.windowIndex}
         windowSeconds={shopWindowSeconds(offer)}
       />
-      <p className="text-sm text-muted">
-        {t("dailyOpens", { remaining: offer.openingsRemaining, limit: DAILY_OPEN_LIMIT })}
-      </p>
+      <Surface className="flex items-center justify-between gap-3 px-4 py-3">
+        <p className="text-sm text-muted">
+          {t.rich("dailyOpens", {
+            remaining: offer.openingsRemaining,
+            limit: DAILY_OPEN_LIMIT,
+            count: (chunks) => (
+              <span className="text-lg font-bold tabular-nums text-foreground">{chunks}</span>
+            ),
+          })}
+        </p>
+      </Surface>
       {notice && !pending && (
         <p
           className="rounded-xl bg-white/[0.04] px-4 py-3 text-sm text-foreground"
@@ -108,11 +110,7 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
           {t(`notice.${notice}`)}
         </p>
       )}
-      {error && (
-        <p ref={errorRef} className="scroll-mt-24 text-sm text-red-300" role="alert">
-          {error}
-        </p>
-      )}
+      <ShopErrorDialog message={error} onDismiss={() => setError(null)} />
       <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
         {offer.slots.map((slot) => (
           <BoosterShopSlot

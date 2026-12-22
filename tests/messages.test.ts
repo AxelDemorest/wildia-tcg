@@ -197,6 +197,12 @@ const boosterFields: Record<BoosterField, true> = {
   "rarity_weights.epic": true,
   "rarity_weights.legendary": true,
   "rarity_weights.mythic": true,
+  "rarity_max.common": true,
+  "rarity_max.uncommon": true,
+  "rarity_max.rare": true,
+  "rarity_max.epic": true,
+  "rarity_max.legendary": true,
+  "rarity_max.mythic": true,
 };
 function messageAt(messages: unknown, path: string): unknown {
   return path

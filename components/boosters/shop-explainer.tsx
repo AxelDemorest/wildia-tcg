@@ -58,11 +58,10 @@ const STEPS: { key: "rotation" | "price" | "reveal"; art: ReactNode }[] = [
   { key: "reveal", art: <FlippingCard /> },
 ];
 
-/** How the boutique boosters works, in three tiles with a small 3D illustration each. */
-export function ShopExplainer() {
+function ExplainerTiles() {
   const t = useTranslations("Boosters.explainer");
   return (
-    <ul className="grid gap-3 md:grid-cols-3">
+    <ul className="shop-explainer-tiles grid gap-3 md:grid-cols-3">
       {STEPS.map(({ key, art }) => (
         <li
           key={key}
@@ -78,5 +77,23 @@ export function ShopExplainer() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** How the boutique boosters works, in three tiles with a small 3D illustration each. */
+export function ShopExplainer() {
+  const t = useTranslations("Boosters.explainer");
+  return (
+    <>
+      <details className="shop-explainer-fold md:hidden">
+        <summary className="shop-explainer-fold-summary">{t("toggle")}</summary>
+        <div className="mt-3">
+          <ExplainerTiles />
+        </div>
+      </details>
+      <div className="hidden md:block">
+        <ExplainerTiles />
+      </div>
+    </>
   );
 }

@@ -104,7 +104,14 @@ type Props = {
 
 /** The face de carte of a drawn card; a face shows no farm rate. */
 function faceOf({ cardId, ...card }: RevealedCard): CatalogCard {
-  return { ...card, id: cardId, farm_rate_base: 0 };
+  return {
+    ...card,
+    id: cardId,
+    farm_rate_base: 0,
+    image_from_wikimedia: card.image_from_wikimedia ?? false,
+    image_author: card.image_author ?? null,
+    image_source_url: card.image_source_url ?? null,
+  };
 }
 
 /** The révélation of an ouverture the shop has just made in this tab, from its pack to its recap. */

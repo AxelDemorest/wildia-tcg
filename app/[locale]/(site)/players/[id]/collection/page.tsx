@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogFilters } from "@/components/cards/catalog-filters";
 import { CollectionEconomyBanner } from "@/components/collection/collection-economy-banner";
 import { CollectionPagination } from "@/components/collection/collection-pagination";
+import { CollectionRarityFarm } from "@/components/collection/collection-rarity-farm";
 import { CollectionSort } from "@/components/collection/collection-sort";
 import { TradingCard } from "@/components/cards/trading-card";
 import { Surface } from "@/components/ui/surface";
@@ -17,9 +18,11 @@ import {
   parseCollectionPage,
   type CollectionSortOption,
 } from "@/lib/inventory/collection";
+import { knownLocaleOrDefault } from "@/i18n/routing";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { getUser } from "@/server/auth/require-user";
 import { listUserCollection } from "@/server/inventory/queries";
+import { visiblePalierTagForProfile } from "@/server/paliers/queries";
 import { getPublicProfileForViewer } from "@/server/profiles/queries";
 
 const CARD_GRID =
@@ -78,12 +81,20 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
   const { items: pageItems } = paginateCollection(visible, page);
 
   const displayName = profile.display_name ?? tProfile("anonymousName");
+  const palierTag = isOwn
+    ? null
+    : await visiblePalierTagForProfile({
+        profileId: profile.id,
+        viewerId: viewer?.id ?? null,
+        locale: knownLocaleOrDefault(locale),
+      });
+  const visitorTitle = t("titleVisitor", { name: displayName });
 
   return (
     <div className="flex w-full flex-col gap-5">
       <header data-tour="collection" className="space-y-1">
         <h2 className="text-2xl font-extrabold uppercase tracking-tight text-foreground">
-          {isOwn ? t("title") : t("titleVisitor", { name: displayName })}
+          {isOwn ? t("title") : palierTag ? `${visitorTitle} · ${palierTag}` : visitorTitle}
         </h2>
         <p className="text-sm text-muted">
           {isOwn ? t("subtitle") : t("subtitleVisitor")}
@@ -128,6 +139,7 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
               <CatalogFilters counts={countByRarity(cards)} />
               <CollectionSort />
             </Suspense>
+            {isOwn && <CollectionRarityFarm />}
           </aside>
           {visible.length === 0 ? (
             <Surface className="min-w-0 flex-1 p-10 text-center">
