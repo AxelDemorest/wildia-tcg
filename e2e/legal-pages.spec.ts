@@ -168,9 +168,11 @@ const footerLocales = [
     nav: "Pied de page",
     heading: "Légal",
     effective: "En vigueur au 1 décembre 2026",
-    // The privacy policy's own date (advantage codes), written out so that the bump is pinned:
+    // The terms and privacy policy dates (farm paliers), written out so that the bump is pinned:
     // the other documents keep the footer's date above.
-    privacyEffective: "En vigueur au 18 décembre 2026",
+    privacyEffective: "En vigueur au 22 décembre 2026",
+    termsEffective: "En vigueur au 22 décembre 2026",
+    drawTransparencyEffective: "En vigueur au 21 décembre 2026",
     links: [
       { slug: "legal-notice", name: "Mentions légales", title: "Mentions légales" },
       { slug: "privacy", name: "Confidentialité", title: "Politique de confidentialité" },
@@ -187,7 +189,9 @@ const footerLocales = [
     nav: "Footer",
     heading: "Legal",
     effective: "Effective December 1, 2026",
-    privacyEffective: "Effective December 18, 2026",
+    privacyEffective: "Effective December 22, 2026",
+    termsEffective: "Effective December 22, 2026",
+    drawTransparencyEffective: "Effective December 21, 2026",
     links: [
       { slug: "legal-notice", name: "Legal notice", title: "Legal notice" },
       { slug: "privacy", name: "Privacy", title: "Privacy policy" },
@@ -222,9 +226,16 @@ for (const footer of footerLocales) {
       const response = await page.goto(`${footer.prefix}/legal/${slug}`);
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(link.title);
-      const effective = slug === "privacy" ? footer.privacyEffective : footer.effective;
+      const effective =
+        slug === "privacy"
+          ? footer.privacyEffective
+          : slug === "terms"
+            ? footer.termsEffective
+            : slug === "draw-transparency"
+              ? footer.drawTransparencyEffective
+              : footer.effective;
       await expect(page.getByRole("main").getByText(effective)).toBeVisible();
-      if (slug === "privacy") {
+      if (slug === "privacy" || slug === "terms") {
         await expect(page.getByRole("main").getByText(footer.effective)).toHaveCount(0);
       }
     }

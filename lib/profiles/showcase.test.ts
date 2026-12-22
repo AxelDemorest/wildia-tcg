@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SHOWCASE_SLOT_COUNT,
+  assignShowcaseCard,
   showcaseSlotsFromRows,
   validateShowcaseSlotSelection,
 } from "@/lib/profiles/showcase";
@@ -32,5 +33,40 @@ describe("validateShowcaseSlotSelection", () => {
   it("accepts distinct cards and empty slots", () => {
     const slots: (string | null)[] = [A, B, null, null, null, null];
     expect(validateShowcaseSlotSelection(slots)).toEqual({ ok: true });
+  });
+});
+
+describe("assignShowcaseCard", () => {
+  it("places a free card in the chosen slot", () => {
+    expect(assignShowcaseCard([A, null, null, null, null, null], 3, B)).toEqual([
+      A,
+      null,
+      B,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("swaps when the card already sits in another slot", () => {
+    expect(assignShowcaseCard([A, B, null, null, null, null], 1, B)).toEqual([
+      B,
+      A,
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("clears the chosen slot", () => {
+    expect(assignShowcaseCard([A, B, null, null, null, null], 2, null)).toEqual([
+      A,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 });

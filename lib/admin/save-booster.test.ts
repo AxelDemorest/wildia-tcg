@@ -27,6 +27,14 @@ const form = {
     legendary: "2",
     mythic: "0",
   },
+  rarityMax: {
+    common: "",
+    uncommon: "",
+    rare: "1",
+    epic: "",
+    legendary: "",
+    mythic: "",
+  },
 };
 
 describe("runSaveBooster", () => {
@@ -44,6 +52,14 @@ describe("runSaveBooster", () => {
         shop_weight: 30,
         is_active: true,
         rarity_weights: { common: 0, uncommon: 20, rare: 10, epic: 5, legendary: 2, mythic: 0 },
+        rarity_max: {
+          common: null,
+          uncommon: null,
+          rare: 1,
+          epic: null,
+          legendary: null,
+          mythic: null,
+        },
       },
       authorId: "user-1",
       restoredFrom: null,
@@ -93,7 +109,7 @@ describe("runSaveBooster", () => {
   });
 
   // The database refuses with an error whose message is the code (an exception it raises).
-  it.each(["no_available_booster", "no_positive_chance"] as const)(
+  it.each(["no_available_booster", "no_positive_chance", "rarity_max_too_low"] as const)(
     "answers %s, not failed, without refreshing, when the database refuses the change",
     async (code) => {
       const d = deps();

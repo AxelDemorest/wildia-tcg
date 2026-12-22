@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import { usePlayerRefresh } from "@/components/layout/player-session";
 import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/ui/surface";
+import { ShowcaseEditor } from "@/components/profile/showcase-editor";
 import type { CatalogCard } from "@/lib/cards/types";
-import { SHOWCASE_SLOT_COUNT } from "@/lib/profiles/showcase";
+import { SHOWCASE_SLOT_COUNT, type ShowcaseSlotView } from "@/lib/profiles/showcase";
 import { saveProfileSettings, type ProfileActionState } from "@/server/actions/profile";
 
 type Props = {
@@ -14,7 +15,9 @@ type Props = {
   displayName: string | null;
   bio: string | null;
   isPublic: boolean;
+  muteAmbiance: boolean;
   showcaseSlots: (string | null)[];
+  showcaseViews: ShowcaseSlotView[];
   ownedCards: CatalogCard[];
 };
 
@@ -25,7 +28,9 @@ export function ProfileSettingsForm({
   displayName,
   bio,
   isPublic,
+  muteAmbiance,
   showcaseSlots,
+  showcaseViews,
   ownedCards,
 }: Props) {
   const t = useTranslations("Profile");
@@ -52,6 +57,13 @@ export function ProfileSettingsForm({
 
   return (
     <Surface className="p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-white/85">{t("showcaseTitle")}</p>
+          <p className="text-xs text-muted">{t("showcaseHint")}</p>
+        </div>
+        <ShowcaseEditor locale={locale} slots={showcaseViews} ownedCards={ownedCards} />
+      </div>
       <form action={profileAction} onSubmit={submitProfile} className="space-y-4">
         <input type="hidden" name="locale" value={locale} />
         <div>
@@ -79,34 +91,14 @@ export function ProfileSettingsForm({
             className="mt-1.5 w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm text-white focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/30"
           />
         </div>
-        <fieldset className="space-y-3">
-          <legend className="text-sm font-medium text-white/85">{t("showcaseTitle")}</legend>
-          <p className="text-xs text-muted">{t("showcaseHint")}</p>
-          {Array.from({ length: SHOWCASE_SLOT_COUNT }, (_, index) => {
-            const slot = index + 1;
-            const fieldId = `showcaseSlot${slot}`;
-            return (
-              <div key={slot}>
-                <label htmlFor={fieldId} className="block text-xs font-medium text-muted">
-                  {t("showcaseSlot", { slot })}
-                </label>
-                <select
-                  id={fieldId}
-                  name={fieldId}
-                  defaultValue={showcaseSlots[index] ?? ""}
-                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm text-white focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/30"
-                >
-                  <option value="">{t("featuredNone")}</option>
-                  {ownedCards.map((card) => (
-                    <option key={card.id} value={card.id}>
-                      {card.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            );
-          })}
-        </fieldset>
+        {Array.from({ length: SHOWCASE_SLOT_COUNT }, (_, index) => (
+          <input
+            key={`${index}-${showcaseSlots[index] ?? ""}`}
+            type="hidden"
+            name={`showcaseSlot${index + 1}`}
+            defaultValue={showcaseSlots[index] ?? ""}
+          />
+        ))}
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -116,6 +108,19 @@ export function ProfileSettingsForm({
             className="size-4 rounded border-border accent-[var(--brand)]"
           />
           {t("isPublic")}
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="muteAmbiance"
+            value="true"
+            defaultChecked={muteAmbiance}
+            className="mt-0.5 size-4 rounded border-border accent-[var(--brand)]"
+          />
+          <span>
+            {t("muteAmbiance")}
+            <span className="mt-0.5 block text-xs text-muted">{t("muteAmbianceHint")}</span>
+          </span>
         </label>
         {profileState.message && !profileState.ok && (
           <p className="text-sm text-red-300" role="alert">

@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
+import { DiscordBanner } from "@/components/layout/discord-banner";
 import { RouteLoader } from "@/components/layout/route-loader";
 import { googleSansFlex } from "@/app/fonts/google-sans-flex";
 import { lexend } from "@/app/fonts/lexend";
@@ -46,11 +47,13 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html
       lang={locale}
+      suppressHydrationWarning
       className={`${lexend.variable} ${googleSansFlex.variable} ${geistMono.variable} h-full bg-background antialiased`}
     >
       <body className="relative flex min-h-full flex-col bg-background text-foreground">
         <NextIntlClientProvider messages={clientMessages}>
-          {children}
+          <DiscordBanner />
+          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
           <Suspense fallback={null}>
             <RouteLoader />
           </Suspense>

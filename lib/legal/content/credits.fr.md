@@ -1,6 +1,6 @@
 ## Les sources des cartes
 
-Les cartes du jeu s’appuient sur des données et des images ouvertes. Cette page nomme chaque source et sa licence. Aucun lien n’est donné carte par carte : l’attribution vaut pour l’ensemble du catalogue.
+Les cartes du jeu s’appuient sur des données et des images ouvertes. Cette page nomme chaque source et sa licence. Sur la fiche de la carte, une illustration Pixabay affiche un crédit vers Pixabay et sa licence ; une photo Wikimedia Commons affiche l’auteur, la licence CC BY-SA et Commons.
 
 ## Wikipédia
 
@@ -12,4 +12,8 @@ Le nom scientifique de chaque espèce et son statut de conservation de l’UICN 
 
 ## Pixabay
 
-Les photographies des animaux viennent de [Pixabay](https://pixabay.com/) et sont utilisées selon la [licence de contenu de Pixabay](https://pixabay.com/fr/service/license-summary/) (Pixabay Content License). Nous les avons redimensionnées et converties au format WebP pour le jeu.
+La plupart des photographies des animaux viennent de [Pixabay](https://pixabay.com/) et sont utilisées selon la [licence de contenu de Pixabay](https://pixabay.com/fr/service/license-summary/) (Pixabay Content License). Sur la fiche de la carte, le crédit indique Pixabay, un lien vers cette licence, et la mention que l’image a été adaptée au format WebP. Nous les avons redimensionnées et converties au format WebP pour le jeu.
+
+## Wikimedia Commons
+
+Certaines photographies viennent de [Wikimedia Commons](https://commons.wikimedia.org/) et sont utilisées sous licence [Creative Commons Attribution – Partage dans les mêmes conditions 4.0 (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/). Sur la fiche de la carte, le crédit indique l’auteur (lien vers la page du fichier sur Commons), un lien vers cette licence, Wikimedia Commons, et la mention que l’image a été adaptée au format WebP. Nous avons recadré, redimensionné et converti ces photos au format WebP. Si vous réutilisez une telle illustration, vous devez citer l’auteur et la partager dans les mêmes conditions.

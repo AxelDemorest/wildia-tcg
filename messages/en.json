@@ -38,7 +38,7 @@
     "feature_boosters_title": "Boosters to open",
     "feature_boosters_description": "Spend your coins on 5-card packs and reveal the cards one by one.",
     "feature_farm_title": "Passive farming",
-    "feature_farm_description": "Your species keep earning coins, for up to 3 hours away.",
+    "feature_farm_description": "Your species keep earning coins, for up to 3 hours away. A more productive collection can unlock farm paliers and slow that gain.",
     "feature_binder_title": "A binder to sort",
     "feature_binder_description": "Find all your cards, sorted by rarity, name or quantity.",
     "feature_profile_title": "Player profile",
@@ -55,7 +55,7 @@
     "faq_rarity_q": "How do rarities work?",
     "faq_rarity_a": "There are six rarities, from common to mythic. They come from each species’ conservation status on the IUCN Red List: a least-concern species is common, a critically endangered one is legendary, and a species extinct in the wild is mythic.",
     "faq_farm_q": "How does coin farming work?",
-    "faq_farm_a": "Every species you own earns coins continuously, and the higher its rarity, the more it earns. Extra copies do not farm. Earnings build for up to 3 hours away, then stop until your next visit.",
+    "faq_farm_a": "Every species you own earns coins continuously, and the higher its rarity, the more it earns. Extra copies do not farm. Earnings build for up to 3 hours away, then stop until your next visit. A more productive collection can unlock farm paliers and slow that gain.",
     "faq_duplicates_q": "What are duplicates for?",
     "faq_duplicates_a": "Each extra copy of a card raises the quantity shown in your binder. A duplicate does not farm: only the first copy of the species earns coins.",
     "faq_fairness_q": "Are the draws fair?",
@@ -83,12 +83,24 @@
     "statsBoostersToday": "Boosters opened today",
     "statsPlayers": "Registered players",
     "statsSpecies": "Species in the catalog",
+    "discordBanner": {
+      "message": "To hear about every update, join the official Discord server.",
+      "cta": "Join",
+      "dismiss": "Dismiss the banner"
+    },
     "mainNavLabel": "Main navigation",
     "faq": "FAQ",
     "rules": "How to play",
     "language": "Language",
     "notifications": "Notifications",
     "close": "Close",
+    "ambiance": {
+      "label": "Background ambiance",
+      "play": "Play ambiance",
+      "pause": "Pause ambiance",
+      "volume": "Ambiance volume",
+      "hide": "Hide the player"
+    },
     "notificationsMenu": {
       "tabs": {
         "all": "All",
@@ -191,14 +203,28 @@
   },
   "Catalog": {
     "title": "Card catalog",
-    "subtitle": "Browse every animal card. Filter by rarity to plan your collection.",
+    "subtitle": "Browse every animal card. Search for a species or filter by rarity to plan your collection.",
+    "searchLabel": "Search for a card",
+    "searchPlaceholder": "Name, scientific name…",
     "filterLabel": "Rarity",
     "filterAll": "All",
     "loadingFilters": "Loading filters…",
     "emptyTitle": "No cards found",
-    "emptyBody": "Try another filter or run the development seed.",
+    "emptyBody": "Try another name or another filter.",
+    "paginationLabel": "Catalog pagination",
+    "paginationPrev": "Previous page",
+    "paginationNext": "Next page",
+    "paginationStatus": "Page {page} of {pageCount}",
     "errorLoad": "Could not load the catalog.",
     "backToCatalog": "Back to catalog",
+    "photoCredit": {
+      "photo": "Photo:",
+      "license": "CC BY-SA 4.0",
+      "source": "Wikimedia Commons",
+      "adaptedWebp": "Image converted to WebP format",
+      "pixabay": "Pixabay",
+      "pixabayLicense": "Pixabay Content License"
+    },
     "cardBack": "WILDIA card back",
     "ownedBadge": "In your collection · ×{count}",
     "notOwnedHint": "You don't own this card yet. Farm coins or open boosters.",
@@ -287,7 +313,9 @@
     "paginationLabel": "Binder pagination",
     "paginationPrev": "Previous page",
     "paginationNext": "Next page",
-    "paginationStatus": "Page {page} of {pageCount}"
+    "paginationStatus": "Page {page} of {pageCount}",
+    "rarityFarmTitle": "Farm by rarity",
+    "rarityFarmRate": "{rate} / h"
   },
   "Boosters": {
     "title": "Boosters",
@@ -323,6 +351,7 @@
     },
     "packKicker": "Booster",
     "explainer": {
+      "toggle": "How it works",
       "rotation": {
         "title": "A rotating shop",
         "body": "When the timer runs out, a new selection of boosters arrives for everyone at the same time."
@@ -374,7 +403,9 @@
       "booster_unavailable": "This booster is no longer available.",
       "daily_open_limit": "You have already opened 10 boosters today. Come back tomorrow."
     },
-    "dailyOpens": "Openings left today: {remaining} / {limit}",
+    "dailyOpens": "Openings left today: <count>{remaining} / {limit}</count>",
+    "errorTitle": "Couldn’t open",
+    "errorClose": "Close",
     "reminder": "Coins have no monetary value and cannot be withdrawn. Opening a booster is a random draw and its result is final. See <link>Draw transparency</link>."
   },
   "DevGrants": {
@@ -432,7 +463,21 @@
     "showcaseHint": "Up to six owned cards, one per slot.",
     "showcaseSlot": "Slot {slot}",
     "featuredNone": "None",
+    "palierTag": {
+      "title": "Palier tag",
+      "none": "You do not have a palier yet.",
+      "noTag": "No tag",
+      "save": "Save tag",
+      "saving": "Saving…",
+      "saved": "Tag saved.",
+      "error": {
+        "invalid": "Invalid data.",
+        "failed": "The tag could not be saved. Try again."
+      }
+    },
     "isPublic": "Profile visible to everyone",
+    "muteAmbiance": "Mute ambiance on launch",
+    "muteAmbianceHint": "The background track and the player will not start when you open the site.",
     "save": "Save",
     "saving": "Saving…",
     "saved": "Profile saved.",
@@ -475,7 +520,26 @@
       "title": "Showcase",
       "subtitle": "Up to six species featured on this profile.",
       "emptySlot": "Empty slot",
-      "edit": "Edit showcase"
+      "edit": "Edit showcase",
+      "editTitle": "Edit showcase",
+      "editDescription": "Choose the slot to change, then a card from your binder.",
+      "pickTitle": "Choose a card for slot {slot}",
+      "pickDescription": "Search for a card, then click it to place it.",
+      "slotLabel": "Slot {slot}",
+      "close": "Close",
+      "backToSlots": "Back to slots",
+      "searchLabel": "Search for a card",
+      "searchPlaceholder": "Search for a card",
+      "filterAll": "All",
+      "clearSlot": "Clear slot",
+      "noCards": "No cards match.",
+      "chooseCard": "Place {name} in this slot",
+      "error": {
+        "invalid": "Invalid input.",
+        "showcase_not_owned": "You must own this card.",
+        "showcase_failed": "The showcase could not be saved. Try again.",
+        "failed": "The showcase could not be saved. Try again."
+      }
     },
     "stats": {
       "title": "Statistics",
@@ -535,6 +599,7 @@
       "intro": "These values are not versioned: at each visit they reflect the active booster definitions, and they can change without the effective date of this page changing.",
       "slotsPerOffer": "A shop offer has {count, plural, one {# slot} other {# slots}}.",
       "slotShare": "{share} of the slots",
+      "rarityMax": "at most {count}",
       "failed": "The current values could not be loaded. Try again in a moment."
     }
   },
@@ -697,7 +762,7 @@
     },
     "cards": {
       "title": "Card art",
-      "subtitle": "Search for a card, then re-centre the art, replace the photo, or rename the card.",
+      "subtitle": "Search for a card, then re-centre the art, replace the photo, credit Wikimedia Commons, or rename the card.",
       "search": "Search for a card",
       "searchSubmit": "Search",
       "searchHint": "Type a name, a scientific name or an identifier to show matching cards.",
@@ -712,17 +777,29 @@
       "error": "Could not save.",
       "noImage": "This card has no illustration yet. Add a photo below.",
       "replaceTitle": "Replace the image",
-      "replaceHelp": "JPEG, PNG or WebP. The photo is converted to WebP; the previous file is removed from storage.",
+      "replaceHelp": "JPEG, PNG or WebP, 20 MB at most. The photo is converted to WebP; the previous file is removed from storage.",
       "file": "New image",
       "replace": "Replace",
       "replaced": "Image replaced",
       "invalidType": "Choose a JPEG, PNG or WebP image.",
-      "tooLarge": "The image is larger than 5 MB.",
+      "tooLarge": "The image is larger than 20 MB.",
       "renameTitle": "Rename the card",
       "nameFr": "French name",
       "nameEn": "English name",
       "rename": "Rename",
-      "renamed": "Name saved"
+      "renamed": "Name saved",
+      "creditTitle": "Photo credit",
+      "wikimedia": "Wikimedia Commons",
+      "author": "Photo author",
+      "sourceUrl": "Image link (Commons)",
+      "creditSave": "Save the credit",
+      "creditSaved": "Credit saved",
+      "photo": "Photo:",
+      "license": "CC BY-SA 4.0",
+      "source": "Wikimedia Commons",
+      "adaptedWebp": "Image converted to WebP format",
+      "pixabay": "Pixabay",
+      "pixabayLicense": "Pixabay Content License"
     },
     "contest": {
       "title": "Launch contest",
@@ -862,14 +939,47 @@
           "restoreText": "The number of slots per offer will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
         }
       },
+      "paliers": {
+        "title": "Farm paliers",
+        "intro": "Each palier has a collection-debit threshold, a factor and a name in each language. Thresholds must stay strictly increasing, and each factor cannot exceed the previous palier’s factor.",
+        "cardTitle": "Palier {id}",
+        "threshold": "Threshold (coins / hour)",
+        "factor": "Factor",
+        "nameFr": "French name",
+        "nameEn": "English name",
+        "outOfRange": "The threshold must be a strictly increasing integer, and the factor a number between 0 and 1, less than or equal to the previous palier’s factor.",
+        "tooPrecise": "Use at most two decimals for the factor.",
+        "fields": {
+          "threshold_coins_per_hour": {
+            "historyLabel": "Palier {id} · threshold",
+            "restoreText": "The threshold of palier {id} will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+          },
+          "factor": {
+            "historyLabel": "Palier {id} · factor",
+            "restoreText": "The factor of palier {id} will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies the next time each player’s coins are calculated and will be added to the history."
+          },
+          "name_fr": {
+            "historyLabel": "Palier {id} · French name",
+            "restoreText": "The French name of palier {id} will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away and will be added to the history."
+          },
+          "name_en": {
+            "historyLabel": "Palier {id} · English name",
+            "restoreText": "The English name of palier {id} will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away and will be added to the history."
+          }
+        }
+      },
       "boosters": {
         "title": "Boosters",
-        "intro": "Odds are relative: a rarity at 55 out of a total of 100 comes up 55 times in 100.",
+        "intro": "Odds apply to the rarity, not to each card: a rarity at 55 out of a total of 100 comes up 55 times in 100, then a card of that rarity is drawn at random. An optional ceiling limits how many cards of that rarity a booster can hold.",
         "slotShare": "{share} of the slots",
         "chances": "Odds by rarity",
+        "max": "Max",
+        "maxEmpty": "∞",
         "chancesTotal": "Total odds: {total}",
         "chanceOutOfRange": "Each weight must be a number from 0 to 1,000 (use a dot or comma for decimals, up to 4 fractional digits).",
+        "maxOutOfRange": "Each ceiling must be a whole number from 0 to 10, or empty for no ceiling.",
         "noPositiveChance": "At least one rarity must have odds above 0.",
+        "maxTooLow": "The ceilings of rarities with odds must be enough to fill the booster.",
         "noAvailableBooster": "At least one booster must stay active, with a shop weight above 0.",
         "fields": {
           "cost_coins": {
@@ -921,6 +1031,32 @@
               "historyLabel": "{booster} · Mythic odds",
               "restoreText": "The Mythic odds of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
             }
+          },
+          "rarity_max": {
+            "common": {
+              "historyLabel": "{booster} · Common max",
+              "restoreText": "The Common ceiling of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "uncommon": {
+              "historyLabel": "{booster} · Uncommon max",
+              "restoreText": "The Uncommon ceiling of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "rare": {
+              "historyLabel": "{booster} · Rare max",
+              "restoreText": "The Rare ceiling of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "epic": {
+              "historyLabel": "{booster} · Epic max",
+              "restoreText": "The Epic ceiling of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "legendary": {
+              "historyLabel": "{booster} · Legendary max",
+              "restoreText": "The Legendary ceiling of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            },
+            "mythic": {
+              "historyLabel": "{booster} · Mythic max",
+              "restoreText": "The Mythic ceiling of the {booster} booster will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+            }
           }
         }
       },
@@ -939,7 +1075,8 @@
         "deletedAuthor": "Deleted account",
         "empty": "No change recorded yet.",
         "yes": "Yes",
-        "no": "No"
+        "no": "No",
+        "unlimited": "Unlimited"
       },
       "restoreDialog": {
         "title": "Restore this value?",
@@ -1034,7 +1171,7 @@
       },
       "coins": {
         "title": "Coins",
-        "body": "Coins are spent to open boosters. Your species earn them by farming, for up to 3 hours away. You can open 10 boosters a day.",
+        "body": "Coins are spent to open boosters. Your species earn them by farming, for up to 3 hours away. A more productive collection can unlock farm paliers and slow that gain. You can open 10 boosters a day.",
         "guestTitle": "Coins",
         "guestBody": "Coins are spent to open boosters. Create an account to receive some, then farm with the cards in your binder."
       },
@@ -1046,7 +1183,7 @@
       },
       "farm": {
         "title": "Farming",
-        "body": "Each species earns coins over time, for up to 3 hours away. The gain is credited on your next visit.",
+        "body": "Each species earns coins over time, for up to 3 hours away. The gain is credited on your next visit. A more productive collection can unlock farm paliers and slow that gain.",
         "guestTitle": "Farming",
         "guestBody": "A player's species earn coins over time, for up to 3 hours away. That farm is what pays for new openings."
       },

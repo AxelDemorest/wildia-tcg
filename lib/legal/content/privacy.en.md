@@ -27,7 +27,7 @@ We do not measure the audience of the site, we show no advertising and we set no
 
 ## What other players see
 
-If your profile is public, any visitor sees your display name, your bio, your banner, your showcase cards and your binder. Your e-mail address is never shown to other players. Your referral is shown to nobody: not the referrer to the referred player, not the reverse, and not other visitors; a referrer only sees how many of the players they referred are waiting for their reward and how many received it, without knowing who they are. If you make your profile private, only you can see these items.
+If your profile is public, any visitor sees your display name, your palier tag if you chose one, your bio, your banner, your showcase cards and your binder. Your e-mail address is never shown to other players. Your referral is shown to nobody: not the referrer to the referred player, not the reverse, and not other visitors; a referrer only sees how many of the players they referred are waiting for their reward and how many received it, without knowing who they are. If you make your profile private, only you can see these items.
 
 The avatar taken from Google or Discord is shown in the header of the site: your browser loads it through our site, using an image resizing service (`/_next/image`).
 

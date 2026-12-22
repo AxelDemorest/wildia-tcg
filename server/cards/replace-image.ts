@@ -2,7 +2,11 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import type { CardArtUpload } from "@/lib/admin/replace-card-image";
-import { isSafeCardArtStoragePath, replacementCardArtPath } from "@/lib/cards/card-art-file";
+import {
+  cardArtWebpFitsBucket,
+  isSafeCardArtStoragePath,
+  replacementCardArtPath,
+} from "@/lib/cards/card-art-file";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { encodeCardArtWebp } from "@/server/cards/encode-card-art";
 
@@ -41,6 +45,10 @@ export async function replaceCardImage(cardId: string, file: CardArtUpload): Pro
   } catch (error) {
     console.error(`Card image replace: WebP conversion failed for ${cardId}.`, error);
     throw error;
+  }
+  if (!cardArtWebpFitsBucket(webp.byteLength)) {
+    console.error(`Card image replace: WebP for ${cardId} is ${webp.byteLength} bytes.`);
+    throw new Error("webp_too_large");
   }
 
   const uploaded = await supabase.storage.from(BUCKET).upload(nextPath, webp, {

@@ -2,6 +2,7 @@ import "server-only";
 
 import { updateProfileInputSchema, type UpdateProfileInput } from "@/lib/profiles/profile-form";
 import { createClient } from "@/lib/supabase/server";
+import { setOwnMuteAmbiance } from "@/server/profiles/ambiance";
 import { setShowcaseSlots } from "@/server/profiles/showcase";
 
 async function userOwnsCard(userId: string, cardId: string): Promise<boolean> {
@@ -48,4 +49,5 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
   }
 
   await setShowcaseSlots(userId, parsed.showcaseSlots);
+  await setOwnMuteAmbiance(userId, parsed.muteAmbiance);
 }

@@ -31,7 +31,7 @@ export default async function MaintenancePage({ params }: Props) {
   const t = await getTranslations("Maintenance");
 
   return (
-    <main className="flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-background px-6">
+    <main className="flex min-h-0 w-full flex-1 flex-col items-center justify-center overflow-hidden bg-background px-6">
       <div className="flex flex-col items-center text-center">
         <div className="flex items-center justify-center gap-1 [--logo-h:clamp(2.75rem,7dvh,4rem)]">
           <BrandLogo

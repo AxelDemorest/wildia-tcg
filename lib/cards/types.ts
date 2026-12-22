@@ -28,6 +28,12 @@ export type CardRow = {
   /** Focal point of the art in percent (0–100); 50/50 is centred. */
   image_focus_x: number;
   image_focus_y: number;
+  /** True when the photo comes from Wikimedia Commons and must show a CC BY-SA credit. */
+  image_from_wikimedia: boolean;
+  /** Photographer named on the credit line; null when the photo is not from Commons. */
+  image_author: string | null;
+  /** Commons file page URL; the author name links here when the credit is shown. */
+  image_source_url: string | null;
   farm_rate_base: number;
   stats: CardStats;
   /**
@@ -40,6 +46,10 @@ export type CardRow = {
 export type CatalogCard = CardRow & {
   name: string;
   description: string;
+  /** French name, when the catalogue loaded both translations for search. */
+  nameFr?: string;
+  /** English name, when the catalogue loaded both translations for search. */
+  nameEn?: string;
 };
 
 /** Catalogue card as the illustrations admin page searches and edits it: both locale names. */

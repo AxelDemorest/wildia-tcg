@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CardReportDialog } from "@/components/cards/card-report-dialog";
 import { IucnBadge } from "@/components/cards/iucn-badge";
 import { RarityBadge } from "@/components/cards/rarity-badge";
+import { CardPhotoCredit } from "@/components/cards/card-photo-credit";
 import { TradingCard } from "@/components/cards/trading-card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
@@ -11,6 +12,7 @@ import { getRequestUser } from "@/server/auth/require-user";
 import { getCatalogCardBySlug } from "@/server/cards/queries";
 import { playerHasOpenCardReport } from "@/server/cards/reports";
 import { getUserCardQuantity } from "@/server/inventory/queries";
+import { PIXABAY_HOME_URL, pixabayLicenseUrl } from "@/lib/cards/wikimedia-credit";
 import { cardSeoDescription, cardSeoTitle } from "@/lib/seo/cards";
 import { knownLocaleOrDefault } from "@/i18n/routing";
 import { publicPageMetadata } from "@/server/seo/metadata";
@@ -62,6 +64,20 @@ export default async function CardDetailPage({ params }: Props) {
         <div className="grid gap-8 md:grid-cols-[minmax(0,280px)_1fr]">
           <div className="mx-auto w-full max-w-[280px] md:mx-0">
             <TradingCard card={card} priorityImage />
+            <CardPhotoCredit
+              card={card}
+              labels={{
+                photo: t("photoCredit.photo"),
+                license: t("photoCredit.license"),
+                source: t("photoCredit.source"),
+                adaptedWebp: t("photoCredit.adaptedWebp"),
+                pixabay: t("photoCredit.pixabay"),
+                pixabayLicense: t("photoCredit.pixabayLicense"),
+                pixabayHomeUrl: PIXABAY_HOME_URL,
+                pixabayLicenseUrl: pixabayLicenseUrl(locale),
+              }}
+              className="mt-2 text-center text-[11px] leading-4 text-muted"
+            />
           </div>
           <div className="space-y-5">
             <div>

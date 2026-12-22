@@ -32,6 +32,9 @@ export function SalonEntryRow({ entry, locale, anonymousName, pullLabels }: Prop
           <Link href={`/players/${entry.authorId}`} className="hover:underline">
             {name}
           </Link>
+          {entry.authorPalierTag ? (
+            <span className="ml-1.5 font-medium text-secondary">{entry.authorPalierTag}</span>
+          ) : null}
         </p>
         <p className="whitespace-pre-wrap break-words text-xs leading-snug text-muted">
           {entry.body}

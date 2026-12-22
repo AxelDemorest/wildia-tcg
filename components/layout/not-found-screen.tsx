@@ -16,7 +16,7 @@ type Props = {
  */
 export function NotFoundScreen({ homeHref, kicker, heading, body, back }: Props) {
   return (
-    <main className="flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-background px-6 py-12">
+    <main className="flex min-h-0 w-full flex-1 flex-col items-center justify-center overflow-hidden bg-background px-6 py-12">
       <div className="flex flex-col items-center text-center">
         <Link
           href={homeHref}
