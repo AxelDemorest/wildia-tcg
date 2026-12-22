@@ -30,7 +30,7 @@ Les règles sont dans `lib/ops/prod-error-alerts.ts` et testées dans `lib/ops/p
   - refus métier de nos fonctions (`P0001`) : `insufficient_balance`, `window_closed`, `slot_exhausted`, `booster_unavailable`, refus du salon (`empty`, `too_long`, `invalid_chars`, `rate_limited`), `unknown_code`, et la garde des identités (`identity refused: …`) ;
   - contraintes qu'une saisie de joueur peut heurter (`23505`, `23514`) : participation au concours en double, pseudo pris, vide, réservé ou trop long, signalement déjà ouvert ;
   - `25P02` (suite d'une autre erreur, signalée elle-même) et `57014` « due to user request » (un délai d'exécution dépassé alerte).
-- **API** : toute réponse 5xx ; sur `/rest/v1`, les 401, 403 et 404 (clé refusée, policy qui échoue, fonction ou table absente après un déploiement) ; sur `/storage/v1`, les 403. Les autres 4xx sont une erreur du joueur (mot de passe, limite d'e-mails, fichier trop gros), ou leur cause est une erreur Postgres déjà triée (400 et 409 de `/rest/v1`).
+- **API** : toute réponse 5xx (sur `/realtime/v1/websocket`, le chat du salon, à partir de 3 dans la fenêtre : le client se reconnecte seul après un échec isolé) ; sur `/rest/v1`, les 401, 403 et 404 (clé refusée, policy qui échoue, fonction ou table absente après un déploiement) ; sur `/storage/v1`, les 403. Les autres 4xx sont une erreur du joueur (mot de passe, limite d'e-mails, fichier trop gros), ou leur cause est une erreur Postgres déjà triée (400 et 409 de `/rest/v1`).
 
 Une erreur attendue qui alerte quand même : l'ajouter à `EXPECTED_REFUSALS` ou `EXPECTED_CONSTRAINTS` avec un test, par une PR.
 
