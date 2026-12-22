@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { CloseIcon, PauseIcon, PlayIcon } from "@/components/ui/icons";
+import { DISCORD_BANNER_DISMISSED_ATTR } from "@/lib/community/discord";
 
 const TRACK_SRC = "/audio/background_ambiance_wildia.MP3";
 const DEFAULT_VOLUME = 0.4;
@@ -44,6 +45,7 @@ export function AmbiancePlayer() {
   const hidden = useSyncExternalStore(subscribeHidden, readHidden, () => false);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
+  const [bannerOffset, setBannerOffset] = useState(0);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -122,6 +124,37 @@ export function AmbiancePlayer() {
     };
   }, [clientReady, hidden]);
 
+  useEffect(() => {
+    if (!clientReady || hidden) return;
+    const update = () => {
+      const banner = document.querySelector("[data-discord-banner]");
+      const visible =
+        banner instanceof HTMLElement &&
+        banner.getClientRects().length > 0 &&
+        !document.documentElement.hasAttribute(DISCORD_BANNER_DISMISSED_ATTR);
+      setBannerOffset(
+        visible ? Math.max(0, Math.round(banner.getBoundingClientRect().bottom)) : 0,
+      );
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const banner = document.querySelector("[data-discord-banner]");
+    const resizeObserver = new ResizeObserver(update);
+    if (banner instanceof HTMLElement) resizeObserver.observe(banner);
+    const mutationObserver = new MutationObserver(update);
+    mutationObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: [DISCORD_BANNER_DISMISSED_ATTR],
+    });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [clientReady, hidden]);
+
   function togglePlayback() {
     const audio = audioRef.current;
     if (!audio) return;
@@ -149,7 +182,10 @@ export function AmbiancePlayer() {
   if (!clientReady || hidden) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-2 z-50 flex justify-center px-3">
+    <div
+      className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-3"
+      style={{ top: `calc(0.5rem + ${bannerOffset}px)` }}
+    >
       <div
         className="pointer-events-auto flex items-center gap-2 rounded-full border border-border bg-background/90 px-2 py-1 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.8)] backdrop-blur-md"
         role="region"
