@@ -101,7 +101,10 @@ async function restoreBooster(
 
   // Checked like a typed value: a value set out of bounds in SQL is not put back.
   if (field !== "is_active") {
-    const parsed = parseBoosterValue(field, String(before));
+    const parsed = parseBoosterValue(
+      field,
+      field.startsWith("rarity_max.") ? before : String(before),
+    );
     if (!parsed.ok) return parsed;
   }
 

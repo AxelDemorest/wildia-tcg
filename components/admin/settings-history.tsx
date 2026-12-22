@@ -50,6 +50,7 @@ function outOfRangeMessage(field: BoosterField, refusals: BoosterRefusals): stri
   if (field === "cost_coins") return refusals.costCoins;
   if (field === "slots") return refusals.slots;
   if (field === "shop_weight") return refusals.shopWeight;
+  if (field.startsWith("rarity_max.")) return refusals.max;
   return refusals.chance;
 }
 
@@ -87,7 +88,8 @@ export async function SettingsHistory({
   const strong = (chunks: React.ReactNode) => (
     <strong className="font-semibold text-admin-ink">{chunks}</strong>
   );
-  const formatValue = (value: number | boolean | string) => {
+  const formatValue = (value: number | boolean | string | null) => {
+    if (value === null) return t("history.unlimited");
     if (typeof value === "boolean") return t(value ? "history.yes" : "history.no");
     if (typeof value === "string") return value;
     return formatCount(value, locale);
@@ -164,6 +166,7 @@ export async function SettingsHistory({
           out_of_range: outOfRangeMessage(field, boosterRefusals),
           no_available_booster: boosterRefusals.noAvailableBooster,
           no_positive_chance: boosterRefusals.noPositiveChance,
+          rarity_max_too_low: boosterRefusals.maxTooLow,
         },
       },
     };

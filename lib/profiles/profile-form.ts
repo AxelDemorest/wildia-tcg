@@ -46,6 +46,7 @@ const uuidOrEmpty = z.string().uuid().or(z.literal(""));
 export const updateProfileInputSchema = z.object({
   bio: z.string().max(BIO_MAX).optional().nullable(),
   isPublic: z.boolean(),
+  muteAmbiance: z.boolean(),
   displayName: displayNameSchema.optional().nullable(),
   showcaseSlots: z.array(z.string().uuid().nullable()).length(SHOWCASE_SLOT_COUNT),
 });
@@ -55,6 +56,7 @@ export type UpdateProfileInput = z.infer<typeof updateProfileInputSchema>;
 const formSchema = z.object({
   bio: z.string().trim().max(BIO_MAX),
   isPublic: z.boolean(),
+  muteAmbiance: z.boolean(),
   // Blank means no pseudo: only a filled name is held to the display name rule.
   displayName: z
     .string()
@@ -84,12 +86,13 @@ export function parseProfileForm(form: FormLike): UpdateProfileInput | null {
   const parsed = formSchema.safeParse({
     bio: text(form, "bio"),
     isPublic: form.get("isPublic") === "true",
+    muteAmbiance: form.get("muteAmbiance") === "true",
     displayName: text(form, "displayName"),
     showcaseSlots: readShowcaseSlots(form),
   });
   if (!parsed.success) return null;
 
-  const { bio, isPublic, displayName, showcaseSlots } = parsed.data;
+  const { bio, isPublic, muteAmbiance, displayName, showcaseSlots } = parsed.data;
   const normalizedSlots: ShowcaseSlotSelection = showcaseSlots.map((cardId) => cardId || null);
 
   const showcaseCheck = validateShowcaseSlotSelection(normalizedSlots);
@@ -98,6 +101,7 @@ export function parseProfileForm(form: FormLike): UpdateProfileInput | null {
   return {
     bio: bio || null,
     isPublic,
+    muteAmbiance,
     displayName: displayName || null,
     showcaseSlots: normalizedSlots,
   };

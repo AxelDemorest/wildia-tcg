@@ -185,7 +185,7 @@ _Avoid_: Badge, titre, flair, label (comme nom métier)
 ## Boosters
 
 **Définition de booster** :
-Modèle de pack : prix en pièces, nombre de cartes tirées par ouverture, et répartition de probabilité entre les raretés du jeu (paramétrage produit, non figé dans le glossaire).
+Modèle de pack : prix en pièces, nombre de cartes tirées par ouverture, chances par rareté (la chance porte sur la rareté, puis une carte de cette rareté est tirée au hasard) et plafond optionnel de cartes par rareté dans un pack.
 _Avoid_: SKU, template (en conversation métier)
 
 **Ouverture** :
@@ -283,7 +283,7 @@ Crédit d’un nombre entier de pièces à un compte joueur par le **super admin
 _Avoid_: Ajustement (sans précision), don, cadeau
 
 **Paramètres du jeu** :
-Réglages qui valent pour tous les joueurs (multiplicateur global du farm, **paliers de farm**, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
+Réglages qui valent pour tous les joueurs (multiplicateur global du farm, **paliers de farm**, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté, plafond de cartes par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
 _Avoid_: Config, settings (libellé métier), réglages admin
 
 **Mode coming soon** :
@@ -315,7 +315,7 @@ Liste des documents juridiques du site (mentions légales, politique de confiden
 _Avoid_: Footer légal, CGU (pour l’ensemble), disclaimer
 
 **Transparence des tirages** :
-Texte fixe sur la boutique boosters (fenêtre boutique, emplacements, épuisement, pièces) complété, pour chaque définition de booster active, de son prix en pièces, du nombre de cartes par ouverture, des chances par rareté et de sa part des emplacements boutique ; ces valeurs sont toujours égales aux paramètres du jeu en vigueur.
+Texte fixe sur la boutique boosters (fenêtre boutique, emplacements, épuisement, pièces) complété, pour chaque définition de booster active, de son prix en pièces, du nombre de cartes par ouverture, des chances par rareté, des plafonds de cartes par rareté s’ils sont posés, et de sa part des emplacements boutique ; ces valeurs sont toujours égales aux paramètres du jeu en vigueur.
 _Avoid_: Taux de drop, loot table
 
 **Politique de confidentialité concours** :

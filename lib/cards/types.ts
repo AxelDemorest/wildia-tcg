@@ -46,6 +46,10 @@ export type CardRow = {
 export type CatalogCard = CardRow & {
   name: string;
   description: string;
+  /** French name, when the catalogue loaded both translations for search. */
+  nameFr?: string;
+  /** English name, when the catalogue loaded both translations for search. */
+  nameEn?: string;
 };
 
 /** Catalogue card as the illustrations admin page searches and edits it: both locale names. */

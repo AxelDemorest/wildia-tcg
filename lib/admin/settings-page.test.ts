@@ -44,6 +44,7 @@ const boosters = [
     shopWeight: 70,
     isActive: true,
     rarityWeights: { common: 70, uncommon: 20, rare: 8, epic: 2, legendary: 0, mythic: 0 },
+    rarityMax: { common: null, uncommon: null, rare: null, epic: null, legendary: null, mythic: null },
   },
   {
     slug: "premium",
@@ -52,6 +53,7 @@ const boosters = [
     shopWeight: 30,
     isActive: false,
     rarityWeights: { common: 0, uncommon: 40, rare: 40, epic: 15, legendary: 5, mythic: 0 },
+    rarityMax: { common: null, uncommon: null, rare: 1, epic: null, legendary: null, mythic: null },
   },
 ];
 

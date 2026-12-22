@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { ComingSoonStaffBanner } from "@/components/layout/coming-soon-staff-banner";
 import { PseudoBanner } from "@/components/layout/pseudo-banner";
+import { SiteAmbiance } from "@/components/layout/site-ambiance";
 import { SiteChat } from "@/components/layout/site-chat";
 import { SiteChatColumn } from "@/components/layout/site-chat-column";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -22,6 +23,9 @@ export default async function SiteLayout({ children, params }: Props) {
 
   return (
     <TutorialRoot>
+      <Suspense fallback={null}>
+        <SiteAmbiance />
+      </Suspense>
       <Suspense fallback={<SiteStatsBarShell />}>
         <SiteStatsBar />
       </Suspense>

@@ -68,10 +68,7 @@ async function snapshotBoosters() {
   const entries = await Promise.all(
     PRODUCT_BOOSTER_SLUGS.map(async (slug) => [slug, await boosterBySlug(slug)] as const),
   );
-  return Object.fromEntries(entries) as Record<
-    (typeof PRODUCT_BOOSTER_SLUGS)[number],
-    BoosterSnapshot
-  >;
+  return Object.fromEntries(entries) as Record<(typeof PRODUCT_BOOSTER_SLUGS)[number], BoosterSnapshot>;
 }
 
 async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<void> {
@@ -81,6 +78,7 @@ async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<vo
     shopWeight: values.shopWeight,
     isActive: values.isActive,
     rarityWeights: values.rarityWeights,
+    rarityMax: values.rarityMax,
   });
 }
 
@@ -456,7 +454,7 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
     ).toBeVisible({ timeout: 20_000 });
     await expect(
       page.getByText(
-        "Les chances sont relatives : une rareté à 55 sur un total de 100 sort 55 fois sur 100.",
+        "Les chances s’appliquent à la rareté, pas à chaque carte : une rareté à 55 sur un total de 100 sort 55 fois sur 100, puis une carte de cette rareté est tirée au hasard. Un plafond optionnel limite le nombre de cartes de cette rareté dans un booster.",
       ),
     ).toBeVisible();
     for (const name of ["Standard", "Premium", "Élite", "Prestige", "Apex", "Relique"]) {

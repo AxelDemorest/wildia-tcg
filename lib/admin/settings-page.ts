@@ -19,9 +19,9 @@ export type SettingChangeRecord = {
   target: string;
   /** The value of a booster définition or palier; null for an economy_config or site_settings value. */
   field: BoosterField | PalierField | null;
-  /** JSON scalars: a number, a boolean, or a palier name. */
-  old_value: number | boolean | string;
-  new_value: number | boolean | string;
+  /** JSON scalars: a number, a boolean, a palier name, or null for an unlimited rarity ceiling. */
+  old_value: number | boolean | string | null;
+  new_value: number | boolean | string | null;
   /** Null once the author's account is deleted. */
   author_id: string | null;
   changed_at: string;
@@ -45,8 +45,8 @@ export type LoadSettingsDeps = {
 export type SettingChangeAuthor = { kind: "member"; name: string | null } | { kind: "deleted" };
 
 /**
- * What a change of the history is about: a setting, one value of a booster définition, a
- * réglage du site, or one value of a farm palier.
+ * What a change of the history is about: a setting, one value of a booster définition, or a
+ * réglage du site.
  */
 type SettingChangeSubject =
   | { setting: EditableSetting }
@@ -57,8 +57,8 @@ type SettingChangeSubject =
 /** A change of the history, as the page shows it. */
 export type SettingChange = SettingChangeSubject & {
   id: number;
-  before: number | boolean | string;
-  after: number | boolean | string;
+  before: number | boolean | string | null;
+  after: number | boolean | string | null;
   author: SettingChangeAuthor;
   /** ISO date, written for the locale by the page. */
   changedAt: string;

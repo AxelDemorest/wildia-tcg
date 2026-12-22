@@ -74,7 +74,7 @@ async function playerFarmingOneCoinPerSecond(): Promise<Player> {
 }
 
 /** 1 coin/s is 3 600 coins/hour, above every seeded palier: factor of Biologiste. */
-const TOP_PALIER_FACTOR = 0.56;
+const TOP_PALIER_FACTOR = 0.5;
 
 describe("farm (sync_user_economy)", () => {
   it("credits floor(Σ rate of owned species × farm seconds × multiplier) and logs how", async () => {
@@ -349,5 +349,70 @@ describe("rarity draw (pick_weighted_rarity)", () => {
 
   it("falls back to common when no rarity has a weight", () => {
     expect(drawMany({}, 20)).toEqual({ common: 20 });
+  });
+});
+
+describe("rarity draw (pick_booster_rarities)", () => {
+  function drawPacks(
+    weights: Record<string, number>,
+    max: Record<string, number>,
+    slots: number,
+    times: number,
+  ): string[][] {
+    const rows = sql<{ rarities: string[] }>(
+      `select to_jsonb(private.pick_booster_rarities(
+         '${JSON.stringify(weights)}'::jsonb,
+         '${JSON.stringify(max)}'::jsonb,
+         ${slots}
+       )) as rarities
+       from generate_series(1, ${times})`,
+    );
+    return rows.map((row) => row.rarities);
+  }
+
+  it("never draws more cards of a rarity than its ceiling when another rarity can fill", () => {
+    const packs = drawPacks({ common: 1, rare: 1 }, { rare: 1 }, 5, 80);
+
+    expect(packs.every((pack) => pack.length === 5)).toBe(true);
+    expect(packs.every((pack) => pack.filter((rarity) => rarity === "rare").length <= 1)).toBe(true);
+    expect(packs.some((pack) => pack.includes("rare"))).toBe(true);
+    expect(packs.some((pack) => pack.includes("common"))).toBe(true);
+  });
+
+  it("keeps drawing a rarity when it is the only weighted one, even past its ceiling", () => {
+    const packs = drawPacks({ rare: 1 }, { rare: 1 }, 5, 20);
+
+    expect(packs.every((pack) => pack.every((rarity) => rarity === "rare"))).toBe(true);
+  });
+});
+
+describe("rarity then card (open_booster_pack)", () => {
+  it("draws only the weighted rarity, however many cards of another rarity exist", async () => {
+    const player = await createPlayer();
+    await setPlayerBalance(player.id, 1000);
+    await createCard("common");
+    await createCard("rare");
+    await createCard("rare");
+    await createCard("rare");
+    const boosterId = await createBooster({ common: 1 }, 100, true, 5);
+
+    const { data, error } = await open(player, boosterId);
+
+    expect(error).toBeNull();
+    expect(data!.cards.every((card) => card.rarity === "common")).toBe(true);
+  });
+
+  it("does not draw more cards of a rarity than the booster's ceiling", async () => {
+    const player = await createPlayer();
+    await setPlayerBalance(player.id, 1000);
+    await createCard("common");
+    await createCard("rare");
+    const boosterId = await createBooster({ common: 1, rare: 1 }, 100, true, 5, 0, { rare: 1 });
+
+    const { data, error } = await open(player, boosterId);
+
+    expect(error).toBeNull();
+    expect(data!.cards.filter((card) => card.rarity === "rare").length).toBeLessThanOrEqual(1);
+    expect(data!.cards).toHaveLength(5);
   });
 });

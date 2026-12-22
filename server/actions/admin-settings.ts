@@ -49,6 +49,7 @@ export async function saveBooster(
       shopWeight: formData.get("shopWeight"),
       isActive: formData.has("isActive"),
       rarityWeights: byRarity((rarity) => formData.get(`rarityWeights.${rarity}`)),
+      rarityMax: byRarity((rarity) => formData.get(`rarityMax.${rarity}`)),
     },
     { getSession, writeBooster, refresh },
   );

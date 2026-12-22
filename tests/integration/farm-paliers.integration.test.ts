@@ -60,30 +60,30 @@ describe("seeded farm paliers", () => {
       {
         id: 1,
         threshold_coins_per_hour: 250,
-        factor: 0.95,
+        factor: 0.92,
         name_fr: "Naturaliste",
         name_en: "Naturalist",
       },
       {
         id: 2,
         threshold_coins_per_hour: 550,
-        factor: 0.9,
+        factor: 0.85,
         name_fr: "Zoologiste",
         name_en: "Zoologist",
       },
       {
         id: 3,
         threshold_coins_per_hour: 1000,
-        factor: 0.83,
+        factor: 0.75,
         name_fr: "Écologue",
         name_en: "Ecologist",
       },
-      { id: 4, threshold_coins_per_hour: 1600, factor: 0.75, name_fr: "Vigie", name_en: "Lookout" },
-      { id: 5, threshold_coins_per_hour: 2400, factor: 0.66, name_fr: "Guide", name_en: "Guide" },
+      { id: 4, threshold_coins_per_hour: 1200, factor: 0.63, name_fr: "Vigie", name_en: "Lookout" },
+      { id: 5, threshold_coins_per_hour: 1600, factor: 0.52, name_fr: "Guide", name_en: "Guide" },
       {
         id: 6,
-        threshold_coins_per_hour: 3300,
-        factor: 0.56,
+        threshold_coins_per_hour: 2400,
+        factor: 0.5,
         name_fr: "Biologiste",
         name_en: "Biologist",
       },
@@ -122,9 +122,9 @@ describe("farm paliers (sync_user_economy)", () => {
     const player = await playerWithHourlyDebit(1000);
     await setAwayFor(player.id, 3600);
     const result = await sync(player);
-    expect(result.accrued).toBe(Math.floor((1000 / 3600) * result.delta_seconds * 0.83));
+    expect(result.accrued).toBe(Math.floor((1000 / 3600) * result.delta_seconds * 0.75));
     const [row] = await ledgerOf(player.id, "farm_accrual");
-    expect(row.metadata).toMatchObject({ palier_factor: 0.83 });
+    expect(row.metadata).toMatchObject({ palier_factor: 0.75 });
   });
 
   it("drops the palier factor as soon as debit falls below the threshold", async () => {
@@ -152,7 +152,7 @@ describe("farm paliers (sync_user_economy)", () => {
       await setAwayFor(player.id, 3600);
       await sync(player);
       const [row] = await ledgerOf(player.id, "farm_accrual");
-      expect(row.metadata).toMatchObject({ palier_factor: 0.95, multiplier: 2 });
+      expect(row.metadata).toMatchObject({ palier_factor: 0.92, multiplier: 2 });
     } finally {
       await admin
         .from("economy_config")
@@ -162,10 +162,10 @@ describe("farm paliers (sync_user_economy)", () => {
   });
 
   it("applies the current palier factor to the whole lazy interval, capped at 3 hours", async () => {
-    const player = await playerWithHourlyDebit(3300);
+    const player = await playerWithHourlyDebit(2400);
     await setAwayFor(player.id, 4 * 3600);
     const result = await sync(player);
-    expect(result.accrued).toBe(Math.floor((3300 / 3600) * 3 * 3600 * 0.56));
+    expect(result.accrued).toBe(Math.floor((2400 / 3600) * 3 * 3600 * 0.5));
   });
 });
 
@@ -226,7 +226,7 @@ describe("admin_set_farm_palier", () => {
     expect(restore.error).toBeNull();
     expect((await paliers())[0]).toMatchObject({
       threshold_coins_per_hour: 250,
-      factor: 0.95,
+      factor: 0.92,
     });
   });
 
@@ -236,7 +236,7 @@ describe("admin_set_farm_palier", () => {
     const { error } = await admin.rpc("admin_set_farm_palier", {
       p_id: 2,
       p_threshold: 250,
-      p_factor: 0.9,
+      p_factor: 0.85,
       p_name_fr: "Zoologiste",
       p_name_en: "Zoologist",
       p_author_id: author.id,
@@ -268,7 +268,7 @@ describe("admin_set_farm_palier", () => {
     const { error } = await admin.rpc("admin_set_farm_palier", {
       p_id: 1,
       p_threshold: 400,
-      p_factor: 0.95,
+      p_factor: 0.92,
       p_name_fr: "Naturaliste",
       p_name_en: "Naturalist",
       p_author_id: author.id,
@@ -285,7 +285,7 @@ describe("admin_set_farm_palier", () => {
     await admin.rpc("admin_set_farm_palier", {
       p_id: 1,
       p_threshold: 250,
-      p_factor: 0.95,
+      p_factor: 0.92,
       p_name_fr: "Naturaliste",
       p_name_en: "Naturalist",
       p_author_id: author.id,

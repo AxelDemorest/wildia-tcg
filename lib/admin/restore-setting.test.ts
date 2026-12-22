@@ -144,6 +144,16 @@ describe("runRestoreSetting", () => {
       { id: 43, booster: { slug: "premium", field: "rarity_weights.epic" }, before: 0.5 },
       { rarity_weights: { epic: 0.5 } },
     ],
+    [
+      "one rarity's ceiling",
+      { id: 43, booster: { slug: "premium", field: "rarity_max.rare" }, before: 1 },
+      { rarity_max: { rare: 1 } },
+    ],
+    [
+      "an unlimited rarity ceiling",
+      { id: 43, booster: { slug: "premium", field: "rarity_max.mythic" }, before: null },
+      { rarity_max: { mythic: null } },
+    ],
   ] as [string, ChangeToRestore, Record<string, unknown>][])(
     "writes only the booster field of a row about %s, pointing at that row, then refreshes",
     async (_name, row, changes) => {
@@ -169,6 +179,7 @@ describe("runRestoreSetting", () => {
     ["a price of 0", "cost_coins", 0],
     ["a shop weight of 1001", "shop_weight", 1001],
     ["a Rare chance of 1001", "rarity_weights.rare", 1001],
+    ["a Rare ceiling of 11", "rarity_max.rare", 11],
   ] as [string, BoosterField, number][])(
     "refuses a booster row whose Avant is %s as out of range, writing nothing",
     async (_name, field, before) => {
@@ -247,7 +258,7 @@ describe("runRestoreSetting on a palier row", () => {
     expect(d.writePalier).toHaveBeenCalledWith({
       id: 1,
       thresholdCoinsPerHour: 250,
-      factor: 0.95,
+      factor: 0.92,
       nameFr: "Naturaliste",
       nameEn: "Naturalist",
       authorId: "user-1",

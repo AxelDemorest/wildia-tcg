@@ -71,6 +71,8 @@ function mapCard(row: CardQueryRow, locale: string): CatalogCard | null {
     obtainable: row.obtainable,
     name: translation.name,
     description: translation.description,
+    nameFr: row.card_translations.find((t) => t.locale === "fr")?.name ?? translation.name,
+    nameEn: row.card_translations.find((t) => t.locale === "en")?.name ?? translation.name,
   };
 }
 

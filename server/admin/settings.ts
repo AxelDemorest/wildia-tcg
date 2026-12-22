@@ -74,7 +74,7 @@ function readBoosters(): Promise<BoosterSettings[]> {
   return logged("reading the boosters", async () => {
     const { data, error } = await createServiceClient()
       .from("booster_definitions")
-      .select("slug, cost_coins, slots, shop_weight, is_active, rarity_weights")
+      .select("slug, cost_coins, slots, shop_weight, is_active, rarity_weights, rarity_max")
       .order("sort_order")
       .order("id");
     if (error) throw new Error(error.message);
@@ -189,7 +189,7 @@ export function readChange(id: number): Promise<ChangeToRestore | null> {
       scope: string;
       target: string;
       field: string | null;
-      /** A number, a boolean, or a palier name. */
+      /** A number, a boolean, a palier name, or null for an unlimited rarity ceiling. */
       old_value: BoosterValue | string;
     };
     if (scope === "booster_definition" && isBoosterField(field)) {

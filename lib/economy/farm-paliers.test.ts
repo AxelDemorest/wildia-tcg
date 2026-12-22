@@ -33,17 +33,17 @@ describe("held paliers", () => {
   it("holds every palier whose threshold is reached, including skipped ones", () => {
     const held = heldPaliers(1000, DEFAULT_FARM_PALIERS);
     expect(held.map((palier) => palier.id)).toEqual([1, 2, 3]);
-    expect(palierFactor(1000, DEFAULT_FARM_PALIERS)).toBe(0.83);
+    expect(palierFactor(1000, DEFAULT_FARM_PALIERS)).toBe(0.75);
   });
 
   it("holds a palier at the exact threshold", () => {
     expect(heldPaliers(250, DEFAULT_FARM_PALIERS).map((palier) => palier.id)).toEqual([1]);
-    expect(palierFactor(250, DEFAULT_FARM_PALIERS)).toBe(0.95);
+    expect(palierFactor(250, DEFAULT_FARM_PALIERS)).toBe(0.92);
   });
 
   it("drops a palier as soon as debit falls below its threshold", () => {
     expect(heldPaliers(549, DEFAULT_FARM_PALIERS).map((palier) => palier.id)).toEqual([1]);
-    expect(palierFactor(549, DEFAULT_FARM_PALIERS)).toBe(0.95);
+    expect(palierFactor(549, DEFAULT_FARM_PALIERS)).toBe(0.92);
   });
 
   it("does not keep a palier just because it was once reached", () => {
@@ -52,15 +52,15 @@ describe("held paliers", () => {
   });
 
   it("uses only the highest held palier's factor, without stacking", () => {
-    expect(palierFactor(3300, DEFAULT_FARM_PALIERS)).toBe(0.56);
-    expect(0.95 * 0.9 * 0.83 * 0.75 * 0.66 * 0.56).not.toBe(0.56);
+    expect(palierFactor(2400, DEFAULT_FARM_PALIERS)).toBe(0.5);
+    expect(0.92 * 0.85 * 0.75 * 0.63 * 0.52 * 0.5).not.toBe(0.5);
   });
 
   it("does not move paliers when the global farm multiplier changes", () => {
     const debit = collectionDebitPerHour(0.1);
     expect(heldPaliers(debit, DEFAULT_FARM_PALIERS).map((palier) => palier.id)).toEqual([1]);
     expect(computeFarmAccrual(0.1, 3600, 2, palierFactor(debit, DEFAULT_FARM_PALIERS))).toBe(
-      Math.floor(0.1 * 3600 * 2 * 0.95),
+      Math.floor(0.1 * 3600 * 2 * 0.92),
     );
   });
 });
@@ -78,7 +78,7 @@ describe("farm credit with palier factor", () => {
     const before = computeFarmAccrual(249 / 3600, 3600, 1, palierFactor(249, DEFAULT_FARM_PALIERS));
     const after = computeFarmAccrual(250 / 3600, 3600, 1, palierFactor(250, DEFAULT_FARM_PALIERS));
     expect(before).toBe(249);
-    expect(after).toBe(Math.floor(250 * 0.95));
+    expect(after).toBe(Math.floor(250 * 0.92));
     expect(after).toBeLessThan(before);
   });
 });
@@ -89,22 +89,32 @@ describe("seeded paliers", () => {
       {
         id: 1,
         thresholdCoinsPerHour: 250,
-        factor: 0.95,
+        factor: 0.92,
         nameFr: "Naturaliste",
         nameEn: "Naturalist",
       },
-      { id: 2, thresholdCoinsPerHour: 550, factor: 0.9, nameFr: "Zoologiste", nameEn: "Zoologist" },
-      { id: 3, thresholdCoinsPerHour: 1000, factor: 0.83, nameFr: "Écologue", nameEn: "Ecologist" },
-      { id: 4, thresholdCoinsPerHour: 1600, factor: 0.75, nameFr: "Vigie", nameEn: "Lookout" },
-      { id: 5, thresholdCoinsPerHour: 2400, factor: 0.66, nameFr: "Guide", nameEn: "Guide" },
+      { id: 2, thresholdCoinsPerHour: 550, factor: 0.85, nameFr: "Zoologiste", nameEn: "Zoologist" },
+      { id: 3, thresholdCoinsPerHour: 1000, factor: 0.75, nameFr: "Écologue", nameEn: "Ecologist" },
+      { id: 4, thresholdCoinsPerHour: 1200, factor: 0.63, nameFr: "Vigie", nameEn: "Lookout" },
+      { id: 5, thresholdCoinsPerHour: 1600, factor: 0.52, nameFr: "Guide", nameEn: "Guide" },
       {
         id: 6,
-        thresholdCoinsPerHour: 3300,
-        factor: 0.56,
+        thresholdCoinsPerHour: 2400,
+        factor: 0.5,
         nameFr: "Biologiste",
         nameEn: "Biologist",
       },
     ]);
+  });
+
+  it("keeps the last factor at least 0.50 and never lowers credit at a threshold", () => {
+    expect(DEFAULT_FARM_PALIERS.at(-1)?.factor).toBeGreaterThanOrEqual(0.5);
+    const credits = DEFAULT_FARM_PALIERS.map(
+      (palier) => palier.thresholdCoinsPerHour * palier.factor,
+    );
+    for (let index = 1; index < credits.length; index += 1) {
+      expect(credits[index]).toBeGreaterThanOrEqual(credits[index - 1]!);
+    }
   });
 });
 

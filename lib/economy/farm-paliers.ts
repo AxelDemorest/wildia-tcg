@@ -11,12 +11,12 @@ export type FarmPalier = {
 
 /** Seeded table of a fresh install; the super administrateur may retune it afterwards. */
 export const DEFAULT_FARM_PALIERS: readonly FarmPalier[] = [
-  { id: 1, thresholdCoinsPerHour: 250, factor: 0.95, nameFr: "Naturaliste", nameEn: "Naturalist" },
-  { id: 2, thresholdCoinsPerHour: 550, factor: 0.9, nameFr: "Zoologiste", nameEn: "Zoologist" },
-  { id: 3, thresholdCoinsPerHour: 1000, factor: 0.83, nameFr: "Écologue", nameEn: "Ecologist" },
-  { id: 4, thresholdCoinsPerHour: 1600, factor: 0.75, nameFr: "Vigie", nameEn: "Lookout" },
-  { id: 5, thresholdCoinsPerHour: 2400, factor: 0.66, nameFr: "Guide", nameEn: "Guide" },
-  { id: 6, thresholdCoinsPerHour: 3300, factor: 0.56, nameFr: "Biologiste", nameEn: "Biologist" },
+  { id: 1, thresholdCoinsPerHour: 250, factor: 0.92, nameFr: "Naturaliste", nameEn: "Naturalist" },
+  { id: 2, thresholdCoinsPerHour: 550, factor: 0.85, nameFr: "Zoologiste", nameEn: "Zoologist" },
+  { id: 3, thresholdCoinsPerHour: 1000, factor: 0.75, nameFr: "Écologue", nameEn: "Ecologist" },
+  { id: 4, thresholdCoinsPerHour: 1200, factor: 0.63, nameFr: "Vigie", nameEn: "Lookout" },
+  { id: 5, thresholdCoinsPerHour: 1600, factor: 0.52, nameFr: "Guide", nameEn: "Guide" },
+  { id: 6, thresholdCoinsPerHour: 2400, factor: 0.5, nameFr: "Biologiste", nameEn: "Biologist" },
 ];
 
 const SECONDS_PER_HOUR = 3600;

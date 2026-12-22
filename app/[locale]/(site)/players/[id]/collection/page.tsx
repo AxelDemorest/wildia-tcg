@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogFilters } from "@/components/cards/catalog-filters";
 import { CollectionEconomyBanner } from "@/components/collection/collection-economy-banner";
 import { CollectionPagination } from "@/components/collection/collection-pagination";
+import { CollectionRarityFarm } from "@/components/collection/collection-rarity-farm";
 import { CollectionSort } from "@/components/collection/collection-sort";
 import { TradingCard } from "@/components/cards/trading-card";
 import { Surface } from "@/components/ui/surface";
@@ -95,7 +96,9 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
         <h2 className="text-2xl font-extrabold uppercase tracking-tight text-foreground">
           {isOwn ? t("title") : palierTag ? `${visitorTitle} · ${palierTag}` : visitorTitle}
         </h2>
-        <p className="text-sm text-muted">{isOwn ? t("subtitle") : t("subtitleVisitor")}</p>
+        <p className="text-sm text-muted">
+          {isOwn ? t("subtitle") : t("subtitleVisitor")}
+        </p>
       </header>
 
       {isOwn && (
@@ -111,9 +114,7 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
           <p className="text-lg font-medium text-foreground">
             {isOwn ? t("emptyTitle") : t("emptyTitleVisitor")}
           </p>
-          <p className="mt-2 text-sm text-muted">
-            {isOwn ? t("emptyBody") : t("emptyBodyVisitor")}
-          </p>
+          <p className="mt-2 text-sm text-muted">{isOwn ? t("emptyBody") : t("emptyBodyVisitor")}</p>
           {isOwn && (
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
@@ -138,6 +139,7 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
               <CatalogFilters counts={countByRarity(cards)} />
               <CollectionSort />
             </Suspense>
+            {isOwn && <CollectionRarityFarm />}
           </aside>
           {visible.length === 0 ? (
             <Surface className="min-w-0 flex-1 p-10 text-center">

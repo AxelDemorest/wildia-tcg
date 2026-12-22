@@ -80,6 +80,8 @@ export default async function AdminSettingsPage({ params }: Props) {
     slots: t("boosters.fields.slots.label"),
     shopWeight: t("boosters.fields.shop_weight.label"),
     chances: t("boosters.chances"),
+    max: t("boosters.max"),
+    maxEmpty: t("boosters.maxEmpty"),
     rarities: byRarity((rarity) => tRarity(rarity)),
   };
   const boosterRefusals: BoosterRefusals = {
@@ -87,7 +89,9 @@ export default async function AdminSettingsPage({ params }: Props) {
     slots: t("boosters.fields.slots.outOfRange"),
     shopWeight: t("boosters.fields.shop_weight.outOfRange"),
     chance: t("boosters.chanceOutOfRange"),
+    max: t("boosters.maxOutOfRange"),
     noPositiveChance: t("boosters.noPositiveChance"),
+    maxTooLow: t("boosters.maxTooLow"),
     noAvailableBooster: t("boosters.noAvailableBooster"),
   };
   // Like each card's total and chance shares, from the saved values: they follow "Enregistrer".

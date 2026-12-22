@@ -9,6 +9,7 @@ const boosters = [
     shopWeight: 70,
     isActive: true,
     rarityWeights: { common: 55, uncommon: 28, rare: 12, epic: 4, legendary: 1, mythic: 0 },
+    rarityMax: { common: null, uncommon: null, rare: null, epic: null, legendary: null, mythic: null },
   },
 ];
 

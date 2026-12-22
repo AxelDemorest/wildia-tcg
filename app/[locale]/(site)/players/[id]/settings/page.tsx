@@ -9,8 +9,10 @@ import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { showcaseSlotsFromRows } from "@/lib/profiles/showcase";
 import { getUser } from "@/server/auth/require-user";
 import { listUserCollection } from "@/server/inventory/queries";
+import { getOwnMuteAmbiance } from "@/server/profiles/ambiance";
 import { getOwnProfile } from "@/server/profiles/queries";
 import { listShowcaseSlots } from "@/server/profiles/showcase";
+import { getProfileShowcaseView } from "@/server/profiles/showcase-page";
 import { getOwnPalierChoice } from "@/server/paliers/queries";
 import { Link } from "@/i18n/navigation";
 
@@ -29,6 +31,8 @@ export default async function PlayerSettingsPage({ params }: Props) {
   const profile = await getOwnProfile(id);
   const ownedCards = await listUserCollection(id, locale, "name");
   const showcaseRows = await listShowcaseSlots(id);
+  const showcaseViews = await getProfileShowcaseView(id, locale);
+  const muteAmbiance = await getOwnMuteAmbiance(id);
   const palierChoice = await getOwnPalierChoice(id, knownLocaleOrDefault(locale));
 
   return (
@@ -57,7 +61,9 @@ export default async function PlayerSettingsPage({ params }: Props) {
         displayName={profile?.display_name ?? null}
         bio={profile?.bio ?? null}
         isPublic={profile?.is_public ?? true}
+        muteAmbiance={muteAmbiance}
         showcaseSlots={showcaseSlotsFromRows(showcaseRows)}
+        showcaseViews={showcaseViews}
         ownedCards={ownedCards}
       />
 
