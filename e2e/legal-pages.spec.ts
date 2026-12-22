@@ -171,6 +171,8 @@ const footerLocales = [
     // The privacy policy's own date (advantage codes), written out so that the bump is pinned:
     // the other documents keep the footer's date above.
     privacyEffective: "En vigueur au 18 décembre 2026",
+    // Draw transparency's own date (slower farm, CYR-147), pinned the same way.
+    drawTransparencyEffective: "En vigueur au 21 décembre 2026",
     links: [
       { slug: "legal-notice", name: "Mentions légales", title: "Mentions légales" },
       { slug: "privacy", name: "Confidentialité", title: "Politique de confidentialité" },
@@ -188,6 +190,7 @@ const footerLocales = [
     heading: "Legal",
     effective: "Effective December 1, 2026",
     privacyEffective: "Effective December 18, 2026",
+    drawTransparencyEffective: "Effective December 21, 2026",
     links: [
       { slug: "legal-notice", name: "Legal notice", title: "Legal notice" },
       { slug: "privacy", name: "Privacy", title: "Privacy policy" },
@@ -222,9 +225,13 @@ for (const footer of footerLocales) {
       const response = await page.goto(`${footer.prefix}/legal/${slug}`);
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(link.title);
-      const effective = slug === "privacy" ? footer.privacyEffective : footer.effective;
+      const ownDate: Record<string, string> = {
+        privacy: footer.privacyEffective,
+        "draw-transparency": footer.drawTransparencyEffective,
+      };
+      const effective = ownDate[slug] ?? footer.effective;
       await expect(page.getByRole("main").getByText(effective)).toBeVisible();
-      if (slug === "privacy") {
+      if (slug in ownDate) {
         await expect(page.getByRole("main").getByText(footer.effective)).toHaveCount(0);
       }
     }
