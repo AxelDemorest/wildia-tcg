@@ -19,6 +19,9 @@ type CardQueryRow = {
   image_path: string | null;
   image_focus_x: number;
   image_focus_y: number;
+  image_from_wikimedia: boolean;
+  image_author: string | null;
+  image_source_url: string | null;
   farm_rate_base: number;
   stats: CardStats;
   obtainable: boolean;
@@ -38,6 +41,9 @@ const CARD_COLUMNS = `
   image_path,
   image_focus_x,
   image_focus_y,
+  image_from_wikimedia,
+  image_author,
+  image_source_url,
   farm_rate_base,
   stats,
   obtainable,
@@ -57,11 +63,16 @@ function mapCard(row: CardQueryRow, locale: string): CatalogCard | null {
     image_path: row.image_path,
     image_focus_x: Number(row.image_focus_x),
     image_focus_y: Number(row.image_focus_y),
+    image_from_wikimedia: row.image_from_wikimedia === true,
+    image_author: row.image_author,
+    image_source_url: row.image_source_url,
     farm_rate_base: Number(row.farm_rate_base),
     stats: row.stats,
     obtainable: row.obtainable,
     name: translation.name,
     description: translation.description,
+    nameFr: row.card_translations.find((t) => t.locale === "fr")?.name ?? translation.name,
+    nameEn: row.card_translations.find((t) => t.locale === "en")?.name ?? translation.name,
   };
 }
 

@@ -1,8 +1,10 @@
 "use server";
 
-import type { SalonEntry } from "@/lib/chat/salon";
+import type { SalonEntry, SalonLocale } from "@/lib/chat/salon";
+import { salonLocaleSchema } from "@/lib/chat/salon";
 import { runSendSalonMessage, type SendSalonMessageOutcome } from "@/lib/chat/send";
 import { getUser } from "@/server/auth/require-user";
+import { listSalonEntries } from "@/server/chat/queries";
 import { sendSalonMessage } from "@/server/chat/send";
 
 type SendSalonMessageResult = SendSalonMessageOutcome<SalonEntry>;
@@ -26,4 +28,11 @@ export async function sendSalonMessageAction(
       logError: (error) => console.error("send_salon_message failed", error),
     },
   );
+}
+
+/** Latest salon entries with current palier tags, for the live feed catch-up. */
+export async function listSalonEntriesAction(locale: unknown): Promise<SalonEntry[]> {
+  const parsed = salonLocaleSchema.safeParse(locale);
+  if (!parsed.success) return [];
+  return listSalonEntries(parsed.data as SalonLocale);
 }

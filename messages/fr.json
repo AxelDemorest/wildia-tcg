@@ -38,7 +38,7 @@
     "feature_boosters_title": "Boosters à ouvrir",
     "feature_boosters_description": "Dépense tes pièces dans des packs de 5 cartes et révèle-les une par une.",
     "feature_farm_title": "Farm passif",
-    "feature_farm_description": "Tes espèces rapportent des pièces en continu, jusqu’à 3 heures d’absence.",
+    "feature_farm_description": "Tes espèces rapportent des pièces en continu, jusqu’à 3 heures d’absence. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
     "feature_binder_title": "Un classeur à trier",
     "feature_binder_description": "Retrouve toutes tes cartes, triées par rareté, par nom ou par quantité.",
     "feature_profile_title": "Profil joueur",
@@ -55,7 +55,7 @@
     "faq_rarity_q": "Comment fonctionnent les raretés ?",
     "faq_rarity_a": "Il existe six raretés, de commune à mythique. Elles sont déduites du statut de conservation de l’espèce selon la liste rouge de l’UICN : une espèce de préoccupation mineure est commune, une espèce en danger critique est légendaire, et une espèce éteinte à l’état sauvage est mythique.",
     "faq_farm_q": "Comment fonctionne le farm de pièces ?",
-    "faq_farm_a": "Chaque espèce que tu possèdes rapporte des pièces en continu, d’autant plus que sa rareté est élevée. Les copies en double ne farment pas. Le gain s’accumule jusqu’à 3 heures d’absence, puis s’arrête jusqu’à ta prochaine visite.",
+    "faq_farm_a": "Chaque espèce que tu possèdes rapporte des pièces en continu, d’autant plus que sa rareté est élevée. Les copies en double ne farment pas. Le gain s’accumule jusqu’à 3 heures d’absence, puis s’arrête jusqu’à ta prochaine visite. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
     "faq_duplicates_q": "À quoi servent les doublons ?",
     "faq_duplicates_a": "Chaque copie supplémentaire d’une carte augmente la quantité affichée dans ton classeur. Un doublon ne farme pas : seule la première copie de l’espèce rapporte des pièces.",
     "faq_fairness_q": "Les tirages sont-ils équitables ?",
@@ -89,6 +89,13 @@
     "language": "Langue",
     "notifications": "Notifications",
     "close": "Fermer",
+    "ambiance": {
+      "label": "Ambiance sonore",
+      "play": "Lire l’ambiance",
+      "pause": "Mettre l’ambiance en pause",
+      "volume": "Volume de l’ambiance",
+      "hide": "Masquer le lecteur"
+    },
     "notificationsMenu": {
       "tabs": {
         "all": "Toutes",
@@ -191,14 +198,28 @@
   },
   "Catalog": {
     "title": "Catalogue des cartes",
-    "subtitle": "Parcourez toutes les cartes animaux. Filtrez par rareté pour préparer votre collection.",
+    "subtitle": "Parcourez toutes les cartes animaux. Cherchez une espèce ou filtrez par rareté pour préparer votre collection.",
+    "searchLabel": "Rechercher une carte",
+    "searchPlaceholder": "Nom, nom scientifique…",
     "filterLabel": "Rareté",
     "filterAll": "Toutes",
     "loadingFilters": "Chargement des filtres…",
     "emptyTitle": "Aucune carte trouvée",
-    "emptyBody": "Essayez un autre filtre ou lancez le seed de développement.",
+    "emptyBody": "Essayez un autre nom ou un autre filtre.",
+    "paginationLabel": "Pagination du catalogue",
+    "paginationPrev": "Page précédente",
+    "paginationNext": "Page suivante",
+    "paginationStatus": "Page {page} sur {pageCount}",
     "errorLoad": "Impossible de charger le catalogue.",
     "backToCatalog": "Retour au catalogue",
+    "photoCredit": {
+      "photo": "Photo :",
+      "license": "CC BY-SA 4.0",
+      "source": "Wikimedia Commons",
+      "adaptedWebp": "Image adaptée en format WebP",
+      "pixabay": "Pixabay",
+      "pixabayLicense": "Licence Pixabay"
+    },
     "cardBack": "Dos de carte WILDIA",
     "ownedBadge": "Dans votre collection · ×{count}",
     "notOwnedHint": "Vous ne possédez pas encore cette carte. Farmez des pièces ou ouvrez des boosters.",
@@ -287,7 +308,9 @@
     "paginationLabel": "Pagination du classeur",
     "paginationPrev": "Page précédente",
     "paginationNext": "Page suivante",
-    "paginationStatus": "Page {page} sur {pageCount}"
+    "paginationStatus": "Page {page} sur {pageCount}",
+    "rarityFarmTitle": "Farm par rareté",
+    "rarityFarmRate": "{rate} / h"
   },
   "Boosters": {
     "title": "Boosters",
@@ -323,6 +346,7 @@
     },
     "packKicker": "Booster",
     "explainer": {
+      "toggle": "Comment ça marche",
       "rotation": {
         "title": "Une vitrine qui tourne",
         "body": "À la fin du chrono, une nouvelle sélection de boosters arrive pour tout le monde en même temps."
@@ -374,7 +398,9 @@
       "booster_unavailable": "Ce booster n’est plus disponible.",
       "daily_open_limit": "Vous avez déjà ouvert 10 boosters aujourd’hui. Revenez demain."
     },
-    "dailyOpens": "Ouvertures restantes aujourd’hui : {remaining} / {limit}",
+    "dailyOpens": "Ouvertures restantes aujourd’hui : <count>{remaining} / {limit}</count>",
+    "errorTitle": "Ouverture impossible",
+    "errorClose": "Fermer",
     "reminder": "Les pièces n’ont aucune valeur monétaire et ne donnent lieu à aucun retrait. L’ouverture d’un booster est un tirage aléatoire dont le résultat est définitif. Voir <link>Transparence des tirages</link>."
   },
   "DevGrants": {
@@ -432,7 +458,21 @@
     "showcaseHint": "Jusqu’à six cartes possédées, une par emplacement.",
     "showcaseSlot": "Emplacement {slot}",
     "featuredNone": "Aucune",
+    "palierTag": {
+      "title": "Tag de palier",
+      "none": "Vous n’avez pas encore de palier.",
+      "noTag": "Aucun tag",
+      "save": "Enregistrer le tag",
+      "saving": "Enregistrement…",
+      "saved": "Tag enregistré.",
+      "error": {
+        "invalid": "Données invalides.",
+        "failed": "Le tag n’a pas pu être enregistré. Réessayez."
+      }
+    },
     "isPublic": "Profil visible par tous",
+    "muteAmbiance": "Couper l’ambiance sonore au lancement",
+    "muteAmbianceHint": "La piste de fond et le lecteur ne se lancent plus quand vous ouvrez le site.",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "saved": "Profil enregistré.",
@@ -475,7 +515,26 @@
       "title": "Vitrine",
       "subtitle": "Jusqu’à six espèces mises en avant sur ce profil.",
       "emptySlot": "Emplacement vide",
-      "edit": "Modifier la vitrine"
+      "edit": "Modifier la vitrine",
+      "editTitle": "Modifier la vitrine",
+      "editDescription": "Choisissez l’emplacement à modifier, puis une carte de votre classeur.",
+      "pickTitle": "Choisir une carte pour l’emplacement {slot}",
+      "pickDescription": "Cherchez une carte, puis cliquez dessus pour la placer.",
+      "slotLabel": "Emplacement {slot}",
+      "close": "Fermer",
+      "backToSlots": "Retour aux emplacements",
+      "searchLabel": "Rechercher une carte",
+      "searchPlaceholder": "Rechercher une carte",
+      "filterAll": "Toutes",
+      "clearSlot": "Vider l’emplacement",
+      "noCards": "Aucune carte ne correspond.",
+      "chooseCard": "Placer {name} dans cet emplacement",
+      "error": {
+        "invalid": "Données invalides.",
+        "showcase_not_owned": "Vous devez posséder cette carte.",
+        "showcase_failed": "La vitrine n’a pas pu être enregistrée. Réessayez.",
+        "failed": "La vitrine n’a pas pu être enregistrée. Réessayez."
+      }
     },
     "stats": {
       "title": "Statistiques",
@@ -535,6 +594,7 @@
       "intro": "Ces valeurs ne sont pas versionnées : elles reflètent à chaque visite les définitions de booster actives, et peuvent changer sans que la date d’entrée en vigueur de cette page change.",
       "slotsPerOffer": "Une offre boutique compte {count, plural, one {# emplacement boutique} other {# emplacements boutique}}.",
       "slotShare": "{share} des emplacements",
+      "rarityMax": "au plus {count}",
       "failed": "Les valeurs en vigueur n’ont pas pu être chargées. Réessayez dans un instant."
     }
   },
@@ -697,7 +757,7 @@
     },
     "cards": {
       "title": "Illustrations",
-      "subtitle": "Cherche une carte, puis recentre l’illustration, remplace la photo ou renomme la carte.",
+      "subtitle": "Cherche une carte, puis recentre l’illustration, remplace la photo, crédite Wikimedia Commons ou renomme la carte.",
       "search": "Rechercher une carte",
       "searchSubmit": "Rechercher",
       "searchHint": "Tape un nom, un nom scientifique ou un identifiant pour afficher les cartes.",
@@ -712,17 +772,29 @@
       "error": "L’enregistrement a échoué.",
       "noImage": "Cette carte n’a pas encore d’illustration. Ajoute une photo ci-dessous.",
       "replaceTitle": "Remplacer l’image",
-      "replaceHelp": "JPEG, PNG ou WebP. La photo est convertie en WebP ; l’ancien fichier est retiré du stockage.",
+      "replaceHelp": "JPEG, PNG ou WebP, 20 Mo au plus. La photo est convertie en WebP ; l’ancien fichier est retiré du stockage.",
       "file": "Nouvelle image",
       "replace": "Remplacer",
       "replaced": "Image remplacée",
       "invalidType": "Choisis une image JPEG, PNG ou WebP.",
-      "tooLarge": "L’image dépasse 5 Mo.",
+      "tooLarge": "L’image dépasse 20 Mo.",
       "renameTitle": "Renommer la carte",
       "nameFr": "Nom français",
       "nameEn": "Nom anglais",
       "rename": "Renommer",
-      "renamed": "Nom enregistré"
+      "renamed": "Nom enregistré",
+      "creditTitle": "Crédit photo",
+      "wikimedia": "Wikimedia Commons",
+      "author": "Auteur de la photo",
+      "sourceUrl": "Lien vers l’image (Commons)",
+      "creditSave": "Enregistrer le crédit",
+      "creditSaved": "Crédit enregistré",
+      "photo": "Photo :",
+      "license": "CC BY-SA 4.0",
+      "source": "Wikimedia Commons",
+      "adaptedWebp": "Image adaptée en format WebP",
+      "pixabay": "Pixabay",
+      "pixabayLicense": "Licence Pixabay"
     },
     "contest": {
       "title": "Concours d'ouverture",
@@ -862,14 +934,47 @@
           "restoreText": "Le nombre d’emplacements par offre passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
         }
       },
+      "paliers": {
+        "title": "Paliers de farm",
+        "intro": "Chaque palier a un seuil de débit de collection, un facteur et un nom dans chaque langue. Les seuils doivent rester strictement croissants, et chaque facteur ne peut pas dépasser celui du palier précédent.",
+        "cardTitle": "Palier {id}",
+        "threshold": "Seuil (pièces / heure)",
+        "factor": "Facteur",
+        "nameFr": "Nom français",
+        "nameEn": "Nom anglais",
+        "outOfRange": "Le seuil doit être un entier strictement croissant, et le facteur un nombre entre 0 et 1, inférieur ou égal à celui du palier précédent.",
+        "tooPrecise": "Le facteur s’écrit avec deux décimales au plus.",
+        "fields": {
+          "threshold_coins_per_hour": {
+            "historyLabel": "Palier {id} · seuil",
+            "restoreText": "Le seuil du palier {id} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+          },
+          "factor": {
+            "historyLabel": "Palier {id} · facteur",
+            "restoreText": "Le facteur du palier {id} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique au prochain calcul de chaque joueur et sera ajouté à l’historique."
+          },
+          "name_fr": {
+            "historyLabel": "Palier {id} · nom français",
+            "restoreText": "Le nom français du palier {id} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite et sera ajouté à l’historique."
+          },
+          "name_en": {
+            "historyLabel": "Palier {id} · nom anglais",
+            "restoreText": "Le nom anglais du palier {id} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite et sera ajouté à l’historique."
+          }
+        }
+      },
       "boosters": {
         "title": "Boosters",
-        "intro": "Les chances sont relatives : une rareté à 55 sur un total de 100 sort 55 fois sur 100.",
+        "intro": "Les chances s’appliquent à la rareté, pas à chaque carte : une rareté à 55 sur un total de 100 sort 55 fois sur 100, puis une carte de cette rareté est tirée au hasard. Un plafond optionnel limite le nombre de cartes de cette rareté dans un booster.",
         "slotShare": "{share} des emplacements",
         "chances": "Chances par rareté",
+        "max": "Max",
+        "maxEmpty": "∞",
         "chancesTotal": "Total des chances : {total}",
         "chanceOutOfRange": "Chaque chance doit être un nombre compris entre 0 et 1 000 (point ou virgule pour les décimales, 4 chiffres max après la virgule).",
+        "maxOutOfRange": "Chaque plafond doit être un entier compris entre 0 et 10, ou vide pour aucun plafond.",
         "noPositiveChance": "Au moins une chance doit être supérieure à 0.",
+        "maxTooLow": "Les plafonds des raretés à chance positive doivent permettre de remplir le booster.",
         "noAvailableBooster": "Au moins un booster doit rester actif, avec un poids boutique supérieur à 0.",
         "fields": {
           "cost_coins": {
@@ -921,6 +1026,32 @@
               "historyLabel": "{booster} · chances Mythique",
               "restoreText": "Les chances Mythique du booster {booster} passeront de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
             }
+          },
+          "rarity_max": {
+            "common": {
+              "historyLabel": "{booster} · max Commune",
+              "restoreText": "Le plafond Commune du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "uncommon": {
+              "historyLabel": "{booster} · max Peu commune",
+              "restoreText": "Le plafond Peu commune du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "rare": {
+              "historyLabel": "{booster} · max Rare",
+              "restoreText": "Le plafond Rare du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "epic": {
+              "historyLabel": "{booster} · max Épique",
+              "restoreText": "Le plafond Épique du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "legendary": {
+              "historyLabel": "{booster} · max Légendaire",
+              "restoreText": "Le plafond Légendaire du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            },
+            "mythic": {
+              "historyLabel": "{booster} · max Mythique",
+              "restoreText": "Le plafond Mythique du booster {booster} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+            }
           }
         }
       },
@@ -939,7 +1070,8 @@
         "deletedAuthor": "Compte supprimé",
         "empty": "Aucun changement enregistré pour l’instant.",
         "yes": "Oui",
-        "no": "Non"
+        "no": "Non",
+        "unlimited": "Illimité"
       },
       "restoreDialog": {
         "title": "Restaurer cette valeur ?",
@@ -1034,7 +1166,7 @@
       },
       "coins": {
         "title": "Les pièces",
-        "body": "Les pièces servent à ouvrir des boosters. Tes espèces en rapportent en farmant, jusqu’à 3 heures d’absence. Tu peux ouvrir 10 boosters par jour.",
+        "body": "Les pièces servent à ouvrir des boosters. Tes espèces en rapportent en farmant, jusqu’à 3 heures d’absence. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain. Tu peux ouvrir 10 boosters par jour.",
         "guestTitle": "Les pièces",
         "guestBody": "Les pièces servent à ouvrir des boosters. Crée un compte pour en recevoir, puis farme avec les cartes de ton classeur."
       },
@@ -1046,7 +1178,7 @@
       },
       "farm": {
         "title": "Le farm",
-        "body": "Chaque espèce rapporte des pièces en continu, jusqu’à 3 heures d’absence. Le gain se crédite à ta prochaine visite.",
+        "body": "Chaque espèce rapporte des pièces en continu, jusqu’à 3 heures d’absence. Le gain se crédite à ta prochaine visite. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
         "guestTitle": "Le farm",
         "guestBody": "Les espèces d’un joueur rapportent des pièces en continu, jusqu’à 3 heures d’absence. C’est ce farm qui alimente les ouvertures."
       },

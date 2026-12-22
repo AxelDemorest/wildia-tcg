@@ -7,7 +7,9 @@ import { ProfileHubShell } from "@/components/profile/profile-hub-shell";
 import { resolveProfileHubView } from "@/lib/profiles/hub-access";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { getUser } from "@/server/auth/require-user";
+import { knownLocaleOrDefault } from "@/i18n/routing";
 import { getProfileCollectionStats } from "@/server/inventory/collection-stats";
+import { visiblePalierTagForProfile } from "@/server/paliers/queries";
 import { getProfileAccessRow, getPublicProfileForViewer } from "@/server/profiles/queries";
 
 type Props = {
@@ -36,10 +38,23 @@ export default async function PlayerHubLayout({ children, params }: Props) {
   }
 
   const isOwn = viewer?.id === profile.id;
-  const stats = await getProfileCollectionStats(profile.id, locale, { includeOpens: isOwn });
+  const [stats, palierTag] = await Promise.all([
+    getProfileCollectionStats(profile.id, locale, { includeOpens: isOwn }),
+    visiblePalierTagForProfile({
+      profileId: profile.id,
+      viewerId: viewer?.id ?? null,
+      locale: knownLocaleOrDefault(locale),
+    }),
+  ]);
 
   return (
-    <ProfileHubShell profile={profile} isOwn={isOwn} locale={locale} stats={stats}>
+    <ProfileHubShell
+      profile={profile}
+      isOwn={isOwn}
+      locale={locale}
+      stats={stats}
+      palierTag={palierTag}
+    >
       {children}
     </ProfileHubShell>
   );

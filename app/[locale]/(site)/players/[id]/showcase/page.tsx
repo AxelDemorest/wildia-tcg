@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { ProfileShowcaseGrid } from "@/components/profile/profile-showcase-grid";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { getUser } from "@/server/auth/require-user";
+import { listUserCollection } from "@/server/inventory/queries";
 import { getPublicProfileForViewer } from "@/server/profiles/queries";
 import { getProfileShowcaseView } from "@/server/profiles/showcase-page";
 
@@ -20,6 +21,9 @@ export default async function PlayerShowcasePage({ params }: Props) {
 
   const isOwn = viewer?.id === profile.id;
   const slots = await getProfileShowcaseView(profile.id, locale);
+  const ownedCards = isOwn ? await listUserCollection(profile.id, locale, "name") : [];
 
-  return <ProfileShowcaseGrid slots={slots} isOwn={isOwn} profileId={profile.id} />;
+  return (
+    <ProfileShowcaseGrid slots={slots} isOwn={isOwn} locale={locale} ownedCards={ownedCards} />
+  );
 }

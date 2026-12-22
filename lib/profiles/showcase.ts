@@ -29,6 +29,27 @@ export function showcaseSlotsFromRows(
   return Array.from({ length: SHOWCASE_SLOT_COUNT }, (_, index) => bySlot.get(index + 1) ?? null);
 }
 
+/**
+ * Puts `cardId` in `slot` (1..6). A card already shown in another slot swaps with the
+ * card currently in `slot`, so the same species never sits in two slots.
+ */
+export function assignShowcaseCard(
+  slots: ShowcaseSlotSelection,
+  slot: number,
+  cardId: string | null,
+): ShowcaseSlotSelection {
+  const next = [...slots];
+  const index = slot - 1;
+  if (cardId) {
+    const existing = next.findIndex((id) => id === cardId);
+    if (existing !== -1 && existing !== index) {
+      next[existing] = next[index] ?? null;
+    }
+  }
+  next[index] = cardId;
+  return next;
+}
+
 export function validateShowcaseSlotSelection(
   slots: readonly (string | null)[],
 ): { ok: true } | { ok: false; reason: "duplicate" | "invalid_length" } {

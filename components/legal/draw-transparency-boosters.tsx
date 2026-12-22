@@ -67,6 +67,9 @@ export async function DrawTransparencyBoosters({ locale }: Props) {
                     <dt className="text-white/85">{tRarity(rarity)}</dt>
                     <dd className="text-right font-medium tabular-nums text-foreground">
                       {formatChance(booster.rarityWeights[rarity], total, locale)}
+                      {booster.rarityMax[rarity] !== null
+                        ? ` · ${t("rarityMax", { count: booster.rarityMax[rarity] })}`
+                        : ""}
                     </dd>
                   </div>
                 ))}

@@ -20,11 +20,12 @@ export type BoosterWrite = {
 /** A booster card as the browser sends it: every value of the définition, as the form holds it. */
 export type BoosterForm = { slug: unknown } & BoosterCard<unknown>;
 
-const BOOSTER_RULES = ["no_available_booster", "no_positive_chance"] as const;
+const BOOSTER_RULES = ["no_available_booster", "no_positive_chance", "rarity_max_too_low"] as const;
 
 /**
  * A rule the database checks on every booster change: at least one booster the boutique can
- * offer (active, with a positive shop weight), and at least one positive chance per booster.
+ * offer (active, with a positive shop weight), at least one positive chance per booster, and
+ * rarity ceilings that can fill the pack.
  */
 export type BoosterRule = (typeof BOOSTER_RULES)[number];
 
@@ -70,13 +71,14 @@ export async function runSaveBooster(
   const parsed = parseBoosterCard(card);
   if (!parsed.ok) return { ok: false, error: "invalid_values", fields: parsed.fields };
 
-  const { costCoins, slots, shopWeight, isActive, rarityWeights } = parsed.values;
+  const { costCoins, slots, shopWeight, isActive, rarityWeights, rarityMax } = parsed.values;
   const changes: BoosterChanges = {
     cost_coins: costCoins,
     slots,
     shop_weight: shopWeight,
     is_active: isActive,
     rarity_weights: rarityWeights,
+    rarity_max: rarityMax,
   };
   return writeThenRefresh(
     () => deps.writeBooster({ slug, changes, authorId: session.id, restoredFrom: null }),

@@ -27,7 +27,7 @@ Nous ne mesurons pas l’audience du site, nous n’affichons pas de publicité 
 
 ## Ce que voient les autres joueurs
 
-Si votre profil est public, tout visiteur voit votre nom affiché, votre bio, votre bannière, vos cartes de vitrine et votre classeur. Votre adresse e-mail n’est jamais montrée aux autres joueurs. Votre parrainage n’est montré à personne : ni le parrain à son filleul, ni l’inverse, ni aux autres visiteurs ; un parrain voit seulement combien de ses filleuls attendent leur récompense et combien l’ont reçue, sans savoir qui ils sont. Si vous passez votre profil en privé, ces éléments ne sont plus visibles que de vous.
+Si votre profil est public, tout visiteur voit votre nom affiché, votre tag de palier s’il est choisi, votre bio, votre bannière, vos cartes de vitrine et votre classeur. Votre adresse e-mail n’est jamais montrée aux autres joueurs. Votre parrainage n’est montré à personne : ni le parrain à son filleul, ni l’inverse, ni aux autres visiteurs ; un parrain voit seulement combien de ses filleuls attendent leur récompense et combien l’ont reçue, sans savoir qui ils sont. Si vous passez votre profil en privé, ces éléments ne sont plus visibles que de vous.
 
 L’avatar repris de Google ou de Discord s’affiche dans l’en-tête du site : votre navigateur le charge par l’intermédiaire de notre site, grâce à un service de redimensionnement d’images (`/_next/image`).
 

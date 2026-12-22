@@ -2,18 +2,21 @@ import type { StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
 import brandLogo from "@/assets/brand/claws.png";
 import { TradingCard } from "@/components/cards/trading-card";
+import { ShowcaseEditor } from "@/components/profile/showcase-editor";
 import { Link } from "@/i18n/navigation";
+import type { CatalogCard } from "@/lib/cards/types";
 import { SHOWCASE_SLOT_COUNT, type ShowcaseSlotView } from "@/lib/profiles/showcase";
 
 type Props = {
   slots: ShowcaseSlotView[];
   isOwn: boolean;
-  profileId: string;
+  locale: string;
+  ownedCards: CatalogCard[];
 };
 
 const logo = brandLogo as StaticImageData;
 
-export async function ProfileShowcaseGrid({ slots, isOwn, profileId }: Props) {
+export async function ProfileShowcaseGrid({ slots, isOwn, locale, ownedCards }: Props) {
   const t = await getTranslations("Profile.showcase");
 
   return (
@@ -26,12 +29,7 @@ export async function ProfileShowcaseGrid({ slots, isOwn, profileId }: Props) {
           <p className="text-sm text-muted">{t("subtitle")}</p>
         </div>
         {isOwn && (
-          <Link
-            href={`/players/${profileId}/settings`}
-            className="text-sm font-semibold text-secondary transition hover:text-white"
-          >
-            {t("edit")}
-          </Link>
+          <ShowcaseEditor locale={locale} slots={slots} ownedCards={ownedCards} />
         )}
       </header>
 

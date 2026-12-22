@@ -198,6 +198,24 @@ describe("mergeSalonEntries", () => {
     expect(merged.map((e) => e.id)).toEqual(["a", "b"]);
   });
 
+  it("keeps a previously attached palier tag when the same id arrives without one", () => {
+    const tagged = { ...entry("a", at(1)), authorPalierTag: "Naturaliste" };
+    const raw = entry("a", at(1));
+
+    const merged = mergeSalonEntries([tagged], [raw]);
+
+    expect(merged[0]?.authorPalierTag).toBe("Naturaliste");
+  });
+
+  it("replaces a palier tag when the incoming entry carries the current one", () => {
+    const previous = { ...entry("a", at(1)), authorPalierTag: "Naturaliste" };
+    const current = { ...entry("a", at(1)), authorPalierTag: null };
+
+    const merged = mergeSalonEntries([previous], [current]);
+
+    expect(merged[0]?.authorPalierTag).toBeNull();
+  });
+
   it("keeps only the SALON_FEED_LIMIT most recent entries", () => {
     const current = Array.from({ length: SALON_FEED_LIMIT }, (_, i) => entry(`old-${i}`, at(i)));
     const incoming = [

@@ -50,6 +50,7 @@ async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<vo
     shopWeight: values.shopWeight,
     isActive: values.isActive,
     rarityWeights: values.rarityWeights,
+    rarityMax: values.rarityMax,
   });
 }
 

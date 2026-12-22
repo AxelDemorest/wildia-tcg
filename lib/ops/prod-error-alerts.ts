@@ -162,6 +162,24 @@ export function isAlertingApiError({ status, path }: ApiErrorRow): boolean {
   return false;
 }
 
+/** The websocket of the salon's live feed. */
+const WEBSOCKET_PATH = "/realtime/v1/websocket";
+/** Failed websocket openings (5xx) in a window from which they alert. */
+const MIN_WEBSOCKET_FAILURES = 3;
+
+/**
+ * The API answers of the window worth an alert. A websocket opening that fails once or twice is
+ * left out: the client reconnects by itself, and the feed then catches up on what it missed.
+ */
+export function alertingApiErrors(rows: ApiErrorRow[]): ApiErrorRow[] {
+  const alerting = rows.filter(isAlertingApiError);
+  const websocketFailures = alerting
+    .filter((row) => row.path === WEBSOCKET_PATH)
+    .reduce((total, row) => total + row.count, 0);
+  if (websocketFailures >= MIN_WEBSOCKET_FAILURES) return alerting;
+  return alerting.filter((row) => row.path !== WEBSOCKET_PATH);
+}
+
 /** What Discord receives: an embed, and the owners' role mention when a numeric role ID is set. */
 export type DiscordPayload = {
   content?: string;
@@ -266,7 +284,7 @@ export function buildAlert({
     (row) =>
       `\`${row.count} ×\` ${row.sqlstate} · ${clip(row.message.replaceAll("\n", " "), 160)} · ${lastSeenText(row.last_seen, window)}`,
   );
-  const apiLines = byCount(api.filter(isAlertingApiError)).map(
+  const apiLines = byCount(alertingApiErrors(api)).map(
     (row) =>
       `\`${row.count} ×\` ${row.status} ${row.method} ${clip(row.path, 120)} · ${lastSeenText(row.last_seen, window)}`,
   );

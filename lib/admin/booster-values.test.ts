@@ -16,7 +16,17 @@ type CardForm = {
   shopWeight: unknown;
   isActive: boolean;
   rarityWeights: Record<CardRarity, unknown>;
+  rarityMax: Record<CardRarity, unknown>;
 };
+
+const unlimited = {
+  common: "",
+  uncommon: "",
+  rare: "",
+  epic: "",
+  legendary: "",
+  mythic: "",
+} as const;
 
 const validCard: CardForm = {
   costCoins: "450",
@@ -31,6 +41,7 @@ const validCard: CardForm = {
     legendary: "5",
     mythic: "0",
   },
+  rarityMax: { ...unlimited },
 };
 
 function card(overrides: Partial<Omit<CardForm, "rarityWeights">> = {}) {
@@ -51,8 +62,80 @@ describe("parseBoosterCard", () => {
         shopWeight: 30,
         isActive: true,
         rarityWeights: { common: 35, uncommon: 30, rare: 20, epic: 10, legendary: 5, mythic: 0 },
+        rarityMax: {
+          common: null,
+          uncommon: null,
+          rare: null,
+          epic: null,
+          legendary: null,
+          mythic: null,
+        },
       },
     });
+  });
+
+  it("reads a rarity ceiling of 1 and leaves the others unlimited", () => {
+    const result = parseBoosterCard({
+      ...validCard,
+      rarityMax: { ...unlimited, rare: "1", common: "2" },
+    });
+
+    expect(result.ok && result.values.rarityMax).toEqual({
+      common: 2,
+      uncommon: null,
+      rare: 1,
+      epic: null,
+      legendary: null,
+      mythic: null,
+    });
+  });
+
+  it("refuses a rarity ceiling of 11 as out of range, naming that rarity only", () => {
+    expect(
+      parseBoosterCard({ ...validCard, rarityMax: { ...unlimited, rare: "11" } }),
+    ).toEqual({
+      ok: false,
+      fields: { rarityMax: { rare: "out_of_range" } },
+    });
+  });
+
+  it("refuses ceilings that cannot fill the booster", () => {
+    expect(
+      parseBoosterCard({
+        ...validCard,
+        slots: "5",
+        rarityWeights: {
+          common: "50",
+          uncommon: "50",
+          rare: "0",
+          epic: "0",
+          legendary: "0",
+          mythic: "0",
+        },
+        rarityMax: { ...unlimited, common: "2", uncommon: "1" },
+      }),
+    ).toEqual({
+      ok: false,
+      fields: { maxes: "too_low" },
+    });
+  });
+
+  it("accepts ceilings that fill the booster, ignoring a rarity at chance 0", () => {
+    const result = parseBoosterCard({
+      ...validCard,
+      slots: "5",
+      rarityWeights: {
+        common: "50",
+        uncommon: "50",
+        rare: "0",
+        epic: "0",
+        legendary: "0",
+        mythic: "0",
+      },
+      rarityMax: { ...unlimited, common: "3", uncommon: "2", rare: "0" },
+    });
+
+    expect(result.ok).toBe(true);
   });
 
   it.each([true, false])("reads the active switch as %s", (isActive) => {
@@ -195,6 +278,14 @@ describe("parseBoosterCard", () => {
           legendary: 0.1,
           mythic: 0.3,
         },
+        rarityMax: {
+          common: null,
+          uncommon: null,
+          rare: null,
+          epic: null,
+          legendary: null,
+          mythic: null,
+        },
       },
     });
   });
@@ -218,6 +309,35 @@ describe("boosterFromRow", () => {
       shopWeight: 70,
       isActive: true,
       rarityWeights: { common: 55, uncommon: 28, rare: 12, epic: 4, legendary: 1, mythic: 2 },
+      rarityMax: {
+        common: null,
+        uncommon: null,
+        rare: null,
+        epic: null,
+        legendary: null,
+        mythic: null,
+      },
+    });
+  });
+
+  it("reads a rarity ceiling listed on the row and leaves the others unlimited", () => {
+    const booster = boosterFromRow({
+      slug: "standard",
+      cost_coins: 150,
+      slots: 5,
+      shop_weight: 70,
+      is_active: true,
+      rarity_weights: { common: 55 },
+      rarity_max: { rare: 1, common: 4 },
+    });
+
+    expect(booster.rarityMax).toEqual({
+      common: 4,
+      uncommon: null,
+      rare: 1,
+      epic: null,
+      legendary: null,
+      mythic: null,
     });
   });
 
@@ -251,6 +371,8 @@ describe("boosterChange", () => {
     ["is_active", false, { is_active: false }],
     ["rarity_weights.common", 7, { rarity_weights: { common: 7 } }],
     ["rarity_weights.mythic", 3, { rarity_weights: { mythic: 3 } }],
+    ["rarity_max.rare", 1, { rarity_max: { rare: 1 } }],
+    ["rarity_max.mythic", null, { rarity_max: { mythic: null } }],
   ] as [BoosterField, BoosterValue, BoosterChanges][])(
     "sets %s to %j alone",
     (field, value, changes) => {
@@ -263,6 +385,7 @@ describe("boosterChange", () => {
     ["slots", false],
     ["shop_weight", true],
     ["rarity_weights.rare", false],
+    ["rarity_max.rare", false],
     ["is_active", 1],
   ] as [BoosterField, BoosterValue][])("has no change of %s to %j", (field, value) => {
     expect(boosterChange(field, value)).toBeNull();

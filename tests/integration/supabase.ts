@@ -508,6 +508,7 @@ export async function createBooster(
   isActive = true,
   slots = 5,
   shopWeight?: number,
+  rarityMax?: Record<string, number>,
 ): Promise<string> {
   const { data, error } = await admin
     .from("booster_definitions")
@@ -519,6 +520,7 @@ export async function createBooster(
       slots,
       // Omitted: the database default (1), so the booster is offered by the boutique.
       ...(shopWeight === undefined ? {} : { shop_weight: shopWeight }),
+      ...(rarityMax === undefined ? {} : { rarity_max: rarityMax }),
     })
     .select("id")
     .single();
@@ -639,10 +641,11 @@ export async function boosterBySlug(slug: string): Promise<{
   shopWeight: number;
   isActive: boolean;
   rarityWeights: Record<string, number>;
+  rarityMax: Record<string, number>;
 }> {
   const { data, error } = await admin
     .from("booster_definitions")
-    .select("id, cost_coins, slots, shop_weight, is_active, rarity_weights")
+    .select("id, cost_coins, slots, shop_weight, is_active, rarity_weights, rarity_max")
     .eq("slug", slug)
     .single();
   if (error) throw error;
@@ -653,6 +656,7 @@ export async function boosterBySlug(slug: string): Promise<{
     shopWeight: Number(data.shop_weight),
     isActive: data.is_active,
     rarityWeights: data.rarity_weights as Record<string, number>,
+    rarityMax: (data.rarity_max as Record<string, number>) ?? {},
   };
 }
 
@@ -679,6 +683,7 @@ export async function setBoosterDefinition(
     shopWeight?: number;
     isActive?: boolean;
     rarityWeights?: Record<string, number>;
+    rarityMax?: Record<string, number>;
   },
 ): Promise<void> {
   const { error } = await admin
@@ -689,6 +694,7 @@ export async function setBoosterDefinition(
       ...(values.shopWeight === undefined ? {} : { shop_weight: values.shopWeight }),
       ...(values.isActive === undefined ? {} : { is_active: values.isActive }),
       ...(values.rarityWeights === undefined ? {} : { rarity_weights: values.rarityWeights }),
+      ...(values.rarityMax === undefined ? {} : { rarity_max: values.rarityMax }),
     })
     .eq("slug", slug);
   if (error) throw error;
