@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runRestoreSetting, type ChangeToRestore } from "@/lib/admin/restore-setting";
 import type { BoosterField } from "@/lib/admin/booster-values";
 import type { StaffSession } from "@/lib/auth/staff-session";
+import { DEFAULT_FARM_PALIERS } from "@/lib/economy/farm-paliers";
 
 const superAdmin: StaffSession = { id: "user-1", email: "boss@example.test", role: "super_admin" };
 
@@ -12,6 +13,8 @@ function deps(session: StaffSession | null = superAdmin, change: ChangeToRestore
     writeSetting: vi.fn(async () => undefined),
     writeBooster: vi.fn(async () => undefined),
     writeComingSoon: vi.fn(async () => undefined),
+    writePalier: vi.fn(async () => undefined),
+    readPaliers: vi.fn(async () => [...DEFAULT_FARM_PALIERS]),
     refresh: vi.fn(),
   };
 }
@@ -221,6 +224,63 @@ describe("runRestoreSetting", () => {
 
     expect(result).toEqual({ ok: false, error: "failed" });
     expect(d.refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("runRestoreSetting on a palier row", () => {
+  const palierRow: ChangeToRestore = {
+    id: 88,
+    palier: { id: 1, field: "threshold_coins_per_hour" },
+    before: 250,
+  };
+
+  it("puts back only that palier field, pointing at that row, then refreshes", async () => {
+    const d = deps(superAdmin, palierRow);
+    d.readPaliers.mockResolvedValue(
+      DEFAULT_FARM_PALIERS.map((palier) =>
+        palier.id === 1 ? { ...palier, thresholdCoinsPerHour: 260 } : palier,
+      ),
+    );
+
+    const result = await runRestoreSetting({ changeId: "88" }, d);
+
+    expect(d.writePalier).toHaveBeenCalledWith({
+      id: 1,
+      thresholdCoinsPerHour: 250,
+      factor: 0.95,
+      nameFr: "Naturaliste",
+      nameEn: "Naturalist",
+      authorId: "user-1",
+      restoredFrom: 88,
+    });
+    expect(d.refresh).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ ok: true });
+  });
+
+  it("refuses a restore that would break neighbor rules, writing nothing", async () => {
+    const d = deps(superAdmin, {
+      id: 88,
+      palier: { id: 2, field: "threshold_coins_per_hour" },
+      before: 250,
+    });
+
+    const result = await runRestoreSetting({ changeId: "88" }, d);
+
+    expect(result).toEqual({ ok: false, error: "out_of_range" });
+    expect(d.writePalier).not.toHaveBeenCalled();
+  });
+
+  it("refuses a restore whose Avant is too precise, writing nothing", async () => {
+    const d = deps(superAdmin, {
+      id: 88,
+      palier: { id: 1, field: "factor" },
+      before: 0.955,
+    });
+
+    const result = await runRestoreSetting({ changeId: "88" }, d);
+
+    expect(result).toEqual({ ok: false, error: "too_precise" });
+    expect(d.writePalier).not.toHaveBeenCalled();
   });
 });
 

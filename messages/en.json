@@ -38,7 +38,7 @@
     "feature_boosters_title": "Boosters to open",
     "feature_boosters_description": "Spend your coins on 5-card packs and reveal the cards one by one.",
     "feature_farm_title": "Passive farming",
-    "feature_farm_description": "Your species keep earning coins, for up to 3 hours away.",
+    "feature_farm_description": "Your species keep earning coins, for up to 3 hours away. A more productive collection can unlock farm paliers and slow that gain.",
     "feature_binder_title": "A binder to sort",
     "feature_binder_description": "Find all your cards, sorted by rarity, name or quantity.",
     "feature_profile_title": "Player profile",
@@ -55,7 +55,7 @@
     "faq_rarity_q": "How do rarities work?",
     "faq_rarity_a": "There are six rarities, from common to mythic. They come from each species’ conservation status on the IUCN Red List: a least-concern species is common, a critically endangered one is legendary, and a species extinct in the wild is mythic.",
     "faq_farm_q": "How does coin farming work?",
-    "faq_farm_a": "Every species you own earns coins continuously, and the higher its rarity, the more it earns. Extra copies do not farm. Earnings build for up to 3 hours away, then stop until your next visit.",
+    "faq_farm_a": "Every species you own earns coins continuously, and the higher its rarity, the more it earns. Extra copies do not farm. Earnings build for up to 3 hours away, then stop until your next visit. A more productive collection can unlock farm paliers and slow that gain.",
     "faq_duplicates_q": "What are duplicates for?",
     "faq_duplicates_a": "Each extra copy of a card raises the quantity shown in your binder. A duplicate does not farm: only the first copy of the species earns coins.",
     "faq_fairness_q": "Are the draws fair?",
@@ -533,6 +533,18 @@
       "title": "This profile is private",
       "body": "This player has chosen not to show their profile.",
       "back": "Back to home"
+    },
+    "palierTag": {
+      "title": "Palier tag",
+      "none": "You do not have a palier yet.",
+      "noTag": "No tag",
+      "save": "Save tag",
+      "saving": "Saving…",
+      "saved": "Tag saved.",
+      "error": {
+        "invalid": "Invalid data.",
+        "failed": "The tag could not be saved. Try again."
+      }
     }
   },
   "Legal": {
@@ -965,6 +977,35 @@
         "title": "Restore this value?",
         "cancel": "Cancel",
         "confirm": "Restore"
+      },
+      "paliers": {
+        "title": "Farm paliers",
+        "intro": "Each palier has a collection-debit threshold, a factor and a name in each language. Thresholds must stay strictly increasing, and each factor cannot exceed the previous palier’s factor.",
+        "cardTitle": "Palier {id}",
+        "threshold": "Threshold (coins / hour)",
+        "factor": "Factor",
+        "nameFr": "French name",
+        "nameEn": "English name",
+        "outOfRange": "The threshold must be a strictly increasing integer, and the factor a number between 0 and 1, less than or equal to the previous palier’s factor.",
+        "tooPrecise": "Use at most two decimals for the factor.",
+        "fields": {
+          "threshold_coins_per_hour": {
+            "historyLabel": "Palier {id} · threshold",
+            "restoreText": "The threshold of palier {id} will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away to all players and will be added to the history."
+          },
+          "factor": {
+            "historyLabel": "Palier {id} · factor",
+            "restoreText": "The factor of palier {id} will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies the next time each player’s coins are calculated and will be added to the history."
+          },
+          "name_fr": {
+            "historyLabel": "Palier {id} · French name",
+            "restoreText": "The French name of palier {id} will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away and will be added to the history."
+          },
+          "name_en": {
+            "historyLabel": "Palier {id} · English name",
+            "restoreText": "The English name of palier {id} will go from <strong>{from}</strong> to <strong>{to}</strong>. The change applies right away and will be added to the history."
+          }
+        }
       }
     },
     "reports": {
@@ -1054,7 +1095,7 @@
       },
       "coins": {
         "title": "Coins",
-        "body": "Coins are spent to open boosters. Your species earn them by farming, for up to 3 hours away. You can open 10 boosters a day.",
+        "body": "Coins are spent to open boosters. Your species earn them by farming, for up to 3 hours away. A more productive collection can unlock farm paliers and slow that gain. You can open 10 boosters a day.",
         "guestTitle": "Coins",
         "guestBody": "Coins are spent to open boosters. Create an account to receive some, then farm with the cards in your binder."
       },
@@ -1066,7 +1107,7 @@
       },
       "farm": {
         "title": "Farming",
-        "body": "Each species earns coins over time, for up to 3 hours away. The gain is credited on your next visit.",
+        "body": "Each species earns coins over time, for up to 3 hours away. The gain is credited on your next visit. A more productive collection can unlock farm paliers and slow that gain.",
         "guestTitle": "Farming",
         "guestBody": "A player's species earn coins over time, for up to 3 hours away. That farm is what pays for new openings."
       },

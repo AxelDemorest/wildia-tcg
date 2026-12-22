@@ -73,6 +73,9 @@ async function playerFarmingOneCoinPerSecond(): Promise<Player> {
   return player;
 }
 
+/** 1 coin/s is 3 600 coins/hour, above every seeded palier: factor of Biologiste. */
+const TOP_PALIER_FACTOR = 0.56;
+
 describe("farm (sync_user_economy)", () => {
   it("credits floor(Σ rate of owned species × farm seconds × multiplier) and logs how", async () => {
     const player = await playerFarmingOneCoinPerSecond();
@@ -82,11 +85,15 @@ describe("farm (sync_user_economy)", () => {
     const result = await sync(player);
 
     expect(result.delta_seconds).toBeGreaterThanOrEqual(3600);
-    expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * m));
+    expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * m * TOP_PALIER_FACTOR));
     expect(result.balance).toBe(SIGNUP_BONUS_COINS + result.accrued);
     const [row] = await ledgerOf(player.id, "farm_accrual");
     expect(row.amount).toBe(result.accrued);
-    expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1, multiplier: m });
+    expect(row.metadata).toMatchObject({
+      farm_rate_per_sec: 1,
+      multiplier: m,
+      palier_factor: TOP_PALIER_FACTOR,
+    });
   });
 
   it("does not farm extra copies of a species already owned", async () => {
@@ -97,9 +104,11 @@ describe("farm (sync_user_economy)", () => {
 
     const result = await sync(player);
 
-    expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * (await multiplier())));
+    expect(result.accrued).toBe(
+      Math.floor(1 * result.delta_seconds * (await multiplier()) * TOP_PALIER_FACTOR),
+    );
     const [row] = await ledgerOf(player.id, "farm_accrual");
-    expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1 });
+    expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1, palier_factor: TOP_PALIER_FACTOR });
   });
 
   it("credits at most 3 hours of farm when the player was away longer", async () => {
@@ -110,7 +119,7 @@ describe("farm (sync_user_economy)", () => {
     const result = await sync(player);
 
     expect(result.delta_seconds).toBeGreaterThanOrEqual(4 * 3600);
-    expect(result.accrued).toBe(Math.floor(1 * 3 * 3600 * m));
+    expect(result.accrued).toBe(Math.floor(1 * 3 * 3600 * m * TOP_PALIER_FACTOR));
     const [row] = await ledgerOf(player.id, "farm_accrual");
     expect(row.metadata).toMatchObject({ farm_seconds: 3 * 3600 });
   });
@@ -122,7 +131,7 @@ describe("farm (sync_user_economy)", () => {
     await setMultiplier(2);
     try {
       const result = await sync(player);
-      expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * 2));
+      expect(result.accrued).toBe(Math.floor(1 * result.delta_seconds * 2 * TOP_PALIER_FACTOR));
     } finally {
       await setMultiplier(original);
     }
@@ -156,8 +165,8 @@ describe("farm (sync_user_economy)", () => {
 
     const credits = await ledgerOf(player.id, "farm_accrual");
     expect(credits).toHaveLength(1);
-    expect(credits[0].amount).toBeGreaterThanOrEqual(3600);
-    expect(credits[0].amount).toBeLessThan(3610);
+    expect(credits[0].amount).toBeGreaterThanOrEqual(Math.floor(3600 * TOP_PALIER_FACTOR));
+    expect(credits[0].amount).toBeLessThan(Math.floor(3610 * TOP_PALIER_FACTOR) + 1);
     expect(results.reduce((sum, r) => sum + r.accrued, 0)).toBe(credits[0].amount);
   });
 });
@@ -245,7 +254,7 @@ describe("booster opening (open_booster_pack, server only)", () => {
 
     expect(error).toBeNull();
     const [farmed] = await ledgerOf(player.id, "farm_accrual");
-    expect(farmed.amount).toBeGreaterThanOrEqual(200);
+    expect(farmed.amount).toBeGreaterThanOrEqual(Math.floor(200 * TOP_PALIER_FACTOR));
     expect(Number(data!.balance)).toBe(SIGNUP_BONUS_COINS + farmed.amount - 100);
   });
 

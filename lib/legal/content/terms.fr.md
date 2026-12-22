@@ -16,7 +16,7 @@ Ces textes peuvent changer. À chaque nouvelle version, des conditions ou de la 
 
 ## Les pièces
 
-Les pièces sont la monnaie du jeu. Vous les gagnez en jouant ou grâce à un ajout de l’équipe, et vous les dépensez pour ouvrir des boosters. Elles n’ont aucune valeur monétaire : elles ne sont ni transférables à un autre joueur, ni remboursables, ni convertibles en argent réel.
+Les pièces sont la monnaie du jeu. Vous les gagnez en jouant ou grâce à un ajout de l’équipe, et vous les dépensez pour ouvrir des boosters. Elles n’ont aucune valeur monétaire : elles ne sont ni transférables à un autre joueur, ni remboursables, ni convertibles en argent réel. Le gain de farm peut être ralenti selon la production de votre collection ; ce réglage peut changer.
 
 ## La boutique boosters et les ouvertures
 

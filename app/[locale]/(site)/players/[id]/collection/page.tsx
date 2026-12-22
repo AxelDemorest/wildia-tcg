@@ -17,9 +17,11 @@ import {
   parseCollectionPage,
   type CollectionSortOption,
 } from "@/lib/inventory/collection";
+import { knownLocaleOrDefault } from "@/i18n/routing";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { getUser } from "@/server/auth/require-user";
 import { listUserCollection } from "@/server/inventory/queries";
+import { visiblePalierTagForProfile } from "@/server/paliers/queries";
 import { getPublicProfileForViewer } from "@/server/profiles/queries";
 
 const CARD_GRID =
@@ -78,16 +80,22 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
   const { items: pageItems } = paginateCollection(visible, page);
 
   const displayName = profile.display_name ?? tProfile("anonymousName");
+  const palierTag = isOwn
+    ? null
+    : await visiblePalierTagForProfile({
+        profileId: profile.id,
+        viewerId: viewer?.id ?? null,
+        locale: knownLocaleOrDefault(locale),
+      });
+  const visitorTitle = t("titleVisitor", { name: displayName });
 
   return (
     <div className="flex w-full flex-col gap-5">
       <header data-tour="collection" className="space-y-1">
         <h2 className="text-2xl font-extrabold uppercase tracking-tight text-foreground">
-          {isOwn ? t("title") : t("titleVisitor", { name: displayName })}
+          {isOwn ? t("title") : palierTag ? `${visitorTitle} · ${palierTag}` : visitorTitle}
         </h2>
-        <p className="text-sm text-muted">
-          {isOwn ? t("subtitle") : t("subtitleVisitor")}
-        </p>
+        <p className="text-sm text-muted">{isOwn ? t("subtitle") : t("subtitleVisitor")}</p>
       </header>
 
       {isOwn && (
@@ -103,7 +111,9 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
           <p className="text-lg font-medium text-foreground">
             {isOwn ? t("emptyTitle") : t("emptyTitleVisitor")}
           </p>
-          <p className="mt-2 text-sm text-muted">{isOwn ? t("emptyBody") : t("emptyBodyVisitor")}</p>
+          <p className="mt-2 text-sm text-muted">
+            {isOwn ? t("emptyBody") : t("emptyBodyVisitor")}
+          </p>
           {isOwn && (
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link

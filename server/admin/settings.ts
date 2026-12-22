@@ -9,7 +9,9 @@ import {
   type BoosterValue,
 } from "@/lib/admin/booster-values";
 import { COMING_SOON_SETTING, type ComingSoonWrite } from "@/lib/admin/coming-soon-setting";
+import { isPalierField } from "@/lib/admin/palier-values";
 import type { ChangeToRestore } from "@/lib/admin/restore-setting";
+import type { PalierWrite } from "@/lib/admin/save-palier";
 import { boosterRuleOf, type BoosterWrite } from "@/lib/admin/save-booster";
 import type { SettingWrite } from "@/lib/admin/save-setting";
 import {
@@ -23,6 +25,7 @@ import {
   type SettingsPage,
 } from "@/lib/admin/settings-page";
 import type { StaffSession } from "@/lib/auth/staff-session";
+import type { FarmPalier } from "@/lib/economy/farm-paliers";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { readComingSoon as readComingSoonWith } from "@/lib/supabase/site-settings";
 
@@ -79,6 +82,36 @@ function readBoosters(): Promise<BoosterSettings[]> {
   });
 }
 
+/** The six farm paliers, in id order. */
+export function readPaliersForRestore(): Promise<FarmPalier[]> {
+  return readPaliers();
+}
+
+function readPaliers(): Promise<FarmPalier[]> {
+  return logged("reading the paliers", async () => {
+    const { data, error } = await createServiceClient()
+      .from("farm_paliers")
+      .select("id, threshold_coins_per_hour, factor, name_fr, name_en")
+      .order("id");
+    if (error) throw new Error(error.message);
+    return (
+      data as {
+        id: number;
+        threshold_coins_per_hour: number;
+        factor: number;
+        name_fr: string;
+        name_en: string;
+      }[]
+    ).map((row) => ({
+      id: row.id,
+      thresholdCoinsPerHour: row.threshold_coins_per_hour,
+      factor: Number(row.factor),
+      nameFr: row.name_fr,
+      nameEn: row.name_en,
+    }));
+  });
+}
+
 /** A PostgREST `in` list, each value quoted: a booster field holds a dot. */
 const inList = (values: readonly string[]) => `(${values.map((value) => `"${value}"`).join(",")})`;
 
@@ -90,6 +123,7 @@ const EDITED_VALUES_FILTER = [
   `and(scope.eq.economy_config,target.in.${inList(EDITABLE_SETTINGS)})`,
   `and(scope.eq.booster_definition,field.in.${inList(BOOSTER_FIELDS)})`,
   `and(scope.eq.site_settings,target.eq.${COMING_SOON_SETTING})`,
+  `and(scope.eq.farm_palier,field.in.${inList(["threshold_coins_per_hour", "factor", "name_fr", "name_en"])})`,
 ].join(",");
 
 /** The latest changes of the values this page edits, newest first. */
@@ -130,6 +164,7 @@ export function loadSettings(session: StaffSession): Promise<SettingsPage> {
     readValues,
     readComingSoon,
     readBoosters,
+    readPaliers,
     readHistory,
     readAuthorNames,
   });
@@ -154,11 +189,19 @@ export function readChange(id: number): Promise<ChangeToRestore | null> {
       scope: string;
       target: string;
       field: string | null;
-      /** A number written from a numeric column, or a boolean (a booster active, the mode on). */
-      old_value: BoosterValue;
+      /** A number, a boolean, or a palier name. */
+      old_value: BoosterValue | string;
     };
     if (scope === "booster_definition" && isBoosterField(field)) {
-      return { id, booster: { slug: target, field }, before: old_value };
+      return { id, booster: { slug: target, field }, before: old_value as BoosterValue };
+    }
+    if (
+      scope === "farm_palier" &&
+      isPalierField(field) &&
+      /^\d+$/.test(target) &&
+      (typeof old_value === "number" || typeof old_value === "string")
+    ) {
+      return { id, palier: { id: Number(target), field }, before: old_value };
     }
     if (
       scope === "site_settings" &&
@@ -225,6 +268,29 @@ export function writeBooster({
  * runRestoreSetting once the session is checked. Each server instance keeps the mode it read for
  * COMING_SOON_TTL_MS: the change reaches every page within it.
  */
+export function writePalier({
+  id,
+  thresholdCoinsPerHour,
+  factor,
+  nameFr,
+  nameEn,
+  authorId,
+  restoredFrom,
+}: PalierWrite): Promise<void> {
+  return logged(`writing the palier ${id}`, async () => {
+    const { error } = await createServiceClient().rpc("admin_set_farm_palier", {
+      p_id: id,
+      p_threshold: thresholdCoinsPerHour,
+      p_factor: factor,
+      p_name_fr: nameFr,
+      p_name_en: nameEn,
+      p_author_id: authorId,
+      p_restored_from: restoredFrom,
+    });
+    if (error) throw new Error(error.message);
+  });
+}
+
 export function writeComingSoon({ value, authorId, restoredFrom }: ComingSoonWrite): Promise<void> {
   return logged("writing coming-soon mode", async () => {
     const { error } = await createServiceClient().rpc("admin_set_coming_soon", {

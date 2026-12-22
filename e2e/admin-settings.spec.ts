@@ -68,7 +68,10 @@ async function snapshotBoosters() {
   const entries = await Promise.all(
     PRODUCT_BOOSTER_SLUGS.map(async (slug) => [slug, await boosterBySlug(slug)] as const),
   );
-  return Object.fromEntries(entries) as Record<(typeof PRODUCT_BOOSTER_SLUGS)[number], BoosterSnapshot>;
+  return Object.fromEntries(entries) as Record<
+    (typeof PRODUCT_BOOSTER_SLUGS)[number],
+    BoosterSnapshot
+  >;
 }
 
 async function putBoosterBack(slug: string, values: BoosterSnapshot): Promise<void> {
@@ -456,11 +459,9 @@ test("the Boosters section shows the mockup's values, and saving a card updates 
         "Les chances sont relatives : une rareté à 55 sur un total de 100 sort 55 fois sur 100.",
       ),
     ).toBeVisible();
-    const headings = await page
-      .getByRole("article")
-      .getByRole("heading", { level: 3 })
-      .allTextContents();
-    expect(headings).toEqual(["Standard", "Premium", "Élite", "Prestige", "Apex", "Relique"]);
+    for (const name of ["Standard", "Premium", "Élite", "Prestige", "Apex", "Relique"]) {
+      await expect(boosterCard(page, name).getByRole("heading", { level: 3 })).toHaveText(name);
+    }
 
     const standard = boosterCard(page, "Standard");
     const premium = boosterCard(page, "Premium");
@@ -693,4 +694,81 @@ test("restoring a value that would empty the shop is refused in the dialog, whic
   } finally {
     await putAllBoostersBack(original);
   }
+});
+
+async function palierOne() {
+  const { data, error } = await admin
+    .from("farm_paliers")
+    .select("threshold_coins_per_hour, factor, name_fr, name_en")
+    .eq("id", 1)
+    .single();
+  if (error) throw error;
+  return data as {
+    threshold_coins_per_hour: number;
+    factor: number;
+    name_fr: string;
+    name_en: string;
+  };
+}
+
+test("a super administrator changes a farm palier and restores it from the history", async ({
+  page,
+}) => {
+  const staff = await createPlayer({ display_name: uniqueName("Chef palier") });
+  await addTeamMember(staff.id, "super_admin");
+  await signIn(page, staff);
+  const before = await palierOne();
+
+  try {
+    await page.goto("/fr/admin/settings");
+    const palierCard = page.getByRole("article", { name: "Palier 1", exact: true });
+    await expect(palierCard).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("button", { name: /ajouter un palier/i })).toHaveCount(0);
+
+    await palierCard.getByLabel("Seuil (pièces / heure)").fill("260");
+    await palierCard.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(palierCard.getByRole("status")).toHaveText("Enregistré", { timeout: 20_000 });
+    await expect.poll(async () => (await palierOne()).threshold_coins_per_hour).toBe(260);
+
+    const first = page.getByRole("table").locator("tbody tr").first();
+    await expect(first.locator("td, th").nth(2)).toHaveText("Palier 1 · seuil");
+    await first.getByRole("button", { name: /Restaurer Palier 1 · seuil/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Restaurer cette valeur ?" });
+    await dialog.getByRole("button", { name: "Restaurer", exact: true }).click();
+    await expect.poll(async () => (await palierOne()).threshold_coins_per_hour).toBe(250);
+  } finally {
+    await admin.rpc("admin_set_farm_palier", {
+      p_id: 1,
+      p_threshold: before.threshold_coins_per_hour,
+      p_factor: before.factor,
+      p_name_fr: before.name_fr,
+      p_name_en: before.name_en,
+      p_author_id: staff.id,
+    });
+  }
+});
+
+test("a refused palier threshold writes nothing", async ({ page }) => {
+  const staff = await createPlayer({ display_name: uniqueName("Chef palier") });
+  await addTeamMember(staff.id, "super_admin");
+  await signIn(page, staff);
+  const { data: palierTwo, error } = await admin
+    .from("farm_paliers")
+    .select("threshold_coins_per_hour")
+    .eq("id", 2)
+    .single();
+  if (error) throw error;
+
+  await page.goto("/fr/admin/settings");
+  const palierCard = page.getByRole("article", { name: "Palier 2", exact: true });
+  await palierCard.getByLabel("Seuil (pièces / heure)").fill("250");
+  await palierCard.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(palierCard.getByRole("alert")).toBeVisible({ timeout: 20_000 });
+  const { data: after, error: afterError } = await admin
+    .from("farm_paliers")
+    .select("threshold_coins_per_hour")
+    .eq("id", 2)
+    .single();
+  if (afterError) throw afterError;
+  expect(after?.threshold_coins_per_hour).toBe(palierTwo.threshold_coins_per_hour);
 });

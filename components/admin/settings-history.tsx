@@ -11,7 +11,9 @@ import {
 } from "@/lib/admin/booster-values";
 import { formatCount } from "@/lib/admin/format-count";
 import type { RestoreError } from "@/lib/admin/restore-setting";
+import type { PalierField } from "@/lib/admin/palier-values";
 import type { EditableSetting, SettingValueError } from "@/lib/admin/setting-values";
+import type { FarmPalier } from "@/lib/economy/farm-paliers";
 import {
   SETTINGS_HISTORY_LIMIT,
   type SettingChange,
@@ -26,6 +28,8 @@ type Props = {
   comingSoon: boolean;
   /** The booster définitions, with the current values of a booster row's restore dialog. */
   boosters: BoosterSettings[];
+  /** The current paliers, for a palier row's restore dialog. */
+  paliers: FarmPalier[];
   /** What a restore dialog says when a row's Avant is refused, for each setting. */
   valueErrors: Record<EditableSetting, Record<SettingValueError, string>>;
   /** What a booster row's restore dialog says when the server refuses its value. */
@@ -66,6 +70,7 @@ export async function SettingsHistory({
   values,
   comingSoon,
   boosters,
+  paliers,
   valueErrors,
   boosterRefusals,
   locale,
@@ -82,10 +87,18 @@ export async function SettingsHistory({
   const strong = (chunks: React.ReactNode) => (
     <strong className="font-semibold text-admin-ink">{chunks}</strong>
   );
-  const formatValue = (value: number | boolean) =>
-    typeof value === "boolean"
-      ? t(value ? "history.yes" : "history.no")
-      : formatCount(value, locale);
+  const formatValue = (value: number | boolean | string) => {
+    if (typeof value === "boolean") return t(value ? "history.yes" : "history.no");
+    if (typeof value === "string") return value;
+    return formatCount(value, locale);
+  };
+
+  const palierFieldValue = (palier: FarmPalier, field: PalierField) => {
+    if (field === "threshold_coins_per_hour") return palier.thresholdCoinsPerHour;
+    if (field === "factor") return palier.factor;
+    if (field === "name_fr") return palier.nameFr;
+    return palier.nameEn;
+  };
 
   const describe = (change: SettingChange, before: string): RowDescription => {
     if ("setting" in change) {
@@ -99,6 +112,25 @@ export async function SettingsHistory({
             strong,
           }),
           refusals: valueErrors[setting],
+        },
+      };
+    }
+    if ("palier" in change) {
+      const { id, field } = change.palier;
+      const current = paliers.find((candidate) => candidate.id === id);
+      return {
+        label: t(`paliers.fields.${field}.historyLabel`, { id }),
+        restore: current && {
+          text: t.rich(`paliers.fields.${field}.restoreText`, {
+            id,
+            from: formatValue(palierFieldValue(current, field)),
+            to: before,
+            strong,
+          }),
+          refusals: {
+            out_of_range: t("paliers.outOfRange"),
+            too_precise: t("paliers.tooPrecise"),
+          },
         },
       };
     }

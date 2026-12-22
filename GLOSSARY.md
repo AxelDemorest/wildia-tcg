@@ -166,6 +166,22 @@ _Avoid_: Ledger (libellé métier), historique (réservé aux paramètres), tran
 Facteur appliqué aux pièces que rapportent toutes les espèces de tous les joueurs, réglé par le super administrateur entre 0 et 5. Il vaut au prochain calcul des pièces de chaque joueur, pour le temps farmé depuis son calcul précédent, plafonné à 3 heures.
 _Avoid_: Bonus de farm, boost, taux global
 
+**Débit de collection** :
+Pièces par heure que les espèces du **Classeur** d’un joueur produiraient au facteur 1, hors **Multiplicateur global du farm** et hors **Facteur de palier**. Une espèce compte une seule fois, même en plusieurs copies.
+_Avoid_: Pièces gagnées par heure, farm effectif, taux réel, revenu horaire
+
+**Palier de farm** :
+Rang économique défini par un seuil de **Débit de collection**, avec un nom français et un nom anglais. Un joueur détient, à tout instant, tous les paliers dont le seuil est inférieur ou égal à son débit actuel, y compris ceux qu’il a sautés. Un palier n’est pas conservé s’il a déjà été atteint par le passé. Sous le premier seuil, le joueur n’a aucun palier.
+_Avoid_: Niveau, rang, titre, rank, palier à vie, haut fait
+
+**Facteur de palier** :
+Facteur propre à un **Compte joueur**, appliqué au **Farm** avec le **Multiplicateur global du farm**. Il vaut 1 tant que le joueur n’a aucun palier, puis celui du plus haut **Palier de farm** détenu. Les facteurs des paliers inférieurs ne se cumulent pas.
+_Avoid_: Multiplicateur de farm, taxe, malus, nerf
+
+**Tag de palier** :
+Nom d’un **Palier de farm** que le titulaire choisit d’afficher à côté de son **Pseudo**, parmi les paliers qu’il détient à cet instant ; au plus un, ou aucun. Tant qu’il n’a rien choisi, aucun tag n’apparaît. Gagner un palier plus haut ne change pas le tag déjà choisi. Le nom suit la langue de l’interface du spectateur. Dès que ce palier n’est plus détenu, le tag disparaît, sans repli vers un autre palier.
+_Avoid_: Badge, titre, flair, label (comme nom métier)
+
 ## Boosters
 
 **Définition de booster** :
@@ -267,7 +283,7 @@ Crédit d’un nombre entier de pièces à un compte joueur par le **super admin
 _Avoid_: Ajustement (sans précision), don, cadeau
 
 **Paramètres du jeu** :
-Réglages qui valent pour tous les joueurs (multiplicateur global du farm, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
+Réglages qui valent pour tous les joueurs (multiplicateur global du farm, **paliers de farm**, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
 _Avoid_: Config, settings (libellé métier), réglages admin
 
 **Mode coming soon** :

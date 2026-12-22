@@ -1,7 +1,9 @@
 import type { BoosterField, BoosterSettings } from "@/lib/admin/booster-values";
 import { COMING_SOON_SETTING, type SiteSetting } from "@/lib/admin/coming-soon-setting";
+import { isPalierField, type PalierField } from "@/lib/admin/palier-values";
 import { isEditableSetting, SETTINGS_ROLE, type EditableSetting } from "@/lib/admin/setting-values";
 import type { StaffSession } from "@/lib/auth/staff-session";
+import type { FarmPalier } from "@/lib/economy/farm-paliers";
 
 /** How many changes the historique des paramètres shows, newest first, without pagination. */
 export const SETTINGS_HISTORY_LIMIT = 20;
@@ -12,14 +14,14 @@ export const SETTINGS_HISTORY_LIMIT = 20;
  */
 export type SettingChangeRecord = {
   id: number;
-  scope: "economy_config" | "booster_definition" | "site_settings";
-  /** The economy_config key, the booster's slug, or the site_settings column. */
+  scope: "economy_config" | "booster_definition" | "site_settings" | "farm_palier";
+  /** The economy_config key, the booster's slug, the site_settings column, or the palier id. */
   target: string;
-  /** The value of a booster définition; null for an economy_config or site_settings value. */
-  field: BoosterField | null;
-  /** JSON scalars: a number, or a boolean for whether a booster is active or the mode is on. */
-  old_value: number | boolean;
-  new_value: number | boolean;
+  /** The value of a booster définition or palier; null for an economy_config or site_settings value. */
+  field: BoosterField | PalierField | null;
+  /** JSON scalars: a number, a boolean, or a palier name. */
+  old_value: number | boolean | string;
+  new_value: number | boolean | string;
   /** Null once the author's account is deleted. */
   author_id: string | null;
   changed_at: string;
@@ -32,6 +34,8 @@ export type LoadSettingsDeps = {
   readComingSoon: () => Promise<boolean>;
   /** Every booster définition, active or not, in sort_order. */
   readBoosters: () => Promise<BoosterSettings[]>;
+  /** The six farm paliers, in id order. */
+  readPaliers: () => Promise<FarmPalier[]>;
   /** The `limit` latest changes, newest first. */
   readHistory: (limit: number) => Promise<SettingChangeRecord[]>;
   /** The display name of each account, null for an account without one. */
@@ -41,19 +45,20 @@ export type LoadSettingsDeps = {
 export type SettingChangeAuthor = { kind: "member"; name: string | null } | { kind: "deleted" };
 
 /**
- * What a change of the history is about: a setting, one value of a booster définition, or a
- * réglage du site.
+ * What a change of the history is about: a setting, one value of a booster définition, a
+ * réglage du site, or one value of a farm palier.
  */
 type SettingChangeSubject =
   | { setting: EditableSetting }
   | { booster: { slug: string; field: BoosterField } }
-  | { site: SiteSetting };
+  | { site: SiteSetting }
+  | { palier: { id: number; field: PalierField } };
 
 /** A change of the history, as the page shows it. */
 export type SettingChange = SettingChangeSubject & {
   id: number;
-  before: number | boolean;
-  after: number | boolean;
+  before: number | boolean | string;
+  after: number | boolean | string;
   author: SettingChangeAuthor;
   /** ISO date, written for the locale by the page. */
   changedAt: string;
@@ -71,6 +76,7 @@ export type SettingsPage =
       values: Record<EditableSetting, number>;
       comingSoon: boolean;
       boosters: BoosterSettings[];
+      paliers: FarmPalier[];
       history: SettingChange[];
     }
   | { kind: "failed" }
@@ -87,7 +93,12 @@ function authorOf(authorId: string | null, names: Map<string, string | null>): S
  */
 function subjectOf({ scope, target, field }: SettingChangeRecord): SettingChangeSubject | null {
   if (scope === "site_settings") return target === COMING_SOON_SETTING ? { site: target } : null;
-  if (field !== null) return { booster: { slug: target, field } };
+  if (scope === "farm_palier" && isPalierField(field) && /^\d+$/.test(target)) {
+    return { palier: { id: Number(target), field } };
+  }
+  if (field !== null && scope === "booster_definition") {
+    return { booster: { slug: target, field: field as BoosterField } };
+  }
   return isEditableSetting(target) ? { setting: target } : null;
 }
 
@@ -103,10 +114,11 @@ export async function runLoadSettings(
   if (session.role !== SETTINGS_ROLE) return { kind: "forbidden" };
 
   try {
-    const [values, comingSoon, boosters, records] = await Promise.all([
+    const [values, comingSoon, boosters, paliers, records] = await Promise.all([
       deps.readValues(),
       deps.readComingSoon(),
       deps.readBoosters(),
+      deps.readPaliers(),
       deps.readHistory(SETTINGS_HISTORY_LIMIT),
     ]);
     const authorIds = [...new Set(records.flatMap((record) => record.author_id ?? []))];
@@ -120,6 +132,7 @@ export async function runLoadSettings(
       values,
       comingSoon,
       boosters,
+      paliers,
       history: records.flatMap((record) => {
         const subject = subjectOf(record);
         if (!subject) return [];

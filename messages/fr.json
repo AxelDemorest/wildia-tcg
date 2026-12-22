@@ -38,7 +38,7 @@
     "feature_boosters_title": "Boosters à ouvrir",
     "feature_boosters_description": "Dépense tes pièces dans des packs de 5 cartes et révèle-les une par une.",
     "feature_farm_title": "Farm passif",
-    "feature_farm_description": "Tes espèces rapportent des pièces en continu, jusqu’à 3 heures d’absence.",
+    "feature_farm_description": "Tes espèces rapportent des pièces en continu, jusqu’à 3 heures d’absence. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
     "feature_binder_title": "Un classeur à trier",
     "feature_binder_description": "Retrouve toutes tes cartes, triées par rareté, par nom ou par quantité.",
     "feature_profile_title": "Profil joueur",
@@ -55,7 +55,7 @@
     "faq_rarity_q": "Comment fonctionnent les raretés ?",
     "faq_rarity_a": "Il existe six raretés, de commune à mythique. Elles sont déduites du statut de conservation de l’espèce selon la liste rouge de l’UICN : une espèce de préoccupation mineure est commune, une espèce en danger critique est légendaire, et une espèce éteinte à l’état sauvage est mythique.",
     "faq_farm_q": "Comment fonctionne le farm de pièces ?",
-    "faq_farm_a": "Chaque espèce que tu possèdes rapporte des pièces en continu, d’autant plus que sa rareté est élevée. Les copies en double ne farment pas. Le gain s’accumule jusqu’à 3 heures d’absence, puis s’arrête jusqu’à ta prochaine visite.",
+    "faq_farm_a": "Chaque espèce que tu possèdes rapporte des pièces en continu, d’autant plus que sa rareté est élevée. Les copies en double ne farment pas. Le gain s’accumule jusqu’à 3 heures d’absence, puis s’arrête jusqu’à ta prochaine visite. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
     "faq_duplicates_q": "À quoi servent les doublons ?",
     "faq_duplicates_a": "Chaque copie supplémentaire d’une carte augmente la quantité affichée dans ton classeur. Un doublon ne farme pas : seule la première copie de l’espèce rapporte des pièces.",
     "faq_fairness_q": "Les tirages sont-ils équitables ?",
@@ -533,6 +533,18 @@
       "title": "Ce profil est privé",
       "body": "Ce joueur a choisi de ne pas afficher son profil.",
       "back": "Retour à l’accueil"
+    },
+    "palierTag": {
+      "title": "Tag de palier",
+      "none": "Vous n’avez pas encore de palier.",
+      "noTag": "Aucun tag",
+      "save": "Enregistrer le tag",
+      "saving": "Enregistrement…",
+      "saved": "Tag enregistré.",
+      "error": {
+        "invalid": "Données invalides.",
+        "failed": "Le tag n’a pas pu être enregistré. Réessayez."
+      }
     }
   },
   "Legal": {
@@ -965,6 +977,35 @@
         "title": "Restaurer cette valeur ?",
         "cancel": "Annuler",
         "confirm": "Restaurer"
+      },
+      "paliers": {
+        "title": "Paliers de farm",
+        "intro": "Chaque palier a un seuil de débit de collection, un facteur et un nom dans chaque langue. Les seuils doivent rester strictement croissants, et chaque facteur ne peut pas dépasser celui du palier précédent.",
+        "cardTitle": "Palier {id}",
+        "threshold": "Seuil (pièces / heure)",
+        "factor": "Facteur",
+        "nameFr": "Nom français",
+        "nameEn": "Nom anglais",
+        "outOfRange": "Le seuil doit être un entier strictement croissant, et le facteur un nombre entre 0 et 1, inférieur ou égal à celui du palier précédent.",
+        "tooPrecise": "Le facteur s’écrit avec deux décimales au plus.",
+        "fields": {
+          "threshold_coins_per_hour": {
+            "historyLabel": "Palier {id} · seuil",
+            "restoreText": "Le seuil du palier {id} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite à tous les joueurs et sera ajouté à l’historique."
+          },
+          "factor": {
+            "historyLabel": "Palier {id} · facteur",
+            "restoreText": "Le facteur du palier {id} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique au prochain calcul de chaque joueur et sera ajouté à l’historique."
+          },
+          "name_fr": {
+            "historyLabel": "Palier {id} · nom français",
+            "restoreText": "Le nom français du palier {id} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite et sera ajouté à l’historique."
+          },
+          "name_en": {
+            "historyLabel": "Palier {id} · nom anglais",
+            "restoreText": "Le nom anglais du palier {id} passera de <strong>{from}</strong> à <strong>{to}</strong>. Le changement s’applique tout de suite et sera ajouté à l’historique."
+          }
+        }
       }
     },
     "reports": {
@@ -1054,7 +1095,7 @@
       },
       "coins": {
         "title": "Les pièces",
-        "body": "Les pièces servent à ouvrir des boosters. Tes espèces en rapportent en farmant, jusqu’à 3 heures d’absence. Tu peux ouvrir 10 boosters par jour.",
+        "body": "Les pièces servent à ouvrir des boosters. Tes espèces en rapportent en farmant, jusqu’à 3 heures d’absence. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain. Tu peux ouvrir 10 boosters par jour.",
         "guestTitle": "Les pièces",
         "guestBody": "Les pièces servent à ouvrir des boosters. Crée un compte pour en recevoir, puis farme avec les cartes de ton classeur."
       },
@@ -1066,7 +1107,7 @@
       },
       "farm": {
         "title": "Le farm",
-        "body": "Chaque espèce rapporte des pièces en continu, jusqu’à 3 heures d’absence. Le gain se crédite à ta prochaine visite.",
+        "body": "Chaque espèce rapporte des pièces en continu, jusqu’à 3 heures d’absence. Le gain se crédite à ta prochaine visite. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
         "guestTitle": "Le farm",
         "guestBody": "Les espèces d’un joueur rapportent des pièces en continu, jusqu’à 3 heures d’absence. C’est ce farm qui alimente les ouvertures."
       },

@@ -6,8 +6,16 @@ import { byRarity } from "@/lib/admin/booster-values";
 import { runSaveComingSoon, type ComingSoonSaveResult } from "@/lib/admin/coming-soon-setting";
 import { runRestoreSetting, type RestoreResult } from "@/lib/admin/restore-setting";
 import { runSaveBooster, type BoosterSaveResult } from "@/lib/admin/save-booster";
+import { runSavePalier, type PalierSaveResult } from "@/lib/admin/save-palier";
 import { runSaveSetting, type SettingWriteResult } from "@/lib/admin/save-setting";
-import { readChange, writeBooster, writeComingSoon, writeSetting } from "@/server/admin/settings";
+import {
+  readChange,
+  readPaliersForRestore,
+  writeBooster,
+  writeComingSoon,
+  writePalier,
+  writeSetting,
+} from "@/server/admin/settings";
 import { getStaffSession } from "@/server/auth/require-staff";
 
 /**
@@ -46,6 +54,23 @@ export async function saveBooster(
   );
 }
 
+/** Saves one farm palier from its card on the Paramètres page. */
+export async function savePalier(
+  _prev: PalierSaveResult | null,
+  formData: FormData,
+): Promise<PalierSaveResult> {
+  return runSavePalier(
+    {
+      id: formData.get("id"),
+      threshold: formData.get("threshold"),
+      factor: formData.get("factor"),
+      nameFr: formData.get("nameFr"),
+      nameEn: formData.get("nameEn"),
+    },
+    { getSession, readPaliers: readPaliersForRestore, writePalier, refresh },
+  );
+}
+
 /** Turns coming-soon mode on or off from the Site card, after its confirmation dialog. */
 export async function saveComingSoon(
   _prev: ComingSoonSaveResult | null,
@@ -64,6 +89,15 @@ export async function restoreSetting(
 ): Promise<RestoreResult> {
   return runRestoreSetting(
     { changeId: formData.get("changeId") },
-    { getSession, readChange, writeSetting, writeBooster, writeComingSoon, refresh },
+    {
+      getSession,
+      readChange,
+      writeSetting,
+      writeBooster,
+      writeComingSoon,
+      writePalier,
+      readPaliers: readPaliersForRestore,
+      refresh,
+    },
   );
 }

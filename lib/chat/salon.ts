@@ -22,6 +22,8 @@ type SalonEntryBase = {
   authorName: string | null;
   authorAvatarUrl: string | null;
   createdAt: string;
+  /** Current palier tag of the author, re-read at feed load; absent until the server attaches it. */
+  authorPalierTag?: string | null;
 };
 
 export type SalonTextEntry = SalonEntryBase & { kind: "text"; body: string };
@@ -118,7 +120,16 @@ export function parseSalonEntry(row: unknown, locale: SalonLocale): SalonEntry |
 /** The two lists as one feed, oldest first: an id once, the SALON_FEED_LIMIT most recent entries. */
 export function mergeSalonEntries(current: SalonEntry[], incoming: SalonEntry[]): SalonEntry[] {
   const byId = new Map<string, SalonEntry>();
-  for (const entry of [...current, ...incoming]) byId.set(entry.id, entry);
+  for (const entry of current) byId.set(entry.id, entry);
+  for (const entry of incoming) {
+    const previous = byId.get(entry.id);
+    // A Realtime row has no palier tag: keep the one already attached until a tagged read arrives.
+    if (previous && entry.authorPalierTag === undefined && previous.authorPalierTag !== undefined) {
+      byId.set(entry.id, { ...entry, authorPalierTag: previous.authorPalierTag });
+    } else {
+      byId.set(entry.id, entry);
+    }
+  }
 
   return [...byId.values()]
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
