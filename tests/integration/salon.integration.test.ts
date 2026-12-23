@@ -782,7 +782,7 @@ describe("the salon feed, an announcement read with its card", () => {
   });
 });
 
-// The palier tag of an author, frozen on the entry when it is written (ADR 0008): the column
+// The palier tag of an author, frozen on the entry when it is written (ADR 0009): the column
 // salon_messages.author_palier_tag, read by the feed as the entry's authorPalierTag. The tag is the
 // visible one (visiblePalierTag): the chosen palier, held, named in the salon's locale; none for a
 // profile that is not public or a super administrateur.

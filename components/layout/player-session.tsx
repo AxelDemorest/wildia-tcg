@@ -197,7 +197,7 @@ function logFailure(what: string) {
 /**
  * Reads the session and the player's data in the browser, directly from Supabase under the
  * player's session, so the server layout stays free of cookies and its pages can be cached
- * (docs/adr/0008). The session is read again on each navigation: a Server Action that signs the
+ * (docs/adr/0009). The session is read again on each navigation: a Server Action that signs the
  * player out or deletes the account ends on a redirect.
  */
 export function PlayerSessionProvider({ children }: { children: ReactNode }) {
