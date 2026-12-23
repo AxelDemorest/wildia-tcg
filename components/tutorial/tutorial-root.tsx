@@ -2,13 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { TutorialProvider } from "@/components/tutorial/tutorial-provider";
 import type { TutorialLabels } from "@/components/tutorial/tutorial-context";
 import { TUTORIAL_STEP_IDS } from "@/lib/tutorial/steps";
-import { getRequestUser } from "@/server/auth/require-user";
-import { playerTutorialPending } from "@/server/tutorial/progress";
 
+/** The wording of the tutorial, from the server; who the player is, is read by the browser. */
 export async function TutorialRoot({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("Tutorial");
-  const user = await getRequestUser();
-  const autoStart = user ? await playerTutorialPending(user.id) : false;
 
   const steps: TutorialLabels["steps"] = {};
   for (const id of TUTORIAL_STEP_IDS) {
@@ -29,9 +26,5 @@ export async function TutorialRoot({ children }: { children: React.ReactNode }) 
     steps,
   };
 
-  return (
-    <TutorialProvider playerId={user?.id ?? null} autoStart={autoStart} labels={labels}>
-      {children}
-    </TutorialProvider>
-  );
+  return <TutorialProvider labels={labels}>{children}</TutorialProvider>;
 }

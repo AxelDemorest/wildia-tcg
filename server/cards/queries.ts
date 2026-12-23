@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { pickTranslation } from "@/lib/cards/translation";
 import type {
@@ -86,9 +87,14 @@ function mapAdminCard(row: CardQueryRow, locale: string): AdminCatalogCard | nul
 
 export async function listCatalogCards(
   locale: string,
-  options?: { rarity?: CardRarity | null; includeUnobtainable?: boolean },
+  options?: {
+    rarity?: CardRarity | null;
+    includeUnobtainable?: boolean;
+    /** A client without session, for a read that must not depend on the request's cookies. */
+    client?: SupabaseClient;
+  },
 ): Promise<CatalogCard[]> {
-  const supabase = await createClient();
+  const supabase = options?.client ?? (await createClient());
   let query = supabase
     .from("cards")
     .select(CARD_COLUMNS)

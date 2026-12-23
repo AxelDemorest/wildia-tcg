@@ -1,11 +1,29 @@
-import { getLocale, getTranslations } from "next-intl/server";
-import { BoosterIcon, LeafIcon, UsersIcon } from "@/components/ui/icons";
-import { getSiteStats } from "@/server/stats/site-stats";
+"use client";
 
-export async function SiteStatsBar() {
-  const t = await getTranslations("Layout");
-  const locale = await getLocale();
-  const stats = await getSiteStats().catch(() => null);
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { BoosterIcon, LeafIcon, UsersIcon } from "@/components/ui/icons";
+import type { SiteStats } from "@/lib/stats/site-stats";
+
+/** The counters, read by the browser from a route the CDN keeps for a minute: an unreadable one leaves the bar empty. */
+export function SiteStatsBar() {
+  const t = useTranslations("Layout");
+  const locale = useLocale();
+  const [stats, setStats] = useState<SiteStats | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/site-stats")
+      .then((response) => (response.ok ? (response.json() as Promise<SiteStats | null>) : null))
+      .catch(() => null)
+      .then((read) => {
+        if (active) setStats(read);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   if (!stats) return <SiteStatsBarShell />;
 
   const format = new Intl.NumberFormat(locale);
@@ -42,7 +60,7 @@ export async function SiteStatsBar() {
   );
 }
 
-export function SiteStatsBarShell({ children }: { children?: React.ReactNode }) {
+function SiteStatsBarShell({ children }: { children?: React.ReactNode }) {
   return (
     <div
       data-site-stats

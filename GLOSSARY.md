@@ -179,7 +179,7 @@ Facteur propre à un **Compte joueur**, appliqué au **Farm** avec le **Multipli
 _Avoid_: Multiplicateur de farm, taxe, malus, nerf
 
 **Tag de palier** :
-Nom d’un **Palier de farm** que le titulaire choisit d’afficher à côté de son **Pseudo**, parmi les paliers qu’il détient à cet instant ; au plus un, ou aucun. Tant qu’il n’a rien choisi, aucun tag n’apparaît. Gagner un palier plus haut ne change pas le tag déjà choisi. Le nom suit la langue de l’interface du spectateur. Dès que ce palier n’est plus détenu, le tag disparaît, sans repli vers un autre palier.
+Nom d’un **Palier de farm** que le titulaire choisit d’afficher à côté de son **Pseudo**, parmi les paliers qu’il détient à cet instant ; au plus un, ou aucun. Tant qu’il n’a rien choisi, aucun tag n’apparaît. Gagner un palier plus haut ne change pas le tag déjà choisi. Le nom suit la langue de l’interface du spectateur. Dès que ce palier n’est plus détenu, le tag disparaît, sans repli vers un autre palier. Dans le **Salon joueur**, le tag est figé sur l’entrée à son écriture, dans la langue du salon : il ne suit plus les changements ultérieurs.
 _Avoid_: Badge, titre, flair, label (comme nom métier)
 
 ## Boosters
@@ -297,11 +297,11 @@ _Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces
 ## Salon
 
 **Salon joueur** :
-Fil de messages public de l’accueil, un par langue d’interface (`fr` et `en`) : tout visiteur le lit, seul un joueur connecté y écrit. Un message garde le pseudo et l’avatar que son auteur avait à l’envoi, et un joueur en envoie au plus 10 par minute.
+Fil de messages public de l’accueil, un par langue d’interface (`fr` et `en`) : tout visiteur le lit, seul un joueur connecté y écrit. Un message garde le pseudo, l’avatar et le **Tag de palier** que son auteur avait à l’envoi, et un joueur en envoie au plus 10 par minute.
 _Avoid_: Chat (pour le fil lui-même), forum, messagerie privée
 
 **Annonce de tirage mythique** :
-Entrée du salon écrite par l’ouverture d’un booster, dans le salon de la langue de l’interface du joueur, pour chaque espèce mythique tirée (« ×N » si elle est sortie N fois dans le même tirage). Elle ne se crée pas à la main, ne compte pas dans la limite de messages et garde le pseudo et l’avatar du joueur au moment du tirage.
+Entrée du salon écrite par l’ouverture d’un booster, dans le salon de la langue de l’interface du joueur, pour chaque espèce mythique tirée (« ×N » si elle est sortie N fois dans le même tirage). Elle ne se crée pas à la main, ne compte pas dans la limite de messages et garde le pseudo, l’avatar et le **Tag de palier** du joueur au moment du tirage.
 _Avoid_: Notification, message système
 
 **Rétention du salon** :

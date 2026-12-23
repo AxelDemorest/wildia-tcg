@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { ProfileStatsPanel } from "@/components/profile/profile-stats-panel";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { getProfileCollectionStats } from "@/server/inventory/collection-stats";
 import { getPublicProfileForViewer } from "@/server/profiles/queries";
 
@@ -14,7 +14,7 @@ export default async function PlayerStatsPage({ params }: Props) {
 
   if (!PLAYER_ID_RE.test(id)) notFound();
 
-  const viewer = await getUser();
+  const viewer = await getRequestUser();
   const profile = await getPublicProfileForViewer(id, viewer?.id ?? null).catch(() => null);
   if (!profile) notFound();
 

@@ -3,13 +3,13 @@ import { getTranslations } from "next-intl/server";
 import heroForestAsset from "@/assets/brand/hero-forest.webp";
 import { ArrowRightIcon, BoosterIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 
 const heroForest = heroForestAsset as StaticImageData;
 
 export async function HomeHero() {
   const t = await getTranslations("Home");
-  const user = await getUser();
+  const user = await getRequestUser();
 
   return (
     <section

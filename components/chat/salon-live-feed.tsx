@@ -1,52 +1,50 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePlayerSession } from "@/components/layout/player-session";
 import { SalonComposer } from "@/components/chat/salon-composer";
 import { SalonEntryRow } from "@/components/chat/salon-entry";
 import type { SalonPullLabels } from "@/components/chat/salon-pull-entry";
-import { entriesAfterSend, realtimeInsertAction } from "@/lib/chat/feed";
+import { entriesAfterSend, fetchLatestSalonEntries, realtimeInsertAction } from "@/lib/chat/feed";
 import { mergeSalonEntries, type SalonEntry, type SalonLocale } from "@/lib/chat/salon";
 import type { SalonSendErrorCode } from "@/lib/chat/send";
 import { createClient } from "@/lib/supabase/client";
-import {
-  listSalonEntriesAction,
-  sendSalonMessageAction,
-  type SendSalonMessageState,
-} from "@/server/actions/chat";
+import { sendSalonMessageAction, type SendSalonMessageState } from "@/server/actions/chat";
 
 /** How far from the bottom (in px) a reader still counts as following the thread. */
 const BOTTOM_TOLERANCE = 24;
 
 type Props = {
   locale: SalonLocale;
-  initialEntries: SalonEntry[];
   anonymousName: string;
   feedLabel: string;
   pullLabels: SalonPullLabels;
-  /** The field to write with, for a signed-in player; else `children` (the invitation to sign in) shows. */
+  /** The field to write with, for a signed-in player; a visitor sees `children` (the invitation to sign in). */
   composer: {
     placeholder: string;
     sendLabel: string;
     errors: Record<SalonSendErrorCode, string>;
-  } | null;
+  };
   children?: ReactNode;
 };
 
 /**
  * The thread of the salon and its field: the one component that holds the entries, fed by the
- * server, the messages of this locale as they are sent (Realtime), a re-read when the connection
- * opens, and the message the player just sent.
+ * browser: the latest entries read when the connection opens, the messages of this locale as they
+ * are sent (Realtime), and the message the player just sent. The page holds none of them, so it
+ * can be cached.
  */
 export function SalonLiveFeed({
   locale,
-  initialEntries,
   anonymousName,
   feedLabel,
   pullLabels,
   composer,
   children,
 }: Props) {
-  const [entries, setEntries] = useState(initialEntries);
+  const session = usePlayerSession();
+  const [entries, setEntries] = useState<SalonEntry[]>([]);
+  const [firstReadDone, setFirstReadDone] = useState(false);
   const [body, setBody] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
   const followsThread = useRef(true);
@@ -75,15 +73,19 @@ export function SalonLiveFeed({
       try {
         do {
           readAgain = false;
-          const latest = await listSalonEntriesAction(locale);
+          const latest = await fetchLatestSalonEntries(supabase, locale);
           setEntries((current) => mergeSalonEntries(current, latest));
         } while (readAgain);
       } catch {
         // The feed keeps what it has; the next message arrives by Realtime.
       } finally {
         reading = false;
+        setFirstReadDone(true);
       }
     };
+
+    // Read at once: the feed shows even if the websocket never opens.
+    void catchUp();
 
     // A topic of its own per mount: a channel still closing is never taken back.
     const channel = supabase
@@ -100,7 +102,6 @@ export function SalonLiveFeed({
           const insert = realtimeInsertAction(payload.new, locale);
           if (insert.action === "add") {
             setEntries((current) => mergeSalonEntries(current, [insert.entry]));
-            void catchUp();
           } else if (insert.action === "refetch") {
             // A pull arrives without its card: reading the latest entries brings it embedded.
             void catchUp();
@@ -109,7 +110,7 @@ export function SalonLiveFeed({
       )
       .subscribe((status) => {
         if (status !== "SUBSCRIBED") return;
-        // Catches up on what was sent while the page was stale or the socket was opening.
+        // Catches up on what was sent while the socket was opening.
         void catchUp();
       });
 
@@ -135,6 +136,7 @@ export function SalonLiveFeed({
         ref={logRef}
         role="log"
         aria-live="polite"
+        aria-busy={!firstReadDone}
         aria-label={feedLabel}
         onScroll={trackScroll}
         className="relative z-10 min-h-0 flex-1 overflow-y-auto px-4 py-3 [mask-image:linear-gradient(180deg,transparent,black_16px)] [scrollbar-width:thin]"
@@ -153,7 +155,7 @@ export function SalonLiveFeed({
       </div>
 
       <div className="relative z-10 shrink-0 px-3 pb-3.5 pt-1">
-        {composer ? (
+        {session.status === "player" ? (
           <SalonComposer
             value={body}
             onChange={setBody}
@@ -165,7 +167,7 @@ export function SalonLiveFeed({
             error={state && !state.ok ? composer.errors[state.error] : null}
           />
         ) : (
-          children
+          session.status === "visitor" && children
         )}
       </div>
     </>

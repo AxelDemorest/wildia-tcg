@@ -135,3 +135,77 @@ describe("team_members storage rules", () => {
     expect(data).toEqual([]);
   });
 });
+
+// sees_coming_soon_staff_banner() answers the site layout's question "does this banner show?"
+// to the browser, so it needs the answer only: never the role, nor the team's list.
+describe("sees_coming_soon_staff_banner", () => {
+  async function comingSoon(): Promise<boolean> {
+    const { data, error } = await admin.from("site_settings").select("coming_soon").single();
+    if (error) throw error;
+    return data.coming_soon;
+  }
+
+  async function setComingSoon(value: boolean): Promise<void> {
+    const { error } = await admin
+      .from("site_settings")
+      .update({ coming_soon: value })
+      .eq("id", true);
+    if (error) throw error;
+  }
+
+  /** Runs `body` with the mode set to `mode`, and puts it back as found. */
+  async function withMode(mode: boolean, body: () => Promise<void>) {
+    const original = await comingSoon();
+    try {
+      await setComingSoon(mode);
+      await body();
+    } finally {
+      await setComingSoon(original);
+    }
+  }
+
+  it("tells a super administrateur, with their own client, while coming-soon mode is on", async () => {
+    const boss = await createPlayer();
+    await addTeamMember(boss.id, "super_admin");
+    await withMode(true, async () => {
+      const { data, error } = await boss.client.rpc("sees_coming_soon_staff_banner");
+      expect(error).toBeNull();
+      expect(data).toBe(true);
+    });
+  });
+
+  it.each(["moderator", null] as const)(
+    "tells a team role of %s nothing but false while the mode is on",
+    async (role) => {
+      const other = await createPlayer();
+      if (role) await addTeamMember(other.id, role);
+      await withMode(true, async () => {
+        const { data, error } = await other.client.rpc("sees_coming_soon_staff_banner");
+        expect(error).toBeNull();
+        expect(data).toBe(false);
+      });
+    },
+  );
+
+  it("tells a super administrateur false while the mode is off", async () => {
+    const boss = await createPlayer();
+    await addTeamMember(boss.id, "super_admin");
+    await withMode(false, async () => {
+      const { data, error } = await boss.client.rpc("sees_coming_soon_staff_banner");
+      expect(error).toBeNull();
+      expect(data).toBe(false);
+    });
+  });
+
+  it("is a parameterless security definer function with a fixed search_path", () => {
+    const [fn] = sql<{ args: number; definer: boolean; config: string[] | null }>(
+      `select pronargs::int as args, prosecdef as definer, proconfig as config
+       from pg_proc
+       where pronamespace = 'public'::regnamespace and proname = 'sees_coming_soon_staff_banner'`,
+    );
+    expect(fn).toBeDefined();
+    expect(fn.args).toBe(0);
+    expect(fn.definer).toBe(true);
+    expect((fn.config ?? []).some((setting) => setting.startsWith("search_path="))).toBe(true);
+  });
+});

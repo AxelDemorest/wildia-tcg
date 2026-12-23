@@ -100,26 +100,24 @@ export async function writeOwnPalierTag(userId: string, palierId: number | null)
   if (error) throw new Error(error.message);
 }
 
-type AuthorVisibility = {
+type ProfileVisibility = {
   isPublic: boolean;
   isSuperAdmin: boolean;
 };
 
-async function visibilitiesOf(userIds: string[]): Promise<Map<string, AuthorVisibility>> {
-  if (userIds.length === 0) return new Map();
+async function visibilityOf(userId: string): Promise<ProfileVisibility | null> {
   const admin = createServiceClient();
-  const { data, error } = await admin.from("profiles").select("id, is_public").in("id", userIds);
+  const { data, error } = await admin
+    .from("profiles")
+    .select("is_public")
+    .eq("id", userId)
+    .maybeSingle();
   if (error) throw new Error(error.message);
-  const roles = await Promise.all(
-    userIds.map(async (id) => [id, await readTeamRole(admin, id)] as const),
-  );
-  const roleOf = new Map(roles);
-  return new Map(
-    (data as { id: string; is_public: boolean }[]).map((row) => [
-      row.id,
-      { isPublic: row.is_public, isSuperAdmin: roleOf.get(row.id) === "super_admin" },
-    ]),
-  );
+  if (!data) return null;
+  return {
+    isPublic: (data as { is_public: boolean }).is_public,
+    isSuperAdmin: (await readTeamRole(admin, userId)) === "super_admin",
+  };
 }
 
 /** The tag shown beside a pseudo on a profile surface. The owner always sees their own tag. */
@@ -132,13 +130,12 @@ export async function visiblePalierTagForProfile({
   viewerId: string | null;
   locale: AppLocale;
 }): Promise<string | null> {
-  const [paliers, debit, chosenPalierId, access] = await Promise.all([
+  const [paliers, debit, chosenPalierId, visibility] = await Promise.all([
     readFarmPaliers(),
     debitPerHourOf(profileId),
     chosenPalierIdOf(profileId),
-    visibilitiesOf([profileId]),
+    visibilityOf(profileId),
   ]);
-  const visibility = access.get(profileId);
   const isOwn = viewerId === profileId;
   return visiblePalierTag({
     chosenPalierId,
@@ -148,36 +145,4 @@ export async function visiblePalierTagForProfile({
     profileVisible: isOwn || Boolean(visibility?.isPublic),
     authorIsSuperAdmin: isOwn ? false : Boolean(visibility?.isSuperAdmin),
   });
-}
-
-/** Current visible tags of salon authors, keyed by author id. */
-export async function salonPalierTags(
-  authorIds: string[],
-  locale: AppLocale,
-): Promise<Map<string, string | null>> {
-  const unique = [...new Set(authorIds)];
-  const paliers = await readFarmPaliers();
-  const visibilities = await visibilitiesOf(unique);
-  const tags = new Map<string, string | null>();
-  await Promise.all(
-    unique.map(async (authorId) => {
-      const [debit, chosenPalierId] = await Promise.all([
-        debitPerHourOf(authorId),
-        chosenPalierIdOf(authorId),
-      ]);
-      const visibility = visibilities.get(authorId);
-      tags.set(
-        authorId,
-        visiblePalierTag({
-          chosenPalierId,
-          debitPerHour: debit,
-          paliers,
-          locale,
-          profileVisible: Boolean(visibility?.isPublic),
-          authorIsSuperAdmin: Boolean(visibility?.isSuperAdmin),
-        }),
-      );
-    }),
-  );
-  return tags;
 }

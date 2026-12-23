@@ -1,16 +1,20 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
+import { usePlayerSession } from "@/components/layout/player-session";
 import { Link } from "@/i18n/navigation";
-import { isSeenPastComingSoon } from "@/server/site/coming-soon";
 
 /**
  * Reminds a super administrateur, on every page of the site, that coming-soon mode is on: they see
  * the site, the public sees the waiting page. Links to the Paramètres page, where the mode is
- * turned off. Nothing for anyone else, nor once the mode is off.
+ * turned off. The database decides who sees it (sees_coming_soon_staff_banner): nothing for anyone
+ * else, nor once the mode is off.
  */
-export async function ComingSoonStaffBanner({ locale }: { locale: string }) {
-  if (!(await isSeenPastComingSoon(locale))) return null;
+export function ComingSoonStaffBanner() {
+  const session = usePlayerSession();
+  const t = useTranslations("ComingSoon.staffBanner");
+  if (session.status !== "player" || !session.seesComingSoonBanner) return null;
 
-  const t = await getTranslations("ComingSoon.staffBanner");
   return (
     <section
       data-coming-soon-staff-banner

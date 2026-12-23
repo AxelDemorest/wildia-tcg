@@ -53,6 +53,18 @@ test("the tutorial starts on its own just after an e-mail sign-up", async ({ pag
     page.getByRole("dialog").getByRole("heading", { name: tutorial.steps.welcome.title }),
   ).toBeVisible();
 
+  // The steps are computed when the player clicks, so the one for the coins is the player's,
+  // not the visitor's (the session is read by the browser, after the tutorial has started).
+  const dialog = page.getByRole("dialog");
+  for (const step of [tutorial.steps.catalog, tutorial.steps.boosters, tutorial.steps.coins]) {
+    await dialog.getByRole("button", { name: tutorial.next }).click();
+    await expect(dialog.getByRole("heading", { name: step.title })).toBeVisible({
+      timeout: 20_000,
+    });
+  }
+  await expect(dialog.getByText(tutorial.steps.coins.body, { exact: true })).toBeVisible();
+  await expect(dialog.getByText(tutorial.steps.coins.guestBody, { exact: true })).toHaveCount(0);
+
   await page.getByRole("dialog").getByRole("button", { name: tutorial.skip }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 

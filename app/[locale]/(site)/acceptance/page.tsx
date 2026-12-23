@@ -15,7 +15,7 @@ import {
 import { formatEffectiveDate } from "@/lib/legal/effective-date";
 import { CURRENT_LEGAL_VERSION } from "@/lib/legal/legal-version";
 import { signOut } from "@/server/actions/auth";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { readOwnAcceptedVersion } from "@/server/legal/acceptances";
 
 type Props = {
@@ -37,7 +37,7 @@ export default async function AcceptancePage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("Auth.acceptance");
   const { returnTo: rawReturnTo, referral, advantage } = await searchParams;
-  const user = await getUser();
+  const user = await getRequestUser();
 
   const state = await acceptanceScreenState(
     { locale, returnTo: rawReturnTo, userId: user?.id ?? null },

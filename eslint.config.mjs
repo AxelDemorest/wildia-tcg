@@ -18,6 +18,12 @@ const noSupabaseImports = {
           message:
             "Supabase SSR belongs in lib/supabase/. See docs/architecture.md.",
         },
+        {
+          name: "@/server/auth/require-user",
+          importNames: ["getUser"],
+          message:
+            "A page or a component reads the session through getRequestUser (once per render); getUser stays for Server Actions.",
+        },
       ],
       patterns: [
         {
@@ -50,9 +56,10 @@ const eslintConfig = defineConfig([
     rules: noSupabaseImports,
   },
   {
-    // The only component that listens to Realtime: the salon feed, from the browser (docs/architecture.md).
-    // It may import the browser client, not the server nor the admin one.
-    files: ["components/chat/salon-live-feed.tsx"],
+    // The components that talk to Supabase from the browser: the salon feed (the only one that listens
+    // to Realtime) and the player session of the layout (docs/architecture.md).
+    // They may import the browser client, not the server nor the admin one.
+    files: ["components/chat/salon-live-feed.tsx", "components/layout/player-session.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -98,8 +105,8 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // The feed query takes the client of the caller (browser or server): it only needs its type.
-    files: ["lib/chat/feed.ts"],
+    // These queries take the client of the caller (browser or server): they only need its type.
+    files: ["lib/chat/feed.ts", "lib/profiles/ambiance.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

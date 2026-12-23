@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { knownLocaleOrDefault } from "@/lib/auth/return-to";
 import { runAcceptTerms, type AcceptTermsOutcome } from "@/lib/legal/accept-terms";
@@ -32,6 +32,6 @@ export async function acceptTerms(
   );
   if (!outcome.ok) return { error: outcome.error };
 
-  revalidatePath(`/${locale}`, "layout");
+  refresh();
   redirect(outcome.redirectTo);
 }

@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { usePlayerRefresh } from "@/components/layout/player-session";
 import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/ui/surface";
 import { ShowcaseEditor } from "@/components/profile/showcase-editor";
@@ -33,8 +34,15 @@ export function ProfileSettingsForm({
   ownedCards,
 }: Props) {
   const t = useTranslations("Profile");
+  const { refreshProfileSettings } = usePlayerRefresh();
   const [profileState, profileAction, profilePending] = useActionState(
-    saveProfileSettings,
+    async (previous: ProfileActionState, formData: FormData) => {
+      const next = await saveProfileSettings(previous, formData);
+      // The header and the ambiance are read by the browser: they follow what the action saved
+      // (the profile is saved even when the showcase then fails).
+      if (next.ok || next.message === "showcase_failed") await refreshProfileSettings();
+      return next;
+    },
     profileInitial,
   );
 
