@@ -30,7 +30,7 @@ async function profileOf(id: string) {
 }
 
 describe("signup bonus", () => {
-  it("credits 300 Pièces once at account creation", async () => {
+  it("credits 400 Pièces once at account creation", async () => {
     const player = await createPlayer();
 
     expect(await balanceOf(player.id)).toBe(SIGNUP_BONUS_COINS);

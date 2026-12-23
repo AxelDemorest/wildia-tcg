@@ -161,11 +161,11 @@ describe("farm paliers (sync_user_economy)", () => {
     }
   });
 
-  it("applies the current palier factor to the whole lazy interval, capped at 3 hours", async () => {
+  it("applies the current palier factor to the whole lazy interval, capped at 4 hours", async () => {
     const player = await playerWithHourlyDebit(2400);
-    await setAwayFor(player.id, 4 * 3600);
+    await setAwayFor(player.id, 5 * 3600);
     const result = await sync(player);
-    expect(result.accrued).toBe(Math.floor((2400 / 3600) * 3 * 3600 * 0.5));
+    expect(result.accrued).toBe(Math.floor((2400 / 3600) * 4 * 3600 * 0.5));
   });
 });
 
