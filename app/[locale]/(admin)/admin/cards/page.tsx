@@ -10,6 +10,7 @@ import {
   parseSelectedCardId,
 } from "@/lib/admin/catalog-card-search";
 import { CARD_FOCUS_ROLE } from "@/lib/admin/set-card-image-focus";
+import { PIXABAY_HOME_URL, pixabayLicenseUrl } from "@/lib/cards/wikimedia-credit";
 import type { AdminCatalogCard } from "@/lib/cards/types";
 import { requireStaff } from "@/server/auth/require-staff";
 import { staffPageMetadata } from "@/server/auth/staff-metadata";
@@ -102,6 +103,20 @@ export default async function AdminCardFocusPage({ params, searchParams }: Props
               nameEn: t("nameEn"),
               rename: t("rename"),
               renamed: t("renamed"),
+              creditTitle: t("creditTitle"),
+              wikimedia: t("wikimedia"),
+              author: t("author"),
+              sourceUrl: t("sourceUrl"),
+              creditSave: t("creditSave"),
+              creditSaved: t("creditSaved"),
+              photo: t("photo"),
+              license: t("license"),
+              source: t("source"),
+              adaptedWebp: t("adaptedWebp"),
+              pixabay: t("pixabay"),
+              pixabayLicense: t("pixabayLicense"),
+              pixabayHomeUrl: PIXABAY_HOME_URL,
+              pixabayLicenseUrl: pixabayLicenseUrl(locale),
               replaceTitle: t("replaceTitle"),
               replaceHelp: t("replaceHelp"),
               file: t("file"),

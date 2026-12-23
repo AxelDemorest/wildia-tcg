@@ -101,7 +101,7 @@ export async function AdminShell({ locale, session, children }: Props) {
     <div data-admin-shell className="flex flex-1 flex-col text-sm text-admin-text lg:flex-row">
       <nav
         aria-label={t("area")}
-        className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-7 overflow-y-auto border-r border-admin-line bg-white px-4 py-5 lg:flex"
+        className="sticky top-0 hidden h-full max-h-dvh w-64 shrink-0 flex-col gap-7 overflow-y-auto border-r border-admin-line bg-white px-4 py-5 lg:flex"
       >
         <div className="flex items-center gap-2.5 px-2 py-1">
           <BrandLogo alt="" aria-hidden className="size-7" />

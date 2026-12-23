@@ -351,6 +351,46 @@ describe("admin_set_booster_definition, the rules", () => {
     expect(await historyOf(author.id)).toEqual([]);
   });
 
+  it("sets a rarity ceiling and records it, then clears it to unlimited", async () => {
+    const slug = await testBooster();
+    const author = await superAdmin();
+
+    const setMax = await setBooster(slug, { rarity_max: { rare: 1 } }, author.id);
+
+    expect(setMax.error).toBeNull();
+    expect((await boosterBySlug(slug)).rarityMax).toEqual({ rare: 1 });
+    expect((await historyOf(author.id))[0]).toMatchObject({
+      field: "rarity_max.rare",
+      old_value: null,
+      new_value: 1,
+    });
+
+    const clear = await setBooster(slug, { rarity_max: { rare: null } }, author.id);
+
+    expect(clear.error).toBeNull();
+    expect((await boosterBySlug(slug)).rarityMax).toEqual({});
+    expect((await historyOf(author.id))[1]).toMatchObject({
+      field: "rarity_max.rare",
+      old_value: 1,
+      new_value: null,
+    });
+  });
+
+  it("refuses ceilings that cannot fill the booster, writing nothing", async () => {
+    const slug = await boosterSlugOf(await createBooster({ common: 1, rare: 1 }, 100, true, 5));
+    const author = await superAdmin();
+
+    const { error } = await setBooster(
+      slug,
+      { rarity_max: { common: 2, rare: 1 } },
+      author.id,
+    );
+
+    expect(error?.message).toBe("rarity_max_too_low");
+    expect((await boosterBySlug(slug)).rarityMax).toEqual({});
+    expect(await historyOf(author.id)).toEqual([]);
+  });
+
   it("refuses an unknown slug, writing no history row", async () => {
     const author = await superAdmin();
 

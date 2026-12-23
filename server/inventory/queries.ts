@@ -18,6 +18,9 @@ type CardEmbed = {
   image_path: string | null;
   image_focus_x: number;
   image_focus_y: number;
+  image_from_wikimedia: boolean;
+  image_author: string | null;
+  image_source_url: string | null;
   farm_rate_base: number;
   stats: CardStats;
   obtainable: boolean;
@@ -49,6 +52,9 @@ export async function listUserCollection(
         image_path,
         image_focus_x,
         image_focus_y,
+        image_from_wikimedia,
+        image_author,
+        image_source_url,
         farm_rate_base,
         stats,
         obtainable,
@@ -78,6 +84,9 @@ export async function listUserCollection(
         image_path: card.image_path,
         image_focus_x: Number(card.image_focus_x),
         image_focus_y: Number(card.image_focus_y),
+        image_from_wikimedia: card.image_from_wikimedia === true,
+        image_author: card.image_author,
+        image_source_url: card.image_source_url,
         farm_rate_base: Number(card.farm_rate_base),
         stats: card.stats,
         obtainable: card.obtainable,

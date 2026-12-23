@@ -18,7 +18,7 @@ export function AuthSplit({ locale, children, wideWall = false }: Props) {
     <div
       data-auth-screen
       data-auth-wide-wall={wideWall ? "" : undefined}
-      className="flex h-dvh w-full overflow-hidden bg-background"
+      className="flex min-h-0 w-full flex-1 overflow-hidden bg-background"
     >
       <main className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
         {children}

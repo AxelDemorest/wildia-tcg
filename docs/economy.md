@@ -16,14 +16,18 @@ Le solde affiché est **toujours** `SUM(currency_ledger.amount)` pour l’utilis
    `Σ cards.farm_rate_base` pour chaque espèce possédée (`quantity > 0`). Les copies en double ne farment pas.
 4. Plafonne le temps farmé : `farm_seconds = min(Δt, 3 h)`. Passé 3 h d’absence, les cartes ne farment plus ; le surplus est perdu.
 5. Crédit farm :  
-   **`accrued = floor(rate × farm_seconds × farm_global_multiplier)`**  
-   (`farm_global_multiplier` dans `economy_config`, défaut `1`, réglable par le super administrateur entre 0 et 5, deux décimales au plus, sur la page Paramètres de l’espace administration : voir `docs/admin.md`).
-6. Si `accrued > 0`, insert ledger `farm_accrual` + metadata (`delta_seconds`, `farm_seconds`, `farm_rate_per_sec`).
+   **`accrued = floor(rate × farm_seconds × farm_global_multiplier × palier_factor)`**  
+   (`farm_global_multiplier` dans `economy_config`, défaut `1`, réglable par le super administrateur entre 0 et 5, deux décimales au plus, sur la page Paramètres de l’espace administration : voir `docs/admin.md`). Le **facteur de palier** est celui du plus haut **palier de farm** détenu, lu sur le **débit de collection** (pièces/heure au facteur 1, hors multiplicateur global). Sous le premier seuil, le facteur vaut 1. Voir l’ADR 0008.
+6. Si `accrued > 0`, insert ledger `farm_accrual` + metadata (`delta_seconds`, `farm_seconds`, `farm_rate_per_sec`, `multiplier`, `palier_factor`).
 7. Met `last_economy_sync_at = now()`.
 
 Pas de cron par joueur : le farm offline est rattrapé au prochain sync, dans la limite de 3 h. Le seul cron est la purge horaire du salon (`pg_cron`, CYR-110), qui ne touche ni pièces ni farm.
 
-Le multiplicateur est lu à chaque sync et s’applique au temps farmé depuis la dernière synchronisation du joueur, plafonné à 3 h : un changement vaut donc aussi pour le temps d’avant le changement, dans cette limite.
+Le multiplicateur et le facteur de palier sont lus à chaque sync et s’appliquent au temps farmé depuis la dernière synchronisation du joueur, plafonné à 3 h : un changement vaut donc aussi pour le temps d’avant le changement, dans cette limite. Changer le multiplicateur global ne déplace aucun palier.
+
+## Paliers de farm
+
+Le débit de collection débloque les paliers dont le seuil est atteint, y compris en en sautant. Table semée (seuils en pièces/heure, facteurs, noms FR / EN) : 250 / 0,92 Naturaliste / Naturalist ; 550 / 0,85 Zoologiste / Zoologist ; 1 000 / 0,75 Écologue / Ecologist ; 1 200 / 0,63 Vigie / Lookout ; 1 600 / 0,52 Guide / Guide ; 2 400 / 0,50 Biologiste / Biologist. Le super administrateur retune seuil, facteur et noms sur la page Paramètres, sans ajouter ni retirer de palier. Un joueur peut choisir au plus un palier détenu comme **tag de palier** ; perdre ce palier efface le tag, sans repli.
 
 ## Progression rareté
 
@@ -64,14 +68,14 @@ Le ledger est **append-only** (triggers bloquent UPDATE/DELETE). Seule exception
 
 - `booster_shop_slot_count` (`economy_config`) : nombre d’emplacements de l’offre boutique, arrondi et borné entre 0 et 20 par le SQL, 8 par défaut. Le super administrateur le règle entre 1 et 12 (entier) sur la page Paramètres ; il vaut pour les offres créées ensuite, une offre déjà créée garde ses emplacements jusqu’à la fin de sa fenêtre boutique.
 - Poids de tirage des types (`booster_definitions.shop_weight`) : `standard` 70, `premium` 30 à l’installation. Les poids sont relatifs : un `premium` apparaît dans environ 3 emplacements sur 10. Seuls les boosters actifs de poids positif sont tirés.
-- Le super administrateur règle chaque définition de booster sur la page Paramètres (voir `docs/admin.md`) : actif ou non, prix (entier de 1 à 100 000 pièces), cartes par booster (1 à 10), poids boutique (0 à 1 000) et chances par rareté (0 à 1 000 chacune, au moins une positive). Il reste toujours au moins un booster actif de poids positif : l’offre n’est jamais vide à cause d’un réglage. Le poids et l’activation valent pour les offres créées ensuite ; le prix, le nombre de cartes et les chances, pour la prochaine ouverture.
+- Le super administrateur règle chaque définition de booster sur la page Paramètres (voir `docs/admin.md`) : actif ou non, prix (entier de 1 à 100 000 pièces), cartes par booster (1 à 10), poids boutique (0 à 1 000), chances par rareté (0 à 1 000 chacune, au moins une positive) et plafond optionnel de cartes par rareté (entier de 0 à 10, vide = illimité). Les chances portent sur la rareté, pas sur chaque carte : un slot tire d’abord la rareté, puis une carte obtenable de cette rareté au hasard. Un plafond atteint écarte cette rareté des slots suivants tant qu’une autre rareté à chance positive peut encore sortir. Si tous les plafonds des raretés à chance positive ne suffisent pas à remplir le booster, le réglage est refusé (`rarity_max_too_low`). Il reste toujours au moins un booster actif de poids positif : l’offre n’est jamais vide à cause d’un réglage. Le poids et l’activation valent pour les offres créées ensuite ; le prix, le nombre de cartes, les chances et les plafonds, pour la prochaine ouverture.
 - Ouvrir un emplacement débite le prix **courant** du booster (pas celui du moment où l’offre a été tirée) et l’emplacement reste **épuisé** jusqu’à la fin de la fenêtre.
 - Quota quotidien : **10 ouvertures** par compte et par jour civil **Europe/Paris**. La 11ᵉ est refusée (`daily_open_limit`), sans débiter ni épuiser l’emplacement. Le compteur lit `draw_logs` du jour. L’offre boutique renvoie `openings_remaining`.
 - Fenêtre boutique : **1200 s** (20 min), horloge globale.
 - Refus, sans rien débiter : `window_closed`, `slot_not_found`, `slot_exhausted`, `booster_unavailable` (définition désactivée, y compris après le tirage de l’offre : l’emplacement reste affiché jusqu’à la fin de sa fenêtre), `insufficient_balance`, `daily_open_limit`.
 - `open_booster_pack` n’est plus appelable par un joueur : la vitrine est la seule entrée, et la fonction reste pour le serveur (service role).
 - Annonces de tirages mythiques (CYR-109) : `open_booster_shop_slot` et `open_booster_pack` reçoivent `p_salon_locale` (`fr` ou `en`, `null` par défaut). Avec une langue, l’ouverture écrit dans la même transaction une annonce `mythic_pull` dans le salon de cette langue **par espèce mythique distincte** du tirage ; `pull_count` dit combien de fois elle est sortie (le bloc affiche « ×N » ; le farm affiché est celui d’une seule copie, les doublons ne farmant pas). Sans langue, aucune annonce ; une langue inconnue est refusée (`invalid_locale`) avant tout débit. Legendary et epic ne sont pas annoncées.
-- Les poids de rareté *dans* chaque définition (`rarity_weights`, migration `20261215120000_booster_rarity_weights.sql`, source `lib/boosters/product-rarity-weights.ts`) sont relatifs (décimales autorisées en admin) ; le **relic** ne tire que **épique et au-dessus** (commune / peu commune / rare à 0). Une clé absente vaut 0.
+- Les poids de rareté *dans* chaque définition (`rarity_weights`, migration `20261215120000_booster_rarity_weights.sql`, source `lib/boosters/product-rarity-weights.ts`) sont relatifs (décimales autorisées en admin) ; le **relic** ne tire que **épique et au-dessus** (commune / peu commune / rare à 0). Une clé absente vaut 0. Les plafonds (`rarity_max`, migration `20261222190000_booster_rarity_max.sql`) sont optionnels : une clé absente = pas de plafond.
 
 ### Parcours manuel : fenêtre, ouverture, reset, offre persistante
 

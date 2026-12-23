@@ -1,8 +1,9 @@
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 
-// The salon feed is the only component allowed to import the browser Supabase client; the server
-// and admin clients stay forbidden there (eslint.config.mjs, docs/architecture.md).
+// Only the salon feed and the client session module (player-session.tsx) may import the browser
+// Supabase client; the server and admin clients, and any other lib/supabase module, stay forbidden
+// there (eslint.config.mjs, docs/architecture.md).
 async function messagesFor(filePath: string, code: string) {
   const eslint = new ESLint();
   const [result] = await eslint.lintText(code, { filePath });
@@ -43,4 +44,15 @@ describe("eslint restriction on Supabase imports", () => {
     );
     expect(messages).toHaveLength(1);
   });
+
+  it.each(["@/lib/supabase/mute-ambiance", "@/lib/supabase/server", "@/lib/supabase/admin"])(
+    "forbids %s in the client session module: only the browser client is allowed",
+    async (source) => {
+      const messages = await messagesFor(
+        session,
+        `import * as supabase from "${source}";\nvoid supabase;\n`,
+      );
+      expect(messages).toHaveLength(1);
+    },
+  );
 });

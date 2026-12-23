@@ -12,6 +12,7 @@ import { parseBoosterShopOffer } from "@/lib/boosters/shop";
 import { fetchLatestSalonEntries } from "@/lib/chat/feed";
 import { parseSalonEntry, SALON_ENTRY_COLUMNS } from "@/lib/chat/salon";
 import {
+  addTeamMember,
   admin,
   balanceOf,
   cleanup,
@@ -20,6 +21,7 @@ import {
   createPlayer,
   drawsOf,
   giveCoins,
+  grantCard,
   setShopSlot,
   shopSlotExhaustionOf,
   sql,
@@ -777,5 +779,151 @@ describe("the salon feed, an announcement read with its card", () => {
     const farm = english?.kind === "mythic_pull" ? english.card.farmPerHour : Number.NaN;
     expect(farm).toBeCloseTo(35.4, 1);
     expect(french).toMatchObject({ quantity: 1, card: { name: "Panthère test" } });
+  });
+});
+
+// The palier tag of an author, frozen on the entry when it is written (ADR 0008): the column
+// salon_messages.author_palier_tag, read by the feed as the entry's authorPalierTag. The tag is the
+// visible one (visiblePalierTag): the chosen palier, held, named in the salon's locale; none for a
+// profile that is not public or a super administrateur.
+
+/** A common card farming 252 coins per hour: enough debit for the palier 1 (Naturaliste / Naturalist). */
+async function giveNaturalisteDebit(playerId: string) {
+  await grantCard(playerId, await createCard("common", 252 / 3600));
+}
+
+async function choosePalier(playerId: string, palierId: number | null) {
+  const { error } = await admin.rpc("set_player_palier_tag", {
+    p_user_id: playerId,
+    p_palier_id: palierId,
+  });
+  expect(error).toBeNull();
+}
+
+async function playerWithChosenTag(): Promise<Player> {
+  const player = await createPlayer({ display_name: uniqueName("Tag Salon") });
+  await giveNaturalisteDebit(player.id);
+  await choosePalier(player.id, 1);
+  return player;
+}
+
+async function tagsOf(authorId: string): Promise<(string | null)[]> {
+  const { data, error } = await admin
+    .from("salon_messages")
+    .select("author_palier_tag")
+    .eq("author_id", authorId)
+    .order("created_at");
+  if (error) throw error;
+  return data.map((row) => row.author_palier_tag as string | null);
+}
+
+describe("send_salon_message, the palier tag frozen on the entry", () => {
+  it("stores the chosen palier's name in the language of the salon, and the feed reads it from the table", async () => {
+    const player = await playerWithChosenTag();
+    await expectSent(player, "tag fr", "fr");
+    await expectSent(player, "tag en", "en");
+
+    const french = await fetchLatestSalonEntries(visitor, "fr");
+    const english = await fetchLatestSalonEntries(visitor, "en");
+
+    expect(french.find((e) => e.authorId === player.id)?.authorPalierTag).toBe("Naturaliste");
+    expect(english.find((e) => e.authorId === player.id)?.authorPalierTag).toBe("Naturalist");
+  });
+
+  it("keeps the tag of the day it was sent when the palier choice or the binder changes later", async () => {
+    const player = await playerWithChosenTag();
+    await expectSent(player, "avant");
+
+    await choosePalier(player.id, null);
+    await admin.from("user_cards").delete().eq("user_id", player.id);
+    await admin.from("profiles").update({ is_public: false }).eq("id", player.id);
+
+    expect(await tagsOf(player.id)).toEqual(["Naturaliste"]);
+    await expectSent(player, "après");
+    expect(await tagsOf(player.id)).toEqual(["Naturaliste", null]);
+  });
+
+  it("stores no tag when the player holds a palier but chose none", async () => {
+    const player = await createPlayer();
+    await giveNaturalisteDebit(player.id);
+    await expectSent(player, "sans choix");
+
+    expect(await tagsOf(player.id)).toEqual([null]);
+  });
+
+  it("stores no tag for a player whose profile is not public", async () => {
+    const player = await playerWithChosenTag();
+    const { error } = await admin.from("profiles").update({ is_public: false }).eq("id", player.id);
+    expect(error).toBeNull();
+    await expectSent(player, "privé");
+
+    expect(await tagsOf(player.id)).toEqual([null]);
+  });
+
+  it("stores no tag for a super administrateur", async () => {
+    const player = await playerWithChosenTag();
+    await addTeamMember(player.id, "super_admin");
+    await expectSent(player, "chef");
+
+    expect(await tagsOf(player.id)).toEqual([null]);
+  });
+
+  it("stores no tag when the chosen palier is no longer held, the choice being kept and the profile public", async () => {
+    const player = await createPlayer({ display_name: uniqueName("Tag Perdu") });
+    const cardId = await createCard("common", 252 / 3600);
+    await grantCard(player.id, cardId);
+    await choosePalier(player.id, 1);
+    try {
+      const { error } = await admin.from("cards").update({ farm_rate_base: 0 }).eq("id", cardId);
+      expect(error).toBeNull();
+      await expectSent(player, "palier perdu");
+
+      expect(await tagsOf(player.id)).toEqual([null]);
+    } finally {
+      await admin
+        .from("cards")
+        .update({ farm_rate_base: 252 / 3600 })
+        .eq("id", cardId);
+    }
+  });
+
+  it("the trigger overwrites a tag carried by the insert", async () => {
+    const player = await playerWithChosenTag();
+    const bare = await createPlayer({ display_name: uniqueName("Sans Tag") });
+    const insertForged = async (authorId: string, name: string) => {
+      const { error } = await admin.from("salon_messages").insert({
+        kind: "text",
+        salon_locale: "fr",
+        author_id: authorId,
+        author_display_name: name,
+        body: "forgé",
+        author_palier_tag: "Forgé",
+      });
+      expect(error).toBeNull();
+    };
+    await insertForged(player.id, "Tag Forgé");
+    await insertForged(bare.id, "Sans Tag");
+
+    expect(await tagsOf(player.id)).toEqual(["Naturaliste"]);
+    expect(await tagsOf(bare.id)).toEqual([null]);
+  });
+});
+
+describe("a mythic pull announced in the salon, with the palier tag frozen", () => {
+  beforeEach(() => waitForShopWindowMargin(30), 45_000);
+
+  it("sets the tag of the player on the mythic_pull rows the opening writes", async () => {
+    await createCard("mythic");
+    const { player, windowIndex, slotIndex } = await playerWithBooster({ mythic: 1 });
+    await giveNaturalisteDebit(player.id);
+    await choosePalier(player.id, 1);
+
+    const result = await openFromShop(player, windowIndex, slotIndex, "fr");
+
+    const rows = await pullsOfDraw(result.drawId);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.map((row) => row.author_palier_tag)).toEqual(
+      Array(rows.length).fill("Naturaliste"),
+    );
   });
 });

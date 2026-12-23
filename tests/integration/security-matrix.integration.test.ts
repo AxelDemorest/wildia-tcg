@@ -518,6 +518,17 @@ describe("profile_showcase_slots", () => {
   });
 });
 
+describe("farm_paliers and player_palier_tags", () => {
+  it("cannot be read or written by players or visitors", async () => {
+    for (const client of [owner.client, visitor]) {
+      const paliers = await client.from("farm_paliers").select("id");
+      expect(paliers.error?.code).toBe("42501");
+      const tags = await client.from("player_palier_tags").select("user_id");
+      expect(tags.error?.code).toBe("42501");
+    }
+  });
+});
+
 describe("contest_entries (e-mails of the launch contest)", () => {
   const email = `test-${randomUUID()}@example.test`;
 

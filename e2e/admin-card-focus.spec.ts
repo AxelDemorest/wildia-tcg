@@ -71,7 +71,7 @@ test("a super administrator opens the illustration focus page and saves a point"
     await expect(page.getByRole("heading", { level: 1, name: "Illustrations" })).toBeVisible();
     await expect(
       page.getByText(
-        "Cherche une carte, puis recentre l’illustration, remplace la photo ou renomme la carte.",
+        "Cherche une carte, puis recentre l’illustration, remplace la photo, crédite Wikimedia Commons ou renomme la carte.",
       ),
     ).toBeVisible();
     await expect(page).toHaveTitle("Illustrations · Espace administration");
@@ -103,8 +103,8 @@ test("a super administrator opens the illustration focus page and saves a point"
       .poll(() => pick.locator("img").evaluate((img: HTMLImageElement) => img.naturalHeight))
       .toBeGreaterThan(0);
     await pick.click({ position: { x: 40, y: 30 } });
-    await page.getByRole("button", { name: "Enregistrer" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Enregistré" })).toBeVisible();
+    await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: /^Enregistré$/ })).toBeVisible();
 
     const { data, error } = await admin
       .from("cards")
@@ -223,6 +223,51 @@ test("a super administrator replaces a card image and renames the card", async (
     );
     await admin.storage.from("card-art").remove([...new Set(paths)]);
   }
+});
+
+test("a super administrator credits a Wikimedia Commons photo", async ({ page }) => {
+  const staff = await createPlayer({ display_name: uniqueName("Chef E2E") });
+  await addTeamMember(staff.id, "super_admin");
+  const cardName = uniqueName("Panda du test");
+  const cardId = await createCatalogCard("common", cardName);
+  const author = "Jane Doe";
+  const commonsUrl = "https://commons.wikimedia.org/wiki/File:Test-e2e.jpg";
+
+  await signIn(page, staff);
+  await page.goto("/fr/admin/cards");
+  await expect(page.getByRole("heading", { level: 1, name: "Illustrations" })).toBeVisible({
+    timeout: 20_000,
+  });
+  await openCardArt(page, cardName);
+
+  await expect(page.getByLabel("Auteur de la photo")).toHaveCount(0);
+  await page.getByLabel("Wikimedia Commons").check();
+  await expect(page.getByLabel("Auteur de la photo")).toBeVisible();
+  await page.getByLabel("Auteur de la photo").fill(author);
+  await page.getByLabel("Lien vers l’image (Commons)").fill(commonsUrl);
+  await page.getByRole("button", { name: "Enregistrer le crédit" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Crédit enregistré" })).toBeVisible();
+  const creditLine = `Photo : ${author} · CC BY-SA 4.0 · Wikimedia Commons · Image adaptée en format WebP`;
+  await expect(page.getByText(creditLine)).toBeVisible();
+  await expect(page.getByRole("link", { name: author })).toHaveAttribute("href", commonsUrl);
+  await expect(page.getByRole("link", { name: "CC BY-SA 4.0" })).toHaveAttribute(
+    "href",
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+  );
+
+  const stored = await admin
+    .from("cards")
+    .select("slug, image_from_wikimedia, image_author, image_source_url")
+    .eq("id", cardId)
+    .single();
+  if (stored.error) throw stored.error;
+  expect(stored.data.image_from_wikimedia).toBe(true);
+  expect(stored.data.image_author).toBe(author);
+  expect(stored.data.image_source_url).toBe(commonsUrl);
+
+  await page.goto(`/fr/cards/${stored.data.slug}`);
+  await expect(page.getByText(creditLine)).toBeVisible();
+  await expect(page.getByRole("link", { name: author })).toHaveAttribute("href", commonsUrl);
 });
 
 test("a moderator has no Illustrations entry and is sent to the admin home", async ({ page }) => {

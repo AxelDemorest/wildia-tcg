@@ -13,10 +13,11 @@ type Props = {
   isOwn: boolean;
   locale: string;
   stats: CollectionStats;
+  palierTag: string | null;
   children: React.ReactNode;
 };
 
-export async function ProfileHubShell({ profile, isOwn, stats, children }: Props) {
+export async function ProfileHubShell({ profile, isOwn, stats, palierTag, children }: Props) {
   const t = await getTranslations("Profile");
   const tHub = await getTranslations("Profile.hub");
   const format = await getFormatter();
@@ -45,6 +46,11 @@ export async function ProfileHubShell({ profile, isOwn, stats, children }: Props
             <div className="min-w-0">
               <h1 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 {displayName}
+                {palierTag ? (
+                  <span className="ml-2 align-middle text-sm font-semibold text-secondary sm:text-base">
+                    {palierTag}
+                  </span>
+                ) : null}
               </h1>
               <p className="mt-1 text-xs text-muted sm:text-sm">
                 {tHub("memberSince", { date: memberSince })}

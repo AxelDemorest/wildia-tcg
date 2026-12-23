@@ -106,7 +106,7 @@ const eslintConfig = defineConfig([
   },
   {
     // These queries take the client of the caller (browser or server): they only need its type.
-    files: ["lib/chat/feed.ts"],
+    files: ["lib/chat/feed.ts", "lib/profiles/ambiance.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

@@ -166,10 +166,26 @@ _Avoid_: Ledger (libellé métier), historique (réservé aux paramètres), tran
 Facteur appliqué aux pièces que rapportent toutes les espèces de tous les joueurs, réglé par le super administrateur entre 0 et 5. Il vaut au prochain calcul des pièces de chaque joueur, pour le temps farmé depuis son calcul précédent, plafonné à 3 heures.
 _Avoid_: Bonus de farm, boost, taux global
 
+**Débit de collection** :
+Pièces par heure que les espèces du **Classeur** d’un joueur produiraient au facteur 1, hors **Multiplicateur global du farm** et hors **Facteur de palier**. Une espèce compte une seule fois, même en plusieurs copies.
+_Avoid_: Pièces gagnées par heure, farm effectif, taux réel, revenu horaire
+
+**Palier de farm** :
+Rang économique défini par un seuil de **Débit de collection**, avec un nom français et un nom anglais. Un joueur détient, à tout instant, tous les paliers dont le seuil est inférieur ou égal à son débit actuel, y compris ceux qu’il a sautés. Un palier n’est pas conservé s’il a déjà été atteint par le passé. Sous le premier seuil, le joueur n’a aucun palier.
+_Avoid_: Niveau, rang, titre, rank, palier à vie, haut fait
+
+**Facteur de palier** :
+Facteur propre à un **Compte joueur**, appliqué au **Farm** avec le **Multiplicateur global du farm**. Il vaut 1 tant que le joueur n’a aucun palier, puis celui du plus haut **Palier de farm** détenu. Les facteurs des paliers inférieurs ne se cumulent pas.
+_Avoid_: Multiplicateur de farm, taxe, malus, nerf
+
+**Tag de palier** :
+Nom d’un **Palier de farm** que le titulaire choisit d’afficher à côté de son **Pseudo**, parmi les paliers qu’il détient à cet instant ; au plus un, ou aucun. Tant qu’il n’a rien choisi, aucun tag n’apparaît. Gagner un palier plus haut ne change pas le tag déjà choisi. Le nom suit la langue de l’interface du spectateur. Dès que ce palier n’est plus détenu, le tag disparaît, sans repli vers un autre palier. Dans le **Salon joueur**, le tag est figé sur l’entrée à son écriture, dans la langue du salon : il ne suit plus les changements ultérieurs.
+_Avoid_: Badge, titre, flair, label (comme nom métier)
+
 ## Boosters
 
 **Définition de booster** :
-Modèle de pack : prix en pièces, nombre de cartes tirées par ouverture, et répartition de probabilité entre les raretés du jeu (paramétrage produit, non figé dans le glossaire).
+Modèle de pack : prix en pièces, nombre de cartes tirées par ouverture, chances par rareté (la chance porte sur la rareté, puis une carte de cette rareté est tirée au hasard) et plafond optionnel de cartes par rareté dans un pack.
 _Avoid_: SKU, template (en conversation métier)
 
 **Ouverture** :
@@ -267,7 +283,7 @@ Crédit d’un nombre entier de pièces à un compte joueur par le **super admin
 _Avoid_: Ajustement (sans précision), don, cadeau
 
 **Paramètres du jeu** :
-Réglages qui valent pour tous les joueurs (multiplicateur global du farm, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
+Réglages qui valent pour tous les joueurs (multiplicateur global du farm, **paliers de farm**, nombre d’emplacements de chaque offre boutique, et pour chaque **définition de booster** : actif ou non, prix, nombre de cartes, poids dans l’offre boutique, chances par rareté, plafond de cartes par rareté) et que seul le **super administrateur** change depuis l’espace administration ; chaque changement s’applique tout de suite. Il reste toujours au moins un booster actif avec un poids boutique positif.
 _Avoid_: Config, settings (libellé métier), réglages admin
 
 **Mode coming soon** :
@@ -281,11 +297,11 @@ _Avoid_: Logs, audit (sans précision), journal (réservé au ledger des pièces
 ## Salon
 
 **Salon joueur** :
-Fil de messages public de l’accueil, un par langue d’interface (`fr` et `en`) : tout visiteur le lit, seul un joueur connecté y écrit. Un message garde le pseudo et l’avatar que son auteur avait à l’envoi, et un joueur en envoie au plus 10 par minute.
+Fil de messages public de l’accueil, un par langue d’interface (`fr` et `en`) : tout visiteur le lit, seul un joueur connecté y écrit. Un message garde le pseudo, l’avatar et le **Tag de palier** que son auteur avait à l’envoi, et un joueur en envoie au plus 10 par minute.
 _Avoid_: Chat (pour le fil lui-même), forum, messagerie privée
 
 **Annonce de tirage mythique** :
-Entrée du salon écrite par l’ouverture d’un booster, dans le salon de la langue de l’interface du joueur, pour chaque espèce mythique tirée (« ×N » si elle est sortie N fois dans le même tirage). Elle ne se crée pas à la main, ne compte pas dans la limite de messages et garde le pseudo et l’avatar du joueur au moment du tirage.
+Entrée du salon écrite par l’ouverture d’un booster, dans le salon de la langue de l’interface du joueur, pour chaque espèce mythique tirée (« ×N » si elle est sortie N fois dans le même tirage). Elle ne se crée pas à la main, ne compte pas dans la limite de messages et garde le pseudo, l’avatar et le **Tag de palier** du joueur au moment du tirage.
 _Avoid_: Notification, message système
 
 **Rétention du salon** :
@@ -299,7 +315,7 @@ Liste des documents juridiques du site (mentions légales, politique de confiden
 _Avoid_: Footer légal, CGU (pour l’ensemble), disclaimer
 
 **Transparence des tirages** :
-Texte fixe sur la boutique boosters (fenêtre boutique, emplacements, épuisement, pièces) complété, pour chaque définition de booster active, de son prix en pièces, du nombre de cartes par ouverture, des chances par rareté et de sa part des emplacements boutique ; ces valeurs sont toujours égales aux paramètres du jeu en vigueur.
+Texte fixe sur la boutique boosters (fenêtre boutique, emplacements, épuisement, pièces) complété, pour chaque définition de booster active, de son prix en pièces, du nombre de cartes par ouverture, des chances par rareté, des plafonds de cartes par rareté s’ils sont posés, et de sa part des emplacements boutique ; ces valeurs sont toujours égales aux paramètres du jeu en vigueur.
 _Avoid_: Taux de drop, loot table
 
 **Politique de confidentialité concours** :

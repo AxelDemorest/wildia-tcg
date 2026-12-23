@@ -22,6 +22,11 @@ describe("computeFarmAccrual", () => {
     expect(computeFarmAccrual(1, FARM_OFFLINE_CAP_SECONDS + 3600)).toBe(FARM_OFFLINE_CAP_SECONDS);
     expect(computeFarmAccrual(1, 30 * 24 * 3600)).toBe(FARM_OFFLINE_CAP_SECONDS);
   });
+
+  it("applies the palier factor to the whole farmed interval", () => {
+    expect(computeFarmAccrual(1, 100, 1, 0.95)).toBe(95);
+    expect(computeFarmAccrual(1, 100, 2, 0.5)).toBe(100);
+  });
 });
 
 describe("aggregateFarmRate", () => {

@@ -157,6 +157,99 @@ body {
   }
 }
 
+/* Showcase editor: same open and close motion as the report dialog. */
+.showcase-editor-dialog {
+  transform-origin: center;
+  opacity: 0;
+  transform: translateY(0.6rem) scale(0.98);
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 200ms cubic-bezier(0.22, 1, 0.36, 1) allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.showcase-editor-dialog[open] {
+  display: flex !important;
+  flex-direction: column;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+html:has(dialog.showcase-editor-dialog[open]),
+html:has(dialog.showcase-editor-dialog[open]) body {
+  overflow: hidden;
+}
+
+@starting-style {
+  .showcase-editor-dialog[open] {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.98);
+  }
+}
+
+.showcase-editor-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0);
+  transition:
+    background-color 200ms ease,
+    overlay 200ms ease allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.showcase-editor-dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.7);
+}
+
+@starting-style {
+  .showcase-editor-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+}
+
+/* Shop refusal popup: same open and close motion as the report dialog. */
+.shop-error-dialog {
+  transform-origin: center;
+  opacity: 0;
+  transform: translateY(0.6rem) scale(0.98);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 200ms cubic-bezier(0.22, 1, 0.36, 1) allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.shop-error-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .shop-error-dialog[open] {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.98);
+  }
+}
+
+.shop-error-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0);
+  transition:
+    background-color 200ms ease,
+    overlay 200ms ease allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.shop-error-dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.7);
+}
+
+@starting-style {
+  .shop-error-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+}
+
 /* Tutorial step: the page dims first, then the modal rises. Next and Skip play it in reverse. */
 @keyframes tutorial-overlay-in {
   from {
@@ -230,7 +323,11 @@ body {
   }
 
   .card-report-dialog,
-  .card-report-dialog::backdrop {
+  .card-report-dialog::backdrop,
+  .shop-error-dialog,
+  .shop-error-dialog::backdrop,
+  .showcase-editor-dialog,
+  .showcase-editor-dialog::backdrop {
     transition: none;
   }
 }
@@ -1352,9 +1449,10 @@ h6 {
 
 /*
  * Ouverture, plein écran: the navbar and the footer step aside, and the page does not scroll.
- * The pile still to draw sits at the centre, the drawn pile left of it. Every card that changes
- * place glides there itself (OpeningCeremony animates it from where it showed): the pile from the
- * burst, each set-aside card into the drawn pile, then every card out into the recap's fan.
+ * The pile still to draw sits at the centre, the drawn pile left of it (above it on a phone).
+ * Every card that changes place glides there itself (OpeningCeremony animates it from where it
+ * showed): the pile from the burst, each set-aside card into the drawn pile, then every card out
+ * into the recap's fan.
  */
 body:has([data-opening-screen]) {
   height: 100dvh;
@@ -1465,7 +1563,8 @@ body:has([data-auth-screen]) [data-site-frame] > div {
 }
 
 /* The pile still to draw is centred, as wide as the burst lays it out where the screen allows; the
-   drawn pile hangs left of it, out of the flow, so it never pushes the pile off centre. */
+   drawn pile hangs left of it, out of the flow, so it never pushes the pile off centre. On a phone
+   the drawn pile sits above, both piles grow, and the glide still measures their places. */
 .opening-piles {
   --pile-w: min(34cqw, 15rem, calc(50dvh * 9 / 16));
   --piles-gap: clamp(0.75rem, 3cqw, 4.5rem);
@@ -1487,6 +1586,23 @@ body:has([data-auth-screen]) [data-site-frame] > div {
   right: calc(50% + var(--pile-w) / 2 + var(--piles-gap));
   width: calc(var(--pile-w) * 0.8);
   aspect-ratio: 2 / 3;
+}
+@media (max-width: 767px) {
+  .opening-piles {
+    --pile-w: min(68cqw, 16rem, calc((100dvh - 8.5rem) / 3.2));
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .opening-drawn {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: var(--pile-w);
+  }
+  .opening-draw .reveal-pile {
+    max-width: none;
+  }
 }
 .opening-drawn-slot {
   position: absolute;
@@ -2632,6 +2748,56 @@ body:has([data-auth-screen]) [data-site-frame] > div {
 }
 .booster-pack[data-state="opening"] .booster-pack-ground {
   background: radial-gradient(closest-side, rgb(95 199 154 / 0.55), transparent);
+}
+
+/*
+ * Boutique explainer: on a phone the three tiles sit in a closed fold; from md they stay a row.
+ */
+.shop-explainer-fold {
+  border-radius: var(--radius-lg);
+  background: rgb(255 255 255 / 0.04);
+}
+.shop-explainer-fold-summary {
+  display: flex;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.shop-explainer-fold-summary::-webkit-details-marker {
+  display: none;
+}
+.shop-explainer-fold-summary::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  rotate: 45deg;
+  translate: 0 -0.1rem;
+  transition: rotate 180ms ease;
+}
+.shop-explainer-fold[open] > .shop-explainer-fold-summary::after {
+  rotate: 225deg;
+  translate: 0 0.1rem;
+}
+/* Tailwind `grid` on the tiles beats the UA rule that hides a closed fold. */
+.shop-explainer-fold > :not(summary) {
+  display: none;
+  padding: 0 0.75rem 0.75rem;
+}
+.shop-explainer-fold[open] > :not(summary) {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-explainer-fold-summary::after {
+    transition: none;
+  }
 }
 
 /*

@@ -14,7 +14,7 @@ async function readActiveBoosters(): Promise<BoosterSettings[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("booster_definitions")
-    .select("slug, cost_coins, slots, shop_weight, is_active, rarity_weights")
+    .select("slug, cost_coins, slots, shop_weight, is_active, rarity_weights, rarity_max")
     .eq("is_active", true)
     .order("sort_order")
     .order("id");

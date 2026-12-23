@@ -4,6 +4,7 @@ import {
   SETTINGS_HISTORY_LIMIT,
   type SettingChangeRecord,
 } from "@/lib/admin/settings-page";
+import { DEFAULT_FARM_PALIERS } from "@/lib/economy/farm-paliers";
 import type { StaffSession } from "@/lib/auth/staff-session";
 
 const superAdmin: StaffSession = { id: "user-1", email: "boss@example.test", role: "super_admin" };
@@ -43,6 +44,7 @@ const boosters = [
     shopWeight: 70,
     isActive: true,
     rarityWeights: { common: 70, uncommon: 20, rare: 8, epic: 2, legendary: 0, mythic: 0 },
+    rarityMax: { common: null, uncommon: null, rare: null, epic: null, legendary: null, mythic: null },
   },
   {
     slug: "premium",
@@ -51,6 +53,7 @@ const boosters = [
     shopWeight: 30,
     isActive: false,
     rarityWeights: { common: 0, uncommon: 40, rare: 40, epic: 15, legendary: 5, mythic: 0 },
+    rarityMax: { common: null, uncommon: null, rare: 1, epic: null, legendary: null, mythic: null },
   },
 ];
 
@@ -70,6 +73,7 @@ const boosterRow: SettingChangeRecord = {
 function deps() {
   return {
     readBoosters: vi.fn(async () => boosters),
+    readPaliers: vi.fn(async () => [...DEFAULT_FARM_PALIERS]),
     readValues: vi.fn(async () => ({ farm_global_multiplier: 1.2, booster_shop_slot_count: 6 })),
     readComingSoon: vi.fn(async () => true),
     readHistory: vi.fn(async () => rows),
@@ -101,6 +105,7 @@ describe("runLoadSettings", () => {
       values: { farm_global_multiplier: 1.2, booster_shop_slot_count: 6 },
       comingSoon: true,
       boosters,
+      paliers: [...DEFAULT_FARM_PALIERS],
       history: [
         {
           id: 12,
@@ -190,6 +195,37 @@ describe("runLoadSettings", () => {
     ]);
   });
 
+  it("returns a palier history row with its id, field, Avant and Après", async () => {
+    const d = deps();
+    d.readHistory.mockResolvedValue([
+      {
+        id: 30,
+        scope: "farm_palier",
+        target: "1",
+        field: "threshold_coins_per_hour",
+        old_value: 250,
+        new_value: 260,
+        author_id: "user-1",
+        changed_at: "2026-12-22T10:00:00+00:00",
+        restored_from: null,
+      },
+    ]);
+
+    const result = await runLoadSettings(superAdmin, d);
+
+    expect(result.kind === "loaded" && result.history).toEqual([
+      {
+        id: 30,
+        palier: { id: 1, field: "threshold_coins_per_hour" },
+        before: 250,
+        after: 260,
+        author: { kind: "member", name: "Chef E2E" },
+        changedAt: "2026-12-22T10:00:00+00:00",
+        isRestore: false,
+      },
+    ]);
+  });
+
   it("leaves out a row of a réglage du site this page does not edit", async () => {
     const d = deps();
     d.readHistory.mockResolvedValue([
@@ -218,6 +254,7 @@ describe("runLoadSettings", () => {
     expect(d.readValues).not.toHaveBeenCalled();
     expect(d.readComingSoon).not.toHaveBeenCalled();
     expect(d.readBoosters).not.toHaveBeenCalled();
+    expect(d.readPaliers).not.toHaveBeenCalled();
     expect(d.readHistory).not.toHaveBeenCalled();
     expect(d.readAuthorNames).not.toHaveBeenCalled();
   });
@@ -280,7 +317,7 @@ describe("runLoadSettings", () => {
     ]);
   });
 
-  it.each(["readValues", "readBoosters", "readAuthorNames"] as const)(
+  it.each(["readValues", "readBoosters", "readPaliers", "readAuthorNames"] as const)(
     "answers failed when %s rejects",
     async (name) => {
       const d = deps();

@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { PlayerSessionProvider } from "@/components/layout/player-session";
 import { ComingSoonStaffBanner } from "@/components/layout/coming-soon-staff-banner";
 import { PseudoBanner } from "@/components/layout/pseudo-banner";
+import { SiteAmbiance } from "@/components/layout/site-ambiance";
 import { SiteChat } from "@/components/layout/site-chat";
 import { SiteChatColumn } from "@/components/layout/site-chat-column";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -22,6 +23,7 @@ export default async function SiteLayout({ children, params }: Props) {
   return (
     <PlayerSessionProvider>
       <TutorialRoot>
+        <SiteAmbiance />
         <SiteStatsBar />
         <SiteHeader locale={locale} />
         <ComingSoonStaffBanner />

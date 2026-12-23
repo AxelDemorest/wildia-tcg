@@ -278,6 +278,8 @@ describe("internal helpers", () => {
     "private.pick_shop_booster()",
     "private.opens_today(uuid)",
     "private.open_booster_for(uuid, uuid, text)",
+    "private.rarity_weights_remaining(jsonb, jsonb, jsonb)",
+    "private.pick_booster_rarities(jsonb, jsonb, integer)",
     "private.guard_provider_identity()",
     "private.purge_salon_messages()",
     "private.reset_email_derived_display_names()",
@@ -285,6 +287,15 @@ describe("internal helpers", () => {
     "private.require_display_name()",
     "private.card_reports_before_write()",
     "private.start_player_tutorial()",
+    "private.start_player_ambiance()",
+    "private.start_player_palier_tag()",
+    "private.collection_debit_per_hour(uuid)",
+    "private.player_palier_factor(uuid)",
+    "private.clear_unheld_palier_tags()",
+    "private.farm_paliers_are_valid()",
+    "private.clear_unheld_palier_tag_of_user()",
+    "private.salon_palier_tag(uuid, text)",
+    "private.set_salon_message_palier_tag()",
     "private.dispatch_prod_error_alerts()",
   ])("%s is executable by neither anon nor authenticated", (fn) => {
     const [row] = sql<{ anon: boolean; authenticated: boolean }>(
@@ -293,6 +304,18 @@ describe("internal helpers", () => {
     );
 
     expect(row).toEqual({ anon: false, authenticated: false });
+  });
+});
+
+describe("send_salon_message and the palier tag (CYR-142)", () => {
+  // The tag is computed by the function and stored with the entry: a parameter would let a client forge it.
+  it("exists in a single signature, taking only the body and the locale", () => {
+    const rows = sql<{ args: string }>(
+      `select pg_get_function_identity_arguments(oid) as args from pg_proc
+       where pronamespace = 'public'::regnamespace and proname = 'send_salon_message'`,
+    );
+
+    expect(rows).toEqual([{ args: "p_body text, p_locale text" }]);
   });
 });
 
@@ -427,5 +450,81 @@ describe("admin_set_economy_config", () => {
     } finally {
       await setEconomyConfigValue("farm_global_multiplier", before);
     }
+  });
+});
+
+describe("admin_set_farm_palier", () => {
+  const args = (authorId: string) => ({
+    p_id: 1,
+    p_threshold: 250,
+    p_factor: 0.92,
+    p_name_fr: "Naturaliste",
+    p_name_en: "Naturalist",
+    p_author_id: authorId,
+    p_restored_from: null,
+  });
+
+  it("cannot be called by a visitor, and changes nothing", async () => {
+    const member = await createPlayer();
+    await addTeamMember(member.id, "super_admin");
+    const { data: before } = await admin
+      .from("farm_paliers")
+      .select("threshold_coins_per_hour")
+      .eq("id", 1)
+      .single();
+
+    const { data, error } = await visitor.rpc("admin_set_farm_palier", args(member.id));
+
+    expect(error?.code).toBe("42501");
+    expect(data).toBeNull();
+    const { data: after } = await admin
+      .from("farm_paliers")
+      .select("threshold_coins_per_hour")
+      .eq("id", 1)
+      .single();
+    expect(after?.threshold_coins_per_hour).toBe(before?.threshold_coins_per_hour);
+  });
+
+  it("cannot be called by a signed-in super_admin with their own client, and changes nothing", async () => {
+    const member = await createPlayer();
+    await addTeamMember(member.id, "super_admin");
+    const { data: before } = await admin
+      .from("farm_paliers")
+      .select("threshold_coins_per_hour")
+      .eq("id", 1)
+      .single();
+
+    const { data, error } = await member.client.rpc("admin_set_farm_palier", args(member.id));
+
+    expect(error?.code).toBe("42501");
+    expect(data).toBeNull();
+    const { data: after } = await admin
+      .from("farm_paliers")
+      .select("threshold_coins_per_hour")
+      .eq("id", 1)
+      .single();
+    expect(after?.threshold_coins_per_hour).toBe(before?.threshold_coins_per_hour);
+  });
+});
+
+describe("set_player_palier_tag", () => {
+  it("cannot be called by a visitor", async () => {
+    const player = await createPlayer();
+    const { data, error } = await visitor.rpc("set_player_palier_tag", {
+      p_user_id: player.id,
+      p_palier_id: null,
+    });
+    expect(error?.code).toBe("42501");
+    expect(data).toBeNull();
+  });
+
+  it("cannot be called by a signed-in player with their own client", async () => {
+    const player = await createPlayer();
+    const { data, error } = await player.client.rpc("set_player_palier_tag", {
+      p_user_id: player.id,
+      p_palier_id: null,
+    });
+    expect(error?.code).toBe("42501");
+    expect(data).toBeNull();
   });
 });

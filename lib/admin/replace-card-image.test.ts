@@ -35,6 +35,20 @@ describe("runReplaceCardImage", () => {
     expect(d.replaceImage).not.toHaveBeenCalled();
   });
 
+  it("accepts an original heavier than the stored WebP limit", async () => {
+    const d = deps();
+    const heavy = {
+      type: "image/jpeg",
+      size: 6 * 1024 * 1024,
+      bytes: new Uint8Array(6 * 1024 * 1024),
+    };
+
+    const result = await runReplaceCardImage({ cardId, file: heavy }, d);
+
+    expect(result).toEqual({ ok: true });
+    expect(d.replaceImage).toHaveBeenCalledWith(cardId, heavy);
+  });
+
   it("refuses a missing file, a GIF, and a card id that is not a UUID", async () => {
     const d = deps();
 
