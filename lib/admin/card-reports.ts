@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { routing } from "@/i18n/routing";
 import type { StaffSession } from "@/lib/auth/staff-session";
 import {
   CARD_REPORT_REASONS,
@@ -92,6 +93,11 @@ export const resolveCardReportInputSchema = z.object({
   id: z.string().uuid(),
   note: resolveNoteSchema,
 });
+
+/** The report queue of each locale: the only cached pages a resolution changes. */
+export function pathsRevalidatedAfterResolve(): string[] {
+  return routing.locales.map((locale) => `/${locale}/admin/reports`);
+}
 
 /** How many pages `total` reports fill. An empty list still has its page 1. */
 export function cardReportsPageCount(total: number): number {

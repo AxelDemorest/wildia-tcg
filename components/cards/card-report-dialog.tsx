@@ -16,6 +16,8 @@ type Props = {
   card: CatalogCard;
   locale: string;
   hasOpenReport: boolean;
+  /** Called once a report is sent, so the caller can show it as open without a reload. */
+  onReported: () => void;
 };
 
 const initial: CardReportActionState = null;
@@ -146,9 +148,17 @@ function ReportForm({
   locale,
   titleId,
   close,
+  onReported,
 }: Props & { titleId: string; close: () => void }) {
   const t = useTranslations("Catalog");
-  const [state, action, pending] = useActionState(submitCardReport, initial);
+  const [state, action, pending] = useActionState(
+    async (previous: CardReportActionState, formData: FormData) => {
+      const result = await submitCardReport(previous, formData);
+      if (result.ok) onReported();
+      return result;
+    },
+    initial,
+  );
   const [selected, setSelected] = useState<CardReportReason[]>([]);
   const [comment, setComment] = useState("");
 

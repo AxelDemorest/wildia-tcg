@@ -123,7 +123,7 @@ export function CardArtEditor({ card, labels }: Props) {
       <section className="flex flex-col gap-2 border-t border-admin-line pt-4">
         <h3 className="text-sm font-semibold text-admin-ink">{labels.renameTitle}</h3>
         <CardRenameForm
-          key={`${card.id}-${card.nameFr}-${card.nameEn}`}
+          key={card.id}
           cardId={card.id}
           nameFr={card.nameFr}
           nameEn={card.nameEn}

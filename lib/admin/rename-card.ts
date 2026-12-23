@@ -17,8 +17,11 @@ export type CardNames = { nameFr: string; nameEn: string };
 
 export type RenameCardDeps = {
   getSession: () => Promise<StaffSession | null>;
+  /** Reads the slug of the card, before anything is written. */
+  readSlug: (cardId: string) => Promise<string>;
   writeNames: (cardId: string, names: CardNames) => Promise<void>;
-  refresh: () => void;
+  /** Drops the cached pages of the card, given its slug. */
+  refreshCardPages: (slug: string) => void;
 };
 
 function parseName(value: unknown): string | null {
@@ -47,12 +50,14 @@ export async function runRenameCard(
     return { ok: false, error: "invalid" };
   }
 
+  let slug: string;
   try {
+    slug = await deps.readSlug(cardId.data);
     await deps.writeNames(cardId.data, { nameFr, nameEn });
   } catch {
     return { ok: false, error: "failed" };
   }
 
-  deps.refresh();
+  deps.refreshCardPages(slug);
   return { ok: true };
 }

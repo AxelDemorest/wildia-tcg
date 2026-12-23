@@ -27,7 +27,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const document = getLegalDocument(slug, knownLocaleOrDefault(locale));
-  if (!document) return { title: "Page not found", robots: { index: false, follow: false } };
+  if (!document) notFound();
   return publicPageMetadata({
     locale,
     path: `/legal/${slug}`,

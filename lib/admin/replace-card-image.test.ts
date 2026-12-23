@@ -9,8 +9,8 @@ const file = { type: "image/png", size: 4, bytes: new Uint8Array([1, 2, 3, 4]) }
 function deps(session: StaffSession | null = superAdmin) {
   return {
     getSession: vi.fn(async () => session),
-    replaceImage: vi.fn(async () => undefined),
-    refresh: vi.fn(),
+    replaceImage: vi.fn(async () => "loutre"),
+    refreshCardPages: vi.fn(),
   };
 }
 
@@ -21,7 +21,8 @@ describe("runReplaceCardImage", () => {
     const result = await runReplaceCardImage({ cardId, file }, d);
 
     expect(d.replaceImage).toHaveBeenCalledWith(cardId, file);
-    expect(d.refresh).toHaveBeenCalledTimes(1);
+    expect(d.refreshCardPages).toHaveBeenCalledTimes(1);
+    expect(d.refreshCardPages).toHaveBeenCalledWith("loutre");
     expect(result).toEqual({ ok: true });
   });
 
@@ -75,6 +76,6 @@ describe("runReplaceCardImage", () => {
     const result = await runReplaceCardImage({ cardId, file }, d);
 
     expect(result).toEqual({ ok: false, error: "failed" });
-    expect(d.refresh).not.toHaveBeenCalled();
+    expect(d.refreshCardPages).not.toHaveBeenCalled();
   });
 });

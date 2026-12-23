@@ -32,21 +32,6 @@ type Row = {
   cards: CardEmbed | CardEmbed[] | null;
 };
 
-export async function getUserCardQuantity(userId: string, cardId: string): Promise<number> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("user_cards")
-    .select("quantity")
-    .eq("user_id", userId)
-    .eq("card_id", cardId)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-  return data?.quantity ?? 0;
-}
-
 export async function listUserCollection(
   userId: string,
   locale: string,

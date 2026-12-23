@@ -1,7 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "./fixtures";
 import {
   admin,
+  cardSlugOf,
   cleanup,
+  createCatalogCard,
   createPlayer,
   uniqueName,
   type Player,
@@ -99,4 +102,53 @@ test("signing in, accepting the CGU, skipping the tutorial, saving a pseudo and 
 
   // Not purged: the page is still the cached one (a purge answers MISS, or STALE while it rebuilds).
   expect((await cacheStateOf(request)).state).toBe("HIT");
+});
+
+test("a card page created after the build is served from cache for an hour", async ({
+  request,
+}) => {
+  const cardId = await createCatalogCard("common", uniqueName("Cache carte"));
+  const path = `/fr/cards/${await cardSlugOf(cardId)}`;
+
+  const first = await request.get(path);
+  expect(first.status()).toBe(200);
+  const second = await cacheStateOf(request, path);
+
+  expect(second.state).toBe("HIT");
+  expect(second.cacheControl).toContain("s-maxage=3600");
+});
+
+test("a player sending a card report from the page does not purge the cached card page", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(180_000);
+  const cardId = await createCatalogCard("common", uniqueName("Cache signalement"));
+  const path = `/fr/cards/${await cardSlugOf(cardId)}`;
+  const player = await createPlayer();
+  await request.get(path);
+  expect((await cacheStateOf(request, path)).state).toBe("HIT");
+
+  await signInFrom(page, player, `/fr/login?returnTo=${encodeURIComponent(path)}`);
+  await expect(page).toHaveURL(new RegExp(`${path}$`), { timeout: 20_000 });
+  const open = page.getByRole("button", { name: fr.Catalog.report.open, exact: true });
+  await open.click({ timeout: 20_000 });
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText(fr.Catalog.report.reasons.image_framing).click();
+  await dialog.getByRole("button", { name: fr.Catalog.report.submit }).click();
+  await expect(dialog.getByText(fr.Catalog.report.thanks)).toBeVisible({ timeout: 20_000 });
+
+  expect((await cacheStateOf(request, path)).state).toBe("HIT");
+});
+
+test("an unknown card slug answers 404 with the brand page, cached", async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const unknown = `/fr/cards/inconnue-${randomUUID()}`;
+
+  const first = await page.goto(unknown);
+  expect(first?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: fr.NotFound.heading })).toBeVisible();
+  const second = await request.get(unknown);
+  expect(second.status()).toBe(404);
+  expect(second.headers()["x-nextjs-cache"]).toBe("HIT");
 });
