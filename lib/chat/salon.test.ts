@@ -9,7 +9,6 @@ import {
 // The contract under test:
 //   // lib/chat/salon.ts
 //   SALON_FEED_LIMIT: number                       the entries kept in the feed
-//   SALON_ENTRY_COLUMNS: string                    the columns read from salon_messages
 //   parseSalonEntry(row: unknown, locale: "fr" | "en"): SalonEntry | null
 //   mergeSalonEntries(current: SalonEntry[], incoming: SalonEntry[]): SalonEntry[]
 // A row is a salon_messages row (snake_case); a SalonEntry is its camelCase text entry.
@@ -22,6 +21,7 @@ const row = {
   author_display_name: "Lynx",
   author_avatar_url: "https://lh3.googleusercontent.com/a/abc",
   body: "Salut",
+  author_palier_tag: "Naturaliste",
   created_at: "2026-12-08T10:00:00+00:00",
 };
 
@@ -34,6 +34,7 @@ describe("parseSalonEntry", () => {
       authorName: "Lynx",
       authorAvatarUrl: "https://lh3.googleusercontent.com/a/abc",
       body: "Salut",
+      authorPalierTag: "Naturaliste",
       createdAt: row.created_at,
     });
   });
@@ -73,6 +74,7 @@ const pullRow = {
   author_display_name: "Lynx",
   author_avatar_url: "https://lh3.googleusercontent.com/a/abc",
   body: null,
+  author_palier_tag: null,
   card_id: "44444444-4444-4444-8444-444444444444",
   card_slug: "snow-leopard",
   draw_id: "55555555-5555-4555-8555-555555555555",
@@ -176,6 +178,7 @@ function entry(id: string, createdAt: string): SalonEntry {
     authorName: "Lynx",
     authorAvatarUrl: null,
     body: id,
+    authorPalierTag: null,
     createdAt,
   };
 }
@@ -198,22 +201,18 @@ describe("mergeSalonEntries", () => {
     expect(merged.map((e) => e.id)).toEqual(["a", "b"]);
   });
 
-  it("keeps a previously attached palier tag when the same id arrives without one", () => {
-    const tagged = { ...entry("a", at(1)), authorPalierTag: "Naturaliste" };
-    const raw = entry("a", at(1));
+  it("keeps the incoming entry when an id is received twice with data that changed between two reads", () => {
+    const previous = parseSalonEntry(pullRow, "en") as SalonEntry;
+    const renamed = {
+      ...pullRow,
+      cards: { ...pullRow.cards, card_translations: [{ locale: "en", name: "Renamed leopard" }] },
+    };
+    const incoming = parseSalonEntry(renamed, "en") as SalonEntry;
 
-    const merged = mergeSalonEntries([tagged], [raw]);
+    const merged = mergeSalonEntries([previous], [incoming]);
 
-    expect(merged[0]?.authorPalierTag).toBe("Naturaliste");
-  });
-
-  it("replaces a palier tag when the incoming entry carries the current one", () => {
-    const previous = { ...entry("a", at(1)), authorPalierTag: "Naturaliste" };
-    const current = { ...entry("a", at(1)), authorPalierTag: null };
-
-    const merged = mergeSalonEntries([previous], [current]);
-
-    expect(merged[0]?.authorPalierTag).toBeNull();
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({ kind: "mythic_pull", card: { name: "Renamed leopard" } });
   });
 
   it("keeps only the SALON_FEED_LIMIT most recent entries", () => {

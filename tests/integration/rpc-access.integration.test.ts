@@ -293,6 +293,8 @@ describe("internal helpers", () => {
     "private.clear_unheld_palier_tags()",
     "private.farm_paliers_are_valid()",
     "private.clear_unheld_palier_tag_of_user()",
+    "private.salon_palier_tag(uuid, text)",
+    "private.set_salon_message_palier_tag()",
     "private.dispatch_prod_error_alerts()",
   ])("%s is executable by neither anon nor authenticated", (fn) => {
     const [row] = sql<{ anon: boolean; authenticated: boolean }>(
@@ -301,6 +303,18 @@ describe("internal helpers", () => {
     );
 
     expect(row).toEqual({ anon: false, authenticated: false });
+  });
+});
+
+describe("send_salon_message and the palier tag (CYR-142)", () => {
+  // The tag is computed by the function and stored with the entry: a parameter would let a client forge it.
+  it("exists in a single signature, taking only the body and the locale", () => {
+    const rows = sql<{ args: string }>(
+      `select pg_get_function_identity_arguments(oid) as args from pg_proc
+       where pronamespace = 'public'::regnamespace and proname = 'send_salon_message'`,
+    );
+
+    expect(rows).toEqual([{ args: "p_body text, p_locale text" }]);
   });
 });
 

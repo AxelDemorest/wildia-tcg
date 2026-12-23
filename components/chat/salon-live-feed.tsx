@@ -5,15 +5,11 @@ import { usePlayerSession } from "@/components/layout/player-session";
 import { SalonComposer } from "@/components/chat/salon-composer";
 import { SalonEntryRow } from "@/components/chat/salon-entry";
 import type { SalonPullLabels } from "@/components/chat/salon-pull-entry";
-import { entriesAfterSend, realtimeInsertAction } from "@/lib/chat/feed";
+import { entriesAfterSend, fetchLatestSalonEntries, realtimeInsertAction } from "@/lib/chat/feed";
 import { mergeSalonEntries, type SalonEntry, type SalonLocale } from "@/lib/chat/salon";
 import type { SalonSendErrorCode } from "@/lib/chat/send";
 import { createClient } from "@/lib/supabase/client";
-import {
-  listSalonEntriesAction,
-  sendSalonMessageAction,
-  type SendSalonMessageState,
-} from "@/server/actions/chat";
+import { sendSalonMessageAction, type SendSalonMessageState } from "@/server/actions/chat";
 
 /** How far from the bottom (in px) a reader still counts as following the thread. */
 const BOTTOM_TOLERANCE = 24;
@@ -77,7 +73,7 @@ export function SalonLiveFeed({
       try {
         do {
           readAgain = false;
-          const latest = await listSalonEntriesAction(locale);
+          const latest = await fetchLatestSalonEntries(supabase, locale);
           setEntries((current) => mergeSalonEntries(current, latest));
         } while (readAgain);
       } catch {
@@ -106,7 +102,6 @@ export function SalonLiveFeed({
           const insert = realtimeInsertAction(payload.new, locale);
           if (insert.action === "add") {
             setEntries((current) => mergeSalonEntries(current, [insert.entry]));
-            void catchUp();
           } else if (insert.action === "refetch") {
             // A pull arrives without its card: reading the latest entries brings it embedded.
             void catchUp();

@@ -57,6 +57,7 @@ export type VisiblePalierTagInput = {
 /**
  * The tag shown beside a pseudo, or null. A chosen palier that is no longer held disappears
  * with no fallback. Private profiles and super administrator authors never publish a tag.
+ * The salon freezes the same rule in SQL, in private.salon_palier_tag: keep them in step.
  */
 export function visiblePalierTag({
   chosenPalierId,

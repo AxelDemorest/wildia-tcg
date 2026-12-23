@@ -34,13 +34,13 @@ export function ProfileSettingsForm({
   ownedCards,
 }: Props) {
   const t = useTranslations("Profile");
-  const { refreshProfile } = usePlayerRefresh();
+  const { refreshProfileSettings } = usePlayerRefresh();
   const [profileState, profileAction, profilePending] = useActionState(
     async (previous: ProfileActionState, formData: FormData) => {
       const next = await saveProfileSettings(previous, formData);
-      // The header is read by the browser: it follows what the action saved (the profile is
-      // saved even when the showcase then fails).
-      if (next.ok || next.message === "showcase_failed") await refreshProfile();
+      // The header and the ambiance are read by the browser: they follow what the action saved
+      // (the profile is saved even when the showcase then fails).
+      if (next.ok || next.message === "showcase_failed") await refreshProfileSettings();
       return next;
     },
     profileInitial,

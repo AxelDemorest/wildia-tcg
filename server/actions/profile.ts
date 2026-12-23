@@ -48,7 +48,7 @@ export async function saveProfileSettings(
 
   return runProfileUpdate({
     updateProfile: () => updateUserProfile(user.id, input),
-    // The player pages show the display name; the header and the pseudo banner are read by the browser.
+    // The player pages show the display name; the header, the pseudo banner and the ambiance preference are read by the browser.
     refresh,
   });
 }

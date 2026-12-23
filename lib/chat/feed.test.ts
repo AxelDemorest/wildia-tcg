@@ -22,6 +22,7 @@ function row(id: string, createdAt: string, overrides: Record<string, unknown> =
     author_display_name: "Alice",
     author_avatar_url: null,
     body: `body ${id}`,
+    author_palier_tag: null,
     created_at: createdAt,
     ...overrides,
   };
@@ -35,6 +36,7 @@ function entry(id: string, createdAt: string): SalonEntry {
     authorName: "Alice",
     authorAvatarUrl: null,
     body: `body ${id}`,
+    authorPalierTag: null,
     createdAt,
   };
 }

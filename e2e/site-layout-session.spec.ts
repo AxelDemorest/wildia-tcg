@@ -158,6 +158,10 @@ test("a player without pseudo gets balance, footer links, salon input and pseudo
   // The salon column only exists on the home page (CYR-145 makes it visible elsewhere).
   await page.goto("/fr");
   await expect(page.getByPlaceholder("Écrire un message…")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("log", { name: "Messages du salon" })).not.toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
   expect(posts).toEqual([]);
 
   const response = await page.request.get("/fr/legal/cookies");
@@ -274,6 +278,110 @@ test("an empty answer of the stats route (null) leaves the stats bar empty", asy
   await expect(page.getByRole("contentinfo")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator("[data-site-stats]")).toHaveCount(1);
   await expect(page.getByRole("list", { name: "Statistiques du jeu" })).toHaveCount(0);
+});
+
+const REST_AMBIANCE = /\/rest\/v1\/player_ambiance/;
+
+/** The ambiance player of the site: a region with this label, drawn by the browser only. */
+const ambiance = (page: Page) => page.getByRole("region", { name: "Ambiance sonore" });
+
+test("a visitor gets the ambiance player on a legal page, without any read of an ambiance preference", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const reads: string[] = [];
+  page.on("request", (request) => {
+    if (REST_AMBIANCE.test(request.url())) reads.push(request.url());
+  });
+
+  await page.goto("/fr/legal/cookies");
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Connexion" }).first(),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(ambiance(page)).toBeVisible({ timeout: 15_000 });
+  expect(reads).toEqual([]);
+});
+
+test("a player who muted the ambiance never gets the player: the browser read the preference, and the region never appeared", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const player = await createPlayer();
+  const { error } = await admin
+    .from("player_ambiance")
+    .update({ mute_by_default: true })
+    .eq("user_id", player.id);
+  expect(error).toBeNull();
+  await signIn(page, player);
+  await waitForPlayerHeader(page);
+
+  // The region must never be drawn, not even for a moment before the preference is read.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __ambianceSeen: boolean };
+    w.__ambianceSeen = false;
+    const look = () => {
+      if (document.querySelector('[aria-label="Ambiance sonore"], audio')) w.__ambianceSeen = true;
+    };
+    new MutationObserver(look).observe(document, { childList: true, subtree: true });
+    look();
+  });
+  const audioRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/audio/background_ambiance_wildia")) {
+      audioRequests.push(request.url());
+    }
+  });
+
+  const preference = page.waitForResponse(REST_AMBIANCE, { timeout: 30_000 });
+  await page.goto("/fr/legal/cookies");
+  expect((await preference).status()).toBe(200);
+  await expect(page.getByRole("banner").getByRole("button", { name: /\S/ }).first()).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByRole("banner").getByTitle(/\d+ pièces?$/)).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(ambiance(page)).toHaveCount(0);
+  expect(
+    await page.evaluate(() => (window as unknown as { __ambianceSeen: boolean }).__ambianceSeen),
+  ).toBe(false);
+  expect(audioRequests).toEqual([]);
+});
+
+test("a player whose ambiance preference cannot be read still gets the player", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const player = await createPlayer();
+  await signIn(page, player);
+  await waitForPlayerHeader(page);
+  await page.route(REST_AMBIANCE, (route) =>
+    route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
+  );
+
+  await page.goto("/fr/legal/cookies");
+  await expect(ambiance(page)).toBeVisible({ timeout: 15_000 });
+});
+
+test("a player who mutes the ambiance in the settings loses the player without a reload", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const player = await createPlayer();
+  await signIn(page, player);
+  await page.goto(`/fr/players/${player.id}/settings`);
+  await expect(ambiance(page)).toBeVisible({ timeout: 15_000 });
+
+  let reloads = 0;
+  // Only a document request is a real page load (a Server Action's refresh() is not).
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.resourceType() === "document") reloads += 1;
+  });
+  await page.getByLabel("Couper l’ambiance sonore au lancement").check();
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("Profil enregistré.")).toBeVisible({ timeout: 20_000 });
+  await expect(ambiance(page)).toHaveCount(0, { timeout: 15_000 });
+  expect(reloads).toBe(0);
 });
 
 const createdCodeIds: string[] = [];

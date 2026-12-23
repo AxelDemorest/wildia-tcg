@@ -15,6 +15,7 @@ import { readSessionUserId } from "@/lib/auth/browser-session";
 import { accountExists, resolveMissingProfile } from "@/lib/auth/stale-session";
 import { parseSnapshot, type EconomySnapshot } from "@/lib/economy/snapshot";
 import { createClient } from "@/lib/supabase/client";
+import { readMuteAmbiance } from "@/lib/profiles/ambiance";
 import { tutorialIsPending } from "@/lib/tutorial/progress";
 
 type Client = ReturnType<typeof createClient>;
@@ -41,6 +42,8 @@ export type PlayerSession =
       tutorialPending: boolean | undefined;
       /** Whether coming-soon mode is on and the player is the super administrateur. */
       seesComingSoonBanner: boolean | undefined;
+      /** Whether the player asked to keep the ambiance track off; false when it cannot be read. */
+      muteAmbiance: boolean | undefined;
     };
 
 type PlayerData = {
@@ -48,11 +51,12 @@ type PlayerData = {
   balance?: EconomySnapshot | null;
   tutorialPending?: boolean;
   seesComingSoonBanner?: boolean;
+  muteAmbiance?: boolean;
 };
 
 type PlayerRefresh = {
-  /** Reads the profile again, after a Server Action changed it. */
-  refreshProfile: () => Promise<void>;
+  /** Reads the profile and the ambiance preference again, after a Server Action changed them. */
+  refreshProfileSettings: () => Promise<void>;
   /** Reads the balance again, after a Server Action spent or granted coins. */
   refreshBalance: () => Promise<void>;
 };
@@ -200,6 +204,11 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
       false,
       logFailure("Staff banner"),
     ).then((seesComingSoonBanner) => apply({ seesComingSoonBanner }));
+    void orWhenUnreadable(
+      () => readMuteAmbiance(client, userId),
+      false,
+      logFailure("Ambiance preference"),
+    ).then((muteAmbiance) => apply({ muteAmbiance }));
     return () => {
       active = false;
     };
@@ -207,11 +216,17 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
 
   const refresh = useMemo<PlayerRefresh>(
     () => ({
-      refreshProfile: async () => {
+      refreshProfileSettings: async () => {
         if (!userId) return;
-        await readHeaderProfile(createClient(), userId)
-          .then((profile) => merge(userId, { profile }))
-          .catch(logFailure("Header profile"));
+        const client = createClient();
+        await Promise.all([
+          readHeaderProfile(client, userId)
+            .then((profile) => merge(userId, { profile }))
+            .catch(logFailure("Header profile")),
+          readMuteAmbiance(client, userId)
+            .then((muteAmbiance) => merge(userId, { muteAmbiance }))
+            .catch(logFailure("Ambiance preference")),
+        ]);
       },
       refreshBalance: async () => {
         if (!userId) return;
@@ -234,6 +249,7 @@ export function PlayerSessionProvider({ children }: { children: ReactNode }) {
       balance: data?.balance,
       tutorialPending: data?.tutorialPending,
       seesComingSoonBanner: data?.seesComingSoonBanner,
+      muteAmbiance: data?.muteAmbiance,
     };
   }, [userId, loaded]);
 

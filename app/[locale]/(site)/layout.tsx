@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { PlayerSessionProvider } from "@/components/layout/player-session";
 import { ComingSoonStaffBanner } from "@/components/layout/coming-soon-staff-banner";
@@ -24,9 +23,7 @@ export default async function SiteLayout({ children, params }: Props) {
   return (
     <PlayerSessionProvider>
       <TutorialRoot>
-        <Suspense fallback={null}>
-          <SiteAmbiance />
-        </Suspense>
+        <SiteAmbiance />
         <SiteStatsBar />
         <SiteHeader locale={locale} />
         <ComingSoonStaffBanner />
