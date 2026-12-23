@@ -1,4 +1,4 @@
--- Palier tag frozen on the salon entry (CYR-142, docs/adr/0008): the salon feed is read by the
+-- Palier tag frozen on the salon entry (CYR-142, docs/adr/0009): the salon feed is read by the
 -- browser straight from the table, so the tag of an author is stored with the entry, in the
 -- salon's language, when the entry is written. Later changes of the palier, the profile or the
 -- binder do not touch it. No writer passes the tag: a trigger computes it for every insert.

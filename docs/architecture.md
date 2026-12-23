@@ -21,7 +21,7 @@ Objectif : le front Next reste une coquille UI ; le métier vit dans `server/` e
 4. Pages et composants appellent **`server/...`**, jamais `createClient()` Supabase.
 5. Auth côté app : type **`SessionUser`** (`lib/auth/session-user.ts`), pas `User` de `@supabase/supabase-js`.
 6. Données affichées : types **`lib/cards/types.ts`** (et équivalents), pas la forme brute PostgREST.
-7. Métier joueur (inventaire, pièces, boosters) : **uniquement** via `server/` (+ RPC SQL ou service role), jamais depuis le navigateur. Exception, ADR 0008 : ce que le layout du site affiche du joueur (profil, solde, tutoriel, bandeau, préférence d’ambiance sonore) est **lu** par le navigateur, directement dans Supabase sous RLS, par `components/layout/player-session.tsx` ; les écritures restent côté serveur.
+7. Métier joueur (inventaire, pièces, boosters) : **uniquement** via `server/` (+ RPC SQL ou service role), jamais depuis le navigateur. Exception, ADR 0009 : ce que le layout du site affiche du joueur (profil, solde, tutoriel, bandeau, préférence d’ambiance sonore) est **lu** par le navigateur, directement dans Supabase sous RLS, par `components/layout/player-session.tsx` ; les écritures restent côté serveur.
 8. **`user_id`** : UUID stable partout ; pas de données métier critiques dans `auth` metadata seule.
 9. Images : clé/chemin en base ; URL publique via **`getCardArtPublicUrl`** (demain : base CDN, pas Supabase dans le nom métier). L’illustration publiée est déjà un WebP d’au plus 1280 px : `CardImage` la sert telle quelle (`unoptimized`), sans transformation Vercel.
 10. Nouvelle table : migration SQL + mise à jour `docs/security.md` si exposition / RLS.
