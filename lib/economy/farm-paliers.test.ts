@@ -70,8 +70,8 @@ describe("farm credit with palier factor", () => {
     expect(computeFarmAccrual(1, 3600, 2, 0.95)).toBe(Math.floor(1 * 3600 * 2 * 0.95));
   });
 
-  it("applies the current palier factor to the whole lazy interval, capped at 3 hours", () => {
-    expect(computeFarmAccrual(1, 4 * 3600, 1, 0.56)).toBe(Math.floor(1 * 3 * 3600 * 0.56));
+  it("applies the current palier factor to the whole lazy interval, capped at 4 hours", () => {
+    expect(computeFarmAccrual(1, 5 * 3600, 1, 0.56)).toBe(Math.floor(1 * 4 * 3600 * 0.56));
   });
 
   it("can lower hourly credit when a palier is crossed", () => {

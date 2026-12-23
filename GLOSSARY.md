@@ -155,7 +155,7 @@ Monnaie gagnée en jeu (farming, bonus) et dépensée pour ouvrir des boosters.
 _Avoid_: Crédits, gems, gold
 
 **Farm** :
-Gain continu de **Pièces** par chaque espèce du **Classeur**, une seule fois par espèce même en plusieurs copies. Il s’accumule jusqu’à 3 heures d’absence, puis s’arrête jusqu’à la prochaine visite.
+Gain continu de **Pièces** par chaque espèce du **Classeur**, une seule fois par espèce même en plusieurs copies. Il s’accumule jusqu’à 4 heures d’absence, puis s’arrête jusqu’à la prochaine visite.
 _Avoid_: Farming de doublons, farm hors ligne illimité
 
 **Journal des pièces** :
@@ -163,7 +163,7 @@ Liste, en ajout seul, de tous les mouvements de pièces d’un compte (farm, ach
 _Avoid_: Ledger (libellé métier), historique (réservé aux paramètres), transactions
 
 **Multiplicateur global du farm** :
-Facteur appliqué aux pièces que rapportent toutes les espèces de tous les joueurs, réglé par le super administrateur entre 0 et 5. Il vaut au prochain calcul des pièces de chaque joueur, pour le temps farmé depuis son calcul précédent, plafonné à 3 heures.
+Facteur appliqué aux pièces que rapportent toutes les espèces de tous les joueurs, réglé par le super administrateur entre 0 et 5. Il vaut au prochain calcul des pièces de chaque joueur, pour le temps farmé depuis son calcul précédent, plafonné à 4 heures.
 _Avoid_: Bonus de farm, boost, taux global
 
 **Débit de collection** :

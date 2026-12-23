@@ -68,9 +68,9 @@ La page « Paramètres » (`/{locale}/admin/settings`) règle le mode coming soo
 
 | Paramètre              | Clé                       | Bornes                        | Prise d’effet                                                                                                                          |
 | ---------------------- | ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Multiplicateur du farm | `farm_global_multiplier`  | 0 à 5, deux décimales au plus | Au prochain calcul de chaque joueur (`sync_user_economy`), sur le temps farmé depuis son dernier calcul, plafonné à 3 h (voir `docs/economy.md`) |
+| Multiplicateur du farm | `farm_global_multiplier`  | 0 à 5, deux décimales au plus | Au prochain calcul de chaque joueur (`sync_user_economy`), sur le temps farmé depuis son dernier calcul, plafonné à 4 h (voir `docs/economy.md`) |
 | Emplacements par offre | `booster_shop_slot_count` | Entier de 1 à 12              | Aux offres boutique créées ensuite ; une offre déjà créée garde ses emplacements jusqu’à la fin de sa fenêtre boutique                 |
-| Palier de farm (seuil, facteur, noms FR/EN) | `farm_paliers` | Seuil entier > 0 et strictement croissant ; facteur 0–1, deux décimales au plus, ≤ facteur du palier précédent | Paliers, facteur et tags relus tout de suite ; le nouveau facteur vaut au prochain `sync_user_economy`, temps déjà écoulé compris, plafond 3 h |
+| Palier de farm (seuil, facteur, noms FR/EN) | `farm_paliers` | Seuil entier > 0 et strictement croissant ; facteur 0–1, deux décimales au plus, ≤ facteur du palier précédent | Paliers, facteur et tags relus tout de suite ; le nouveau facteur vaut au prochain `sync_user_economy`, temps déjà écoulé compris, plafond 4 h |
 
 - Chaque carte a son bouton « Enregistrer ». Une valeur hors bornes est refusée par le serveur avec un message sous le champ, et rien n’est écrit. Le navigateur ne contrôle rien lui-même (formulaire `noValidate`).
 - Enregistrer la valeur déjà en place n’écrit rien et n’ajoute pas de ligne ; la carte affiche quand même « Enregistré ».

@@ -867,7 +867,7 @@ export async function shopSlotExhaustionOf(
 }
 
 /** Pièces credited once at signup (handle_new_user). */
-export const SIGNUP_BONUS_COINS = 300;
+export const SIGNUP_BONUS_COINS = 400;
 
 export const SIGNUP_BONUS_LEDGER_ROW: LedgerRow = {
   amount: SIGNUP_BONUS_COINS,

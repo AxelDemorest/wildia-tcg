@@ -1,9 +1,9 @@
 /** After this many seconds away, cards stop farming until the next visit. */
-export const FARM_OFFLINE_CAP_SECONDS = 3 * 3600;
+export const FARM_OFFLINE_CAP_SECONDS = 4 * 3600;
 
 /**
  * Pure farm accrual for tests and docs.
- * Must match SQL: floor(ratePerSecond * min(deltaSeconds, 3 h) * multiplier * palierFactor)
+ * Must match SQL: floor(ratePerSecond * min(deltaSeconds, 4 h) * multiplier * palierFactor)
  */
 export function computeFarmAccrual(
   ratePerSecond: number,
