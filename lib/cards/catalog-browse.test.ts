@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CATALOG_PAGE_SIZE,
+  browseCatalog,
+  catalogGridCard,
   catalogPageCount,
   catalogSearchNames,
   filterCatalogCards,
@@ -8,7 +10,7 @@ import {
   parseCatalogPage,
   parseCatalogSearchTerm,
 } from "@/lib/cards/catalog-browse";
-import type { CardRarity } from "@/lib/cards/types";
+import type { CardRarity, CatalogCard } from "@/lib/cards/types";
 
 type BrowseCard = {
   name: string;
@@ -135,5 +137,107 @@ describe("paginateCatalog", () => {
 describe("catalogPageCount", () => {
   it("is 1 when the list is empty, so the catalogue still has a first page", () => {
     expect(catalogPageCount(0)).toBe(1);
+  });
+});
+
+describe("browseCatalog", () => {
+  const params = (query: string) => new URLSearchParams(query);
+
+  it("shows the whole catalogue on its first page when the address has no filter", () => {
+    const view = browseCatalog([lynx, wolf, panther], params(""));
+    expect(view.term).toBe("");
+    expect(view.rarity).toBeNull();
+    expect(view.items).toEqual([lynx, wolf, panther]);
+    expect(view.total).toBe(3);
+    expect(view.page).toBe(1);
+    expect(view.pageCount).toBe(1);
+  });
+
+  it("keeps only the rarity of `?rarity=`", () => {
+    const view = browseCatalog([lynx, wolf, panther], params("rarity=epic"));
+    expect(view.rarity).toBe("epic");
+    expect(view.items).toEqual([panther]);
+    expect(view.total).toBe(1);
+  });
+
+  it("ignores an unknown rarity, and shows every card", () => {
+    const view = browseCatalog([lynx, wolf, panther], params("rarity=shiny"));
+    expect(view.rarity).toBeNull();
+    expect(view.items).toEqual([lynx, wolf, panther]);
+  });
+
+  it("counts each rarity among the cards matching the search, whatever the rarity filter", () => {
+    const view = browseCatalog([lynx, wolf, panther], params("q=Pan&rarity=rare"));
+    expect(view.items).toEqual([]);
+    expect(view.counts.epic).toBe(1);
+    expect(view.counts.rare).toBe(0);
+    expect(view.counts.uncommon).toBe(0);
+  });
+
+  it("searches with the term of `?q=`, trimmed and cut at 100 characters", () => {
+    expect(browseCatalog([lynx, wolf, panther], params("q=%20%20loup%20")).term).toBe("loup");
+    expect(browseCatalog([lynx, wolf, panther], params("q=%20%20loup%20")).items).toEqual([wolf]);
+    expect(browseCatalog([lynx], params(`q=${"a".repeat(120)}`)).term).toHaveLength(100);
+  });
+
+  it("shows the page of `?page=`, clamped to the last one", () => {
+    const many = Array.from({ length: CATALOG_PAGE_SIZE + 2 }, (_, index) =>
+      card(`Carte ${index}`, "common", { slug: `carte-${index}` }),
+    );
+    const second = browseCatalog(many, params("page=2"));
+    expect(second.page).toBe(2);
+    expect(second.pageCount).toBe(2);
+    expect(second.items).toEqual(many.slice(CATALOG_PAGE_SIZE));
+    expect(browseCatalog(many, params("page=9")).page).toBe(2);
+    expect(browseCatalog(many, params("page=abc")).page).toBe(1);
+  });
+
+  it("ignores a repeated param, as the server did", () => {
+    const view = browseCatalog(
+      [lynx, wolf, panther],
+      params("rarity=epic&rarity=rare&q=loup&q=lynx&page=2&page=3"),
+    );
+    expect(view.rarity).toBeNull();
+    expect(view.term).toBe("");
+    expect(view.page).toBe(1);
+    expect(view.items).toEqual([lynx, wolf, panther]);
+  });
+});
+
+describe("catalogGridCard", () => {
+  it("keeps what the grid shows and the search reads, and leaves the description and stats out", () => {
+    const full: CatalogCard = {
+      id: "0b6c5c1e-0000-4000-8000-000000000000",
+      slug: "lynx-lynx",
+      scientific_name: "Lynx lynx",
+      iucn_status: "LC",
+      rarity: "rare",
+      image_path: "lynx-lynx.webp",
+      image_focus_x: 40,
+      image_focus_y: 60,
+      image_from_wikimedia: true,
+      image_author: "Photographe",
+      image_source_url: "https://commons.wikimedia.org/wiki/File:Lynx.jpg",
+      farm_rate_base: 2,
+      stats: {} as CatalogCard["stats"],
+      obtainable: true,
+      name: "Lynx boréal",
+      description: "Un félin des forêts boréales.",
+      nameFr: "Lynx boréal",
+      nameEn: "Eurasian lynx",
+    };
+
+    expect(catalogGridCard(full)).toEqual({
+      slug: "lynx-lynx",
+      name: "Lynx boréal",
+      nameFr: "Lynx boréal",
+      nameEn: "Eurasian lynx",
+      scientific_name: "Lynx lynx",
+      rarity: "rare",
+      iucn_status: "LC",
+      image_path: "lynx-lynx.webp",
+      image_focus_x: 40,
+      image_focus_y: 60,
+    });
   });
 });

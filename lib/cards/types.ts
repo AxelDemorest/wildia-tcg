@@ -52,6 +52,19 @@ export type CatalogCard = CardRow & {
   nameEn?: string;
 };
 
+/** What a card face shows: its name, rarity, IUCN status and framed art, linked by its slug. */
+export type TradingCardFace = Pick<
+  CatalogCard,
+  "slug" | "name" | "rarity" | "iucn_status" | "image_path" | "image_focus_x" | "image_focus_y"
+>;
+
+/**
+ * A card of the public catalogue grid: what the cached page sends the browser to show, search and
+ * filter it. Nothing else, since every playable card is in the page.
+ */
+export type CatalogGridCard = TradingCardFace &
+  Pick<CatalogCard, "nameFr" | "nameEn" | "scientific_name">;
+
 /** Catalogue card as the illustrations admin page searches and edits it: both locale names. */
 export type AdminCatalogCard = CatalogCard & {
   nameFr: string;

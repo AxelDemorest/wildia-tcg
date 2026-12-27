@@ -152,3 +152,34 @@ test("an unknown card slug answers 404 with the brand page, cached", async ({ pa
   expect(second.status()).toBe(404);
   expect(second.headers()["x-nextjs-cache"]).toBe("HIT");
 });
+
+test("the home page and the catalogue are served from cache, a filtered catalogue link too", async ({
+  request,
+}) => {
+  for (const path of ["/fr", "/fr/cards", "/fr/cards?rarity=epic&q=lynx&page=2"]) {
+    await request.get(path);
+    expect(["HIT", "STALE"], path).toContain((await cacheStateOf(request, path)).state);
+  }
+  expect((await cacheStateOf(request, "/fr/cards")).cacheControl).toContain("s-maxage=3600");
+});
+
+test("a signed-in player gets the cached home page and catalogue, without their data", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const name = uniqueName("Cache accueil");
+  const player = await createPlayer({ display_name: name });
+  await signInFrom(page, player, "/fr/login?returnTo=%2Ffr");
+  await expect(page).toHaveURL(/\/fr$/, { timeout: 20_000 });
+
+  // `page.request` sends the player's cookies: the answer is still the cached page.
+  for (const path of ["/fr", "/fr/cards"]) {
+    await page.request.get(path);
+    const response = await page.request.get(path);
+    expect(response.status()).toBe(200);
+    expect(["HIT", "STALE"], path).toContain(response.headers()["x-nextjs-cache"]);
+    const html = await response.text();
+    expect(html, path).not.toContain(player.id);
+    expect(html, path).not.toContain(name);
+  }
+});

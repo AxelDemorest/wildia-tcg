@@ -1,15 +1,14 @@
 import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
 import heroForestAsset from "@/assets/brand/hero-forest.webp";
-import { ArrowRightIcon, BoosterIcon } from "@/components/ui/icons";
+import { HomeHeroAction } from "@/components/home/home-hero-action";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { getRequestUser } from "@/server/auth/require-user";
 
 const heroForest = heroForestAsset as StaticImageData;
 
 export async function HomeHero() {
   const t = await getTranslations("Home");
-  const user = await getRequestUser();
 
   return (
     <section
@@ -41,13 +40,7 @@ export async function HomeHero() {
           {t("heroSubtitle")}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link
-            href={user ? "/boosters" : "/signup"}
-            className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255_/_0.18),0_10px_24px_-10px_rgb(0_0_0_/_0.6)] transition hover:bg-brand-strong"
-          >
-            <BoosterIcon />
-            {user ? t("heroCtaBooster") : t("heroCtaJoin")}
-          </Link>
+          <HomeHeroAction />
           <Link
             href="/cards"
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/25 hover:bg-black/30"

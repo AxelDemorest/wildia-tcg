@@ -49,4 +49,29 @@ describe("prerendered routes", () => {
     };
     expect(Object.keys(manifest.dynamicRoutes)).toContain("/[locale]/cards/[slug]");
   });
+
+  // The home page holds no player data and reads no data (CYR-144): built once, served from cache.
+  it.skipIf(!built && !process.env.CI)("prerenders the home page, in both languages", () => {
+    expect(built, ".next/prerender-manifest.json is missing: run `next build` first").toBe(true);
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+      routes: Record<string, unknown>;
+    };
+    const prerendered = Object.keys(manifest.routes);
+    expect(prerendered).toContain("/fr");
+    expect(prerendered).toContain("/en");
+  });
+
+  // The catalogue is read without session and filtered by the browser (CYR-144): built once, then
+  // rebuilt at most once an hour for the cards changed outside the app.
+  it.skipIf(!built && !process.env.CI)(
+    "prerenders the catalogue and revalidates it every hour",
+    () => {
+      expect(built, ".next/prerender-manifest.json is missing: run `next build` first").toBe(true);
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+        routes: Record<string, { initialRevalidateSeconds: number | false }>;
+      };
+      expect(manifest.routes["/fr/cards"]?.initialRevalidateSeconds).toBe(3600);
+      expect(manifest.routes["/en/cards"]?.initialRevalidateSeconds).toBe(3600);
+    },
+  );
 });

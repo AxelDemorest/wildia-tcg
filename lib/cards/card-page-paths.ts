@@ -4,3 +4,8 @@ import { routing } from "@/i18n/routing";
 export function cardPagePaths(slug: string): string[] {
   return routing.locales.map((locale) => `/${locale}/cards/${slug}`);
 }
+
+/** The cached catalogue page in every locale: its grid shows each card's name and image. */
+export function catalogPagePaths(): string[] {
+  return routing.locales.map((locale) => `/${locale}/cards`);
+}

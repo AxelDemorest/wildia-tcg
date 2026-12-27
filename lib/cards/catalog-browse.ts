@@ -1,4 +1,10 @@
-import type { CardRarity } from "@/lib/cards/types";
+import { countByRarity } from "@/lib/cards/rarity";
+import {
+  CARD_RARITIES,
+  type CardRarity,
+  type CatalogCard,
+  type CatalogGridCard,
+} from "@/lib/cards/types";
 
 /** Cards shown on one page of the public catalogue. */
 export const CATALOG_PAGE_SIZE = 24;
@@ -94,5 +100,63 @@ export function paginateCatalog<T>(
     page: safePage,
     pageCount,
     total,
+  };
+}
+
+/** What the catalogue shows for the search params of its address. */
+export type CatalogView<T> = PaginatedCatalog<T> & {
+  term: string;
+  rarity: CardRarity | null;
+  /** Cards of each rarity among those matching the search, whatever the rarity filter. */
+  counts: Record<CardRarity, number>;
+};
+
+/** The address's search params, as `URLSearchParams` or Next's `useSearchParams()` give them. */
+type CatalogParams = { getAll(name: string): string[] };
+
+/** The value of a param given once; absent or repeated, none. */
+function singleParam(params: CatalogParams, name: string): string | undefined {
+  const values = params.getAll(name);
+  return values.length === 1 ? values[0] : undefined;
+}
+
+function parseCatalogRarity(value: string | undefined): CardRarity | null {
+  return CARD_RARITIES.find((rarity) => rarity === value) ?? null;
+}
+
+/**
+ * The catalogue for `?q=`, `?rarity=` and `?page=`: the cards matching the search, then the rarity,
+ * one page of them. An unknown rarity or a repeated param is ignored, as the server did.
+ */
+export function browseCatalog<T extends CatalogBrowseCard>(
+  cards: readonly T[],
+  params: CatalogParams,
+): CatalogView<T> {
+  const term = parseCatalogSearchTerm(singleParam(params, "q"));
+  const rarity = parseCatalogRarity(singleParam(params, "rarity"));
+  const matchingSearch = filterCatalogCards(cards, { term, rarity: null });
+  const visible = rarity ? matchingSearch.filter((card) => card.rarity === rarity) : matchingSearch;
+  const page = parseCatalogPage(singleParam(params, "page"), catalogPageCount(visible.length));
+  return {
+    ...paginateCatalog(visible, page),
+    term,
+    rarity,
+    counts: countByRarity(matchingSearch),
+  };
+}
+
+/** The fields of a card the catalogue grid shows and searches: its description and stats stay out. */
+export function catalogGridCard(card: CatalogCard): CatalogGridCard {
+  return {
+    slug: card.slug,
+    name: card.name,
+    nameFr: card.nameFr,
+    nameEn: card.nameEn,
+    scientific_name: card.scientific_name,
+    rarity: card.rarity,
+    iucn_status: card.iucn_status,
+    image_path: card.image_path,
+    image_focus_x: card.image_focus_x,
+    image_focus_y: card.image_focus_y,
   };
 }

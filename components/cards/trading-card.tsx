@@ -5,11 +5,11 @@ import { CardImage } from "@/components/cards/card-image";
 import { IucnSeal } from "@/components/cards/iucn-seal";
 import { RarityBadge } from "@/components/cards/rarity-badge";
 import { cardShine, type CardShine } from "@/lib/cards/rarity";
-import type { CardRarity, CatalogCard } from "@/lib/cards/types";
+import type { CardRarity, TradingCardFace } from "@/lib/cards/types";
 
 type FrontProps = {
   side?: "front";
-  card: CatalogCard;
+  card: TradingCardFace;
   href?: string;
   priorityImage?: boolean;
   quantity?: number;
