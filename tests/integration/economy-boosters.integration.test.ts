@@ -111,17 +111,17 @@ describe("farm (sync_user_economy)", () => {
     expect(row.metadata).toMatchObject({ farm_rate_per_sec: 1, palier_factor: TOP_PALIER_FACTOR });
   });
 
-  it("credits at most 3 hours of farm when the player was away longer", async () => {
+  it("credits at most 4 hours of farm when the player was away longer", async () => {
     const player = await playerFarmingOneCoinPerSecond();
-    await setAwayFor(player.id, 4 * 3600);
+    await setAwayFor(player.id, 5 * 3600);
     const m = await multiplier();
 
     const result = await sync(player);
 
-    expect(result.delta_seconds).toBeGreaterThanOrEqual(4 * 3600);
-    expect(result.accrued).toBe(Math.floor(1 * 3 * 3600 * m * TOP_PALIER_FACTOR));
+    expect(result.delta_seconds).toBeGreaterThanOrEqual(5 * 3600);
+    expect(result.accrued).toBe(Math.floor(1 * 4 * 3600 * m * TOP_PALIER_FACTOR));
     const [row] = await ledgerOf(player.id, "farm_accrual");
-    expect(row.metadata).toMatchObject({ farm_seconds: 3 * 3600 });
+    expect(row.metadata).toMatchObject({ farm_seconds: 4 * 3600 });
   });
 
   it("applies the global multiplier from economy_config", async () => {

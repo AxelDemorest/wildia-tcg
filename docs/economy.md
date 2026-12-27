@@ -4,7 +4,7 @@
 
 Le solde affiché est **toujours** `SUM(currency_ledger.amount)` pour l’utilisateur. Il n’existe pas de colonne `balance` modifiable.
 
-À la création du compte, `handle_new_user` crédite **300 pièces** une fois (ligne `signup_bonus` au journal), soit l’équivalent de **deux boosters standard** au prix semé (150 pièces chacun). Ce crédit s’ajoute à toute activation d’un **code avantage** à l’inscription.
+À la création du compte, `handle_new_user` crédite **400 pièces** une fois (ligne `signup_bonus` au journal). Ce crédit s’ajoute à toute activation d’un **code avantage** à l’inscription.
 
 ## Farm lazy
 
@@ -14,16 +14,16 @@ Le solde affiché est **toujours** `SUM(currency_ledger.amount)` pour l’utilis
 2. Calcule `Δt` = secondes depuis `last_economy_sync_at`.
 3. Agrège le débit « par seconde » :  
    `Σ cards.farm_rate_base` pour chaque espèce possédée (`quantity > 0`). Les copies en double ne farment pas.
-4. Plafonne le temps farmé : `farm_seconds = min(Δt, 3 h)`. Passé 3 h d’absence, les cartes ne farment plus ; le surplus est perdu.
+4. Plafonne le temps farmé : `farm_seconds = min(Δt, 4 h)`. Passé 4 h d’absence, les cartes ne farment plus ; le surplus est perdu.
 5. Crédit farm :  
    **`accrued = floor(rate × farm_seconds × farm_global_multiplier × palier_factor)`**  
    (`farm_global_multiplier` dans `economy_config`, défaut `1`, réglable par le super administrateur entre 0 et 5, deux décimales au plus, sur la page Paramètres de l’espace administration : voir `docs/admin.md`). Le **facteur de palier** est celui du plus haut **palier de farm** détenu, lu sur le **débit de collection** (pièces/heure au facteur 1, hors multiplicateur global). Sous le premier seuil, le facteur vaut 1. Voir l’ADR 0008.
 6. Si `accrued > 0`, insert ledger `farm_accrual` + metadata (`delta_seconds`, `farm_seconds`, `farm_rate_per_sec`, `multiplier`, `palier_factor`).
 7. Met `last_economy_sync_at = now()`.
 
-Pas de cron par joueur : le farm offline est rattrapé au prochain sync, dans la limite de 3 h. Le seul cron est la purge horaire du salon (`pg_cron`, CYR-110), qui ne touche ni pièces ni farm.
+Pas de cron par joueur : le farm offline est rattrapé au prochain sync, dans la limite de 4 h. Le seul cron est la purge horaire du salon (`pg_cron`, CYR-110), qui ne touche ni pièces ni farm.
 
-Le multiplicateur et le facteur de palier sont lus à chaque sync et s’appliquent au temps farmé depuis la dernière synchronisation du joueur, plafonné à 3 h : un changement vaut donc aussi pour le temps d’avant le changement, dans cette limite. Changer le multiplicateur global ne déplace aucun palier.
+Le multiplicateur et le facteur de palier sont lus à chaque sync et s’appliquent au temps farmé depuis la dernière synchronisation du joueur, plafonné à 4 h : un changement vaut donc aussi pour le temps d’avant le changement, dans cette limite. Changer le multiplicateur global ne déplace aucun palier.
 
 ## Paliers de farm
 
@@ -52,7 +52,7 @@ Le débit de collection débloque les paliers dont le seuil est atteint, y compr
 | `admin_adjust` | + ajout de pièces par le super administrateur (`admin_grant_coins`, voir `docs/admin.md`) ; `reference_id` = la ligne d’`admin_coin_grants`, `metadata` vide |
 | `referral_reward` | + récompense de **Parrainage** (CYR-125, voir plus bas) : 150 au filleul, 100 au parrain ; `reference_id` = la ligne de `referrals` (jamais l’identifiant de l’autre compte), `metadata` vide |
 | `advantage_code` | + **activation d’un code avantage** qui donne des pièces ; `reference_id` = la ligne d’`advantage_code_redemptions`, `metadata` vide |
-| `signup_bonus` | + **300 pièces** à l’inscription, une fois par compte ; `metadata` vide |
+| `signup_bonus` | + **400 pièces** à l’inscription, une fois par compte ; `metadata` vide |
 
 Le ledger est **append-only** (triggers bloquent UPDATE/DELETE). Seule exception : la suppression d’un compte efface ses lignes, en cascade.
 
