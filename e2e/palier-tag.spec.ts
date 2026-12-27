@@ -76,7 +76,7 @@ test("a player without a palier sees that settings have no tag choice yet", asyn
   await expect(page.getByRole("radio", { name: "Naturaliste" })).toHaveCount(0);
 });
 
-test("the salon shows a public author's current tag and hides it for a private profile", async ({
+test("the salon shows the tag a message was sent with, and keeps it when the author's palier changes later", async ({
   page,
 }) => {
   const name = uniqueName("Salon tag");
@@ -84,28 +84,29 @@ test("the salon shows a public author's current tag and hides it for a private p
   await admin.rpc("set_player_palier_tag", { p_user_id: player.id, p_palier_id: 1 });
   await signIn(page, player);
 
-  const body = uniqueName("msg");
+  const first = uniqueName("msg");
   await page.goto("/fr");
-  await page.getByPlaceholder("Écrire un message…").fill(body);
+  await page.getByPlaceholder("Écrire un message…").fill(first);
   await page.getByRole("button", { name: "Envoyer" }).click();
-  const entry = page.getByRole("log").getByText(body);
-  await expect(entry).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("log").getByText("Naturaliste")).toBeVisible();
+  const log = page.getByRole("log");
+  const entryOf = (body: string) => log.getByRole("listitem").filter({ hasText: body });
+  await expect(entryOf(first)).toBeVisible({ timeout: 20_000 });
+  await expect(entryOf(first).getByText("Naturaliste")).toBeVisible();
 
+  // The tag is stored with the entry: losing the palier, then the public profile, changes nothing.
   await admin.from("user_cards").delete().eq("user_id", player.id);
-  await page.reload();
-  await expect(page.getByRole("log").getByText(body)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("log").getByText("Naturaliste")).toHaveCount(0);
-
-  await grantCard(player.id, player.cardId);
-  await admin.rpc("set_player_palier_tag", { p_user_id: player.id, p_palier_id: 1 });
-  await page.reload();
-  await expect(page.getByRole("log").getByText("Naturaliste")).toBeVisible({ timeout: 20_000 });
-
   await admin.from("profiles").update({ is_public: false }).eq("id", player.id);
   await page.reload();
-  await expect(page.getByRole("log").getByText(body)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("log").getByText("Naturaliste")).toHaveCount(0);
+  await expect(entryOf(first)).toBeVisible({ timeout: 20_000 });
+  await expect(entryOf(first).getByText("Naturaliste")).toBeVisible();
+
+  // A message sent afterwards is stored without a tag.
+  const second = uniqueName("apres");
+  await page.getByPlaceholder("Écrire un message…").fill(second);
+  await page.getByRole("button", { name: "Envoyer" }).click();
+  await expect(entryOf(second)).toBeVisible({ timeout: 20_000 });
+  await expect(entryOf(second).getByText("Naturaliste")).toHaveCount(0);
+  await expect(entryOf(first).getByText("Naturaliste")).toBeVisible();
 });
 
 test("the salon hides a super administrator author's tag", async ({ page }) => {
@@ -119,6 +120,7 @@ test("the salon hides a super administrator author's tag", async ({ page }) => {
   await page.goto("/fr");
   await page.getByPlaceholder("Écrire un message…").fill(body);
   await page.getByRole("button", { name: "Envoyer" }).click();
-  await expect(page.getByRole("log").getByText(body)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("log").getByText("Naturaliste")).toHaveCount(0);
+  const entry = page.getByRole("log").getByRole("listitem").filter({ hasText: body });
+  await expect(entry).toBeVisible({ timeout: 20_000 });
+  await expect(entry.getByText("Naturaliste")).toHaveCount(0);
 });

@@ -20,7 +20,7 @@ import {
 } from "@/lib/inventory/collection";
 import { knownLocaleOrDefault } from "@/i18n/routing";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { listUserCollection } from "@/server/inventory/queries";
 import { visiblePalierTagForProfile } from "@/server/paliers/queries";
 import { getPublicProfileForViewer } from "@/server/profiles/queries";
@@ -58,7 +58,7 @@ export default async function PlayerCollectionPage({ params, searchParams }: Pro
 
   if (!PLAYER_ID_RE.test(id)) notFound();
 
-  const viewer = await getUser();
+  const viewer = await getRequestUser();
   const profile = await getPublicProfileForViewer(id, viewer?.id ?? null).catch(() => null);
   if (!profile) notFound();
 

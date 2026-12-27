@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { runEmailSignUp } from "@/lib/auth/email-sign-up";
@@ -123,10 +122,7 @@ export async function signUp(
     },
   );
   if (!result.ok) return { error: result.error, typed: { email, displayName } };
-  if (result.state === "signed_in") {
-    revalidatePath(`/${locale}`, "layout");
-    redirect(result.returnTo);
-  }
+  if (result.state === "signed_in") redirect(result.returnTo);
   return {
     checkEmail: {
       email,
@@ -159,7 +155,6 @@ export async function signIn(
     }
     return { error: error.message };
   }
-  revalidatePath(`/${locale}`, "layout");
   // Next fetches the redirect's target through the proxy, which would hold the player on the screen,
   // but the address bar would keep the URL of the requested page (and `returnTo` may have no locale).
   redirect(
@@ -243,6 +238,5 @@ export async function signOut(sentLocale: string) {
   const locale = knownLocaleOrDefault(sentLocale);
   const supabase = await createClient();
   await supabase.auth.signOut();
-  revalidatePath(`/${locale}`, "layout");
   redirect(`/${locale}/login`);
 }

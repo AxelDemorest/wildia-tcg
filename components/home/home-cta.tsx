@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 
 export async function HomeCta() {
   const t = await getTranslations("Home");
-  const user = await getUser();
+  const user = await getRequestUser();
 
   return (
     <section>

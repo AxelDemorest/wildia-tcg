@@ -2,10 +2,11 @@
 
 import { useActionState, useId } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { usePlayerRefresh } from "@/components/layout/player-session";
 import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/ui/surface";
 import { ADVANTAGE_CODE_MAX_LENGTH } from "@/lib/advantage/code";
-import type { AdvantageRedeemError } from "@/lib/advantage/redeem";
+import type { AdvantageRedeemError, AdvantageRedeemResult } from "@/lib/advantage/redeem";
 import { redeemAdvantageCodeAction } from "@/server/actions/advantage-code";
 
 const ERRORS: readonly AdvantageRedeemError[] = [
@@ -26,7 +27,16 @@ const ERRORS: readonly AdvantageRedeemError[] = [
 export function AdvantageCodeForm() {
   const t = useTranslations("Profile.advantage");
   const format = useFormatter();
-  const [state, formAction, pending] = useActionState(redeemAdvantageCodeAction, null);
+  const { refreshBalance } = usePlayerRefresh();
+  const [state, formAction, pending] = useActionState(
+    async (previous: AdvantageRedeemResult | null, formData: FormData) => {
+      const next = await redeemAdvantageCodeAction(previous, formData);
+      // The balance in the header is read by the browser: a coin grant changed it.
+      if (next.ok && "coins" in next.grant) await refreshBalance();
+      return next;
+    },
+    null,
+  );
   const inputId = useId();
   const error =
     state?.ok === false && ERRORS.includes(state.error) ? t(`error.${state.error}`) : null;
@@ -39,7 +49,10 @@ export function AdvantageCodeForm() {
         </h2>
         <p className="mt-2 text-sm text-muted">{t("hint")}</p>
         <form action={formAction} className="mt-4 flex flex-col gap-3">
-          <label htmlFor={inputId} className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+          <label
+            htmlFor={inputId}
+            className="flex flex-col gap-1.5 text-sm font-medium text-foreground"
+          >
             {t("label")}
             <input
               id={inputId}

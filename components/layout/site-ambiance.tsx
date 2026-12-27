@@ -1,10 +1,17 @@
-import { getRequestUser } from "@/server/auth/require-user";
-import { getOwnMuteAmbiance } from "@/server/profiles/ambiance";
-import { AmbiancePlayer } from "@/components/layout/ambiance-player";
+"use client";
 
-export async function SiteAmbiance() {
-  const user = await getRequestUser();
-  const muted = user ? await getOwnMuteAmbiance(user.id) : false;
-  if (muted) return null;
+import { AmbiancePlayer } from "@/components/layout/ambiance-player";
+import { usePlayerSession } from "@/components/layout/player-session";
+
+/**
+ * The ambiance track of the site, decided in the browser: the server render holds nothing of the
+ * session, so the pages stay cacheable (docs/adr/0009). Once the session is read, a
+ * visitor gets the player at once; a player gets it once their preference is read, unless they
+ * asked to keep it off.
+ */
+export function SiteAmbiance() {
+  const session = usePlayerSession();
+  if (session.status === "loading") return null;
+  if (session.status === "player" && session.muteAmbiance !== false) return null;
   return <AmbiancePlayer />;
 }

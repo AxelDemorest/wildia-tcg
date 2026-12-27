@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { ProfileShowcaseGrid } from "@/components/profile/profile-showcase-grid";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { listUserCollection } from "@/server/inventory/queries";
 import { getPublicProfileForViewer } from "@/server/profiles/queries";
 import { getProfileShowcaseView } from "@/server/profiles/showcase-page";
@@ -15,7 +15,7 @@ export default async function PlayerShowcasePage({ params }: Props) {
 
   if (!PLAYER_ID_RE.test(id)) notFound();
 
-  const viewer = await getUser();
+  const viewer = await getRequestUser();
   const profile = await getPublicProfileForViewer(id, viewer?.id ?? null).catch(() => null);
   if (!profile) notFound();
 

@@ -1,19 +1,14 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import headerLogo from "@/assets/brand/header-logo.png";
-import { HeaderCurrencyOrb } from "@/components/layout/header-currency-orb";
-import { HeaderCurrencyOrbSkeleton } from "@/components/layout/header-currency-orb-skeleton";
 import { HeaderGuestActions } from "@/components/layout/header-guest-actions";
-import { HeaderProfile } from "@/components/layout/header-profile";
-import { HeaderProfileSkeleton } from "@/components/layout/header-profile-skeleton";
-import { SiteNavPills, type SiteNavItem } from "@/components/layout/site-nav-pills";
+import { HeaderNav } from "@/components/layout/header-nav";
+import { HeaderPlayerZone } from "@/components/layout/header-player-zone";
+import type { SiteNavItem } from "@/components/layout/site-nav-pills";
 import { LocaleSelect } from "@/components/locale-switcher";
-import { HeaderNotifications } from "@/components/layout/header-notifications";
 import { TutorialLaunchButton } from "@/components/tutorial/tutorial-launch-button";
 import { BinderIcon, BoosterIcon, CatalogIcon, HomeIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { getRequestUser } from "@/server/auth/require-user";
 
 type Props = { locale: string };
 
@@ -21,21 +16,11 @@ export async function SiteHeader({ locale }: Props) {
   const t = await getTranslations("Home");
   const tLayout = await getTranslations("Layout");
   const tTutorial = await getTranslations("Tutorial");
-  const user = await getRequestUser();
 
   const navItems: SiteNavItem[] = [
     { href: "/", label: t("navHome"), icon: <HomeIcon />, exact: true },
     { href: "/cards", label: t("catalog"), icon: <CatalogIcon /> },
     { href: "/boosters", label: t("boosters"), icon: <BoosterIcon /> },
-    ...(user
-      ? [
-          {
-            href: `/players/${user.id}/collection`,
-            label: t("collection"),
-            icon: <BinderIcon />,
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -57,7 +42,12 @@ export async function SiteHeader({ locale }: Props) {
         </Link>
 
         <div className="ml-2 hidden min-w-0 lg:block">
-          <SiteNavPills items={navItems} label={tLayout("mainNavLabel")} />
+          <HeaderNav
+            items={navItems}
+            label={tLayout("mainNavLabel")}
+            collectionLabel={t("collection")}
+            collectionIcon={<BinderIcon />}
+          />
         </div>
 
         <div className="ml-auto flex items-center gap-2.5 sm:gap-3 xl:gap-4">
@@ -76,24 +66,17 @@ export async function SiteHeader({ locale }: Props) {
             <LocaleSelect label={tLayout("language")} />
           </span>
 
-          {user ? (
-            <>
-              <Suspense fallback={<HeaderCurrencyOrbSkeleton />}>
-                <HeaderCurrencyOrb userId={user.id} />
-              </Suspense>
-              <HeaderNotifications />
-              <Suspense fallback={<HeaderProfileSkeleton />}>
-                <HeaderProfile userId={user.id} locale={locale} />
-              </Suspense>
-            </>
-          ) : (
-            <HeaderGuestActions />
-          )}
+          <HeaderPlayerZone locale={locale} guestActions={<HeaderGuestActions />} />
         </div>
       </div>
 
       <div className="px-4 pb-3 pt-0.5 sm:px-6 lg:hidden">
-        <SiteNavPills items={navItems} label={tLayout("mainNavLabel")} />
+        <HeaderNav
+          items={navItems}
+          label={tLayout("mainNavLabel")}
+          collectionLabel={t("collection")}
+          collectionIcon={<BinderIcon />}
+        />
       </div>
     </header>
   );

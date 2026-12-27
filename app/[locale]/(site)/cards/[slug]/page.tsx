@@ -8,7 +8,7 @@ import { CardPhotoCredit } from "@/components/cards/card-photo-credit";
 import { TradingCard } from "@/components/cards/trading-card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { getCatalogCardBySlug } from "@/server/cards/queries";
 import { playerHasOpenCardReport } from "@/server/cards/reports";
 import { getUserCardQuantity } from "@/server/inventory/queries";
@@ -45,7 +45,7 @@ export default async function CardDetailPage({ params }: Props) {
   const card = await getCatalogCardBySlug(locale, slug).catch(() => null);
   if (!card || card.obtainable === false) notFound();
 
-  const user = await getUser();
+  const user = await getRequestUser();
   const quantity = user != null ? await getUserCardQuantity(user.id, card.id).catch(() => 0) : 0;
   const owns = quantity > 0;
   const hasOpenReport =

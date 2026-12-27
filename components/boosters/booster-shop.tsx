@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { usePlayerRefresh } from "@/components/layout/player-session";
 import { BoosterShopSlot } from "@/components/boosters/booster-shop-slot";
 import { ShopCountdown } from "@/components/boosters/shop-countdown";
 import { ShopErrorDialog } from "@/components/boosters/shop-error-dialog";
@@ -27,6 +28,7 @@ type Props = {
 export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
   const t = useTranslations("Boosters");
   const router = useRouter();
+  const { refreshBalance } = usePlayerRefresh();
   // Why the shop shows in place of a révélation, if it does: the URL alone says so, Back included.
   const notice = parseShopNotice(useSearchParams().get("notice"));
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +62,8 @@ export function BoosterShop({ locale, offer, secondsLeft, isLoggedIn }: Props) {
       }
       // openingSlot stays set: the emplacement shows its opening until the révélation replaces the shop.
       markPendingReveal(res.result.drawId);
+      // The balance in the header is read by the browser: the opening spent coins.
+      void refreshBalance();
       // An update after an await leaves the transition unless wrapped again: inside it, `pending`
       // keeps the emplacements disabled until the révélation shows.
       startTransition(() => router.push(`/boosters/opening/${res.result.drawId}`));

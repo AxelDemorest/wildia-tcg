@@ -7,7 +7,7 @@ import { ProfileSettingsForm } from "@/components/profile/profile-settings-form"
 import { knownLocaleOrDefault } from "@/i18n/routing";
 import { PLAYER_ID_RE } from "@/lib/profiles/hub";
 import { showcaseSlotsFromRows } from "@/lib/profiles/showcase";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { listUserCollection } from "@/server/inventory/queries";
 import { getOwnMuteAmbiance } from "@/server/profiles/ambiance";
 import { getOwnProfile } from "@/server/profiles/queries";
@@ -25,7 +25,7 @@ export default async function PlayerSettingsPage({ params }: Props) {
 
   if (!PLAYER_ID_RE.test(id)) notFound();
 
-  const viewer = await getUser();
+  const viewer = await getRequestUser();
   if (viewer?.id !== id) notFound();
 
   const profile = await getOwnProfile(id);

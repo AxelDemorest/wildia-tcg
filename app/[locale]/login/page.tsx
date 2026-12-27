@@ -7,7 +7,7 @@ import { AuthCard } from "@/components/auth-card";
 import { parseOAuthError } from "@/lib/auth/oauth-error";
 import { safeReturnTo } from "@/lib/auth/return-to";
 import { signIn, signInWithProvider } from "@/server/actions/auth";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -27,7 +27,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const { returnTo: rawReturnTo, error } = await searchParams;
   const returnTo = safeReturnTo(rawReturnTo, locale);
-  const user = await getUser();
+  const user = await getRequestUser();
   if (user) {
     redirect(returnTo);
   }

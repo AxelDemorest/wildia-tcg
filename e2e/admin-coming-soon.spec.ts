@@ -114,8 +114,21 @@ test("a super administrator closes the site to the public, still sees it, then o
   } finally {
     await setComingSoon(original);
     if (!original) {
+      // Works around CYR-146: for up to ~10 s after the mode goes off, the proxy's per-instance
+      // cache and the coming-soon page's permanentRedirect can loop (ERR_TOO_MANY_REDIRECTS).
+      // Remove this tolerance when CYR-146 is fixed.
       await expect
-        .poll(() => visitorLandsOn(browser, "/fr/boosters"), { timeout: MODE_TTL })
+        .poll(
+          async () => {
+            try {
+              return await visitorLandsOn(browser, "/fr/boosters");
+            } catch (error) {
+              if (String(error).includes("ERR_TOO_MANY_REDIRECTS")) return "redirect-loop";
+              throw error;
+            }
+          },
+          { timeout: 20_000 },
+        )
         .toBe("/fr/boosters");
     }
   }

@@ -11,7 +11,7 @@ export type ProfileUpdateDeps = {
   /** Saves the profile, then the showcase. Throws Error(<code>) on a known refusal. */
   updateProfile: () => Promise<void>;
   /** Refreshes the pages that show the profile. */
-  revalidate: () => void;
+  refresh: () => void;
 };
 
 const REFUSALS = ["showcase_not_owned", "display_name_taken", "display_name_required"] as const;
@@ -27,12 +27,12 @@ export async function runProfileUpdate(deps: ProfileUpdateDeps): Promise<Profile
     const code = error instanceof Error ? error.message : "";
     if (code === "showcase_failed") {
       // The profile was saved before the showcase failed: the pages must show it.
-      deps.revalidate();
+      deps.refresh();
       return { ok: false, message: "showcase_failed" };
     }
     return { ok: false, message: REFUSALS.find((refusal) => refusal === code) ?? "failed" };
   }
 
-  deps.revalidate();
+  deps.refresh();
   return { ok: true };
 }

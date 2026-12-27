@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePlayerSession } from "@/components/layout/player-session";
 import { Button } from "@/components/ui/button";
 import {
   TutorialContext,
@@ -25,8 +26,6 @@ import {
 } from "@/lib/tutorial/steps";
 
 type Props = {
-  playerId: string | null;
-  autoStart: boolean;
   labels: TutorialLabels;
   children: ReactNode;
 };
@@ -87,7 +86,10 @@ function modalPosition(rect: Rect | null): { top: number; left: number } {
   };
 }
 
-export function TutorialProvider({ playerId, autoStart, labels, children }: Props) {
+export function TutorialProvider({ labels, children }: Props) {
+  const session = usePlayerSession();
+  const playerId = session.status === "player" ? session.userId : null;
+  const autoStart = session.status === "player" && session.tutorialPending === true;
   const pathname = usePathname();
   const router = useRouter();
   const titleId = useId();

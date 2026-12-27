@@ -6,7 +6,7 @@ import { AuthSplit } from "@/components/auth/auth-split";
 import { AuthCard } from "@/components/auth-card";
 import { safeReturnTo } from "@/lib/auth/return-to";
 import { signInWithProvider, signUp } from "@/server/actions/auth";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -25,7 +25,7 @@ export default async function SignupPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const returnTo = safeReturnTo((await searchParams).returnTo, locale);
-  const user = await getUser();
+  const user = await getRequestUser();
   if (user) {
     redirect(returnTo);
   }

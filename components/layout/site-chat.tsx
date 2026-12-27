@@ -2,18 +2,18 @@ import { getTranslations } from "next-intl/server";
 import { SalonLiveFeed } from "@/components/chat/salon-live-feed";
 import { Link } from "@/i18n/navigation";
 import type { SalonLocale } from "@/lib/chat/salon";
-import { getUser } from "@/server/auth/require-user";
-import { listSalonEntries } from "@/server/chat/queries";
 
 type Props = { locale: SalonLocale };
 
-/** The salon of the interface locale: the latest messages, live, and the field to write for a signed-in player. */
+/**
+ * The salon of the interface locale: the latest messages, live, and the field to write for a
+ * signed-in player. The messages and the player are read by the browser, so the page can be cached.
+ */
 export async function SiteChat({ locale }: Props) {
   const t = await getTranslations("Chat");
   const tProfile = await getTranslations("Profile");
   const tPull = await getTranslations("Chat.pull");
   const tRarity = await getTranslations("Catalog.rarity");
-  const [entries, user] = await Promise.all([listSalonEntries(locale).catch(() => []), getUser()]);
 
   return (
     <aside
@@ -38,7 +38,6 @@ export async function SiteChat({ locale }: Props) {
       <SalonLiveFeed
         key={locale}
         locale={locale}
-        initialEntries={entries}
         anonymousName={tProfile("anonymousName")}
         feedLabel={t("feedLabel")}
         pullLabels={{
@@ -46,23 +45,19 @@ export async function SiteChat({ locale }: Props) {
           quantity: tPull.raw("quantity"),
           perHour: tPull("perHour"),
         }}
-        composer={
-          user
-            ? {
-                placeholder: t("placeholder"),
-                sendLabel: t("send"),
-                errors: {
-                  empty: t("error.empty"),
-                  too_long: t("error.too_long"),
-                  invalid_chars: t("error.invalid_chars"),
-                  invalid: t("error.invalid"),
-                  unauthenticated: t("error.unauthenticated"),
-                  rate_limited: t("error.rate_limited"),
-                  failed: t("error.failed"),
-                },
-              }
-            : null
-        }
+        composer={{
+          placeholder: t("placeholder"),
+          sendLabel: t("send"),
+          errors: {
+            empty: t("error.empty"),
+            too_long: t("error.too_long"),
+            invalid_chars: t("error.invalid_chars"),
+            invalid: t("error.invalid"),
+            unauthenticated: t("error.unauthenticated"),
+            rate_limited: t("error.rate_limited"),
+            failed: t("error.failed"),
+          },
+        }}
       >
         <Link
           href={{ pathname: "/login", query: { returnTo: `/${locale}` } }}

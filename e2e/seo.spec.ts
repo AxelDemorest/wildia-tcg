@@ -27,6 +27,23 @@ test.describe("public SEO tags", () => {
     expect(sitemap.status()).toBe(200);
     const xml = await sitemap.text();
     expect(xml).toContain("/fr/cards");
+    expect(xml).toContain("/fr/cards/");
+    expect(xml).toContain("/fr/legal/cookies");
+    expect(xml).toContain("/en/legal/cookies");
     expect(xml).not.toContain("coming-soon");
+  });
+});
+
+test.describe("sitemap caching", () => {
+  test.skip(!process.env.CI, "needs a production build: the dev server never caches");
+
+  test("the sitemap is served from the cache, not rebuilt on every request", async ({
+    request,
+  }) => {
+    await request.get("/sitemap.xml");
+    const second = await request.get("/sitemap.xml");
+
+    expect(second.status()).toBe(200);
+    expect(["HIT", "STALE"]).toContain(second.headers()["x-nextjs-cache"]);
   });
 });

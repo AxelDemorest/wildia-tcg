@@ -1,24 +1,7 @@
 import "server-only";
 
+import { parseSnapshot, type EconomySnapshot } from "@/lib/economy/snapshot";
 import { createClient } from "@/lib/supabase/server";
-
-export type EconomySnapshot = {
-  balance: number;
-  accrued: number;
-  deltaSeconds: number;
-};
-
-function parseSnapshot(data: unknown): EconomySnapshot {
-  if (!data || typeof data !== "object") {
-    throw new Error("Invalid sync response");
-  }
-  const row = data as Record<string, unknown>;
-  return {
-    balance: Number(row.balance ?? 0),
-    accrued: Number(row.accrued ?? 0),
-    deltaSeconds: Number(row.delta_seconds ?? 0),
-  };
-}
 
 /** Sync lazy farm then return current balance. */
 export async function syncUserEconomy(userId: string): Promise<EconomySnapshot> {

@@ -14,6 +14,7 @@ import {
   shopWindowEndMs,
   waitForShopWindowMargin,
   type Player,
+  uniqueName,
 } from "../tests/integration/supabase";
 
 // The shop page of a signed-in player: timer, refusals, double click, empty offer, guest.
@@ -202,6 +203,9 @@ test("when the server keeps answering the same window with no time left, the pag
 
   const timer = page.getByRole("timer");
   await expect(timer).toBeVisible();
+  // The client interval runs once the text has changed: fast-forwarding earlier would skip it.
+  const beforeHydration = (await timer.textContent()) ?? "";
+  await expect(timer).not.toHaveText(beforeHydration, { timeout: 15_000 });
   const first = timerSeconds((await timer.textContent()) ?? "");
 
   let refreshes = 0;
@@ -274,7 +278,8 @@ for (const layout of [
   test(`the 8 emplacements are laid out ${layout.perRow} per row (${layout.name})`, async ({
     page,
   }) => {
-    const player = await createPlayer();
+    // With a pseudo: the pseudo banner of a player without one appears after load and shifts the page.
+    const player = await createPlayer({ display_name: uniqueName("Grille E2E") });
     await signIn(page, player);
     await page.setViewportSize(layout.size);
     await page.goto("/fr/boosters");

@@ -19,12 +19,12 @@ export async function getUser(): Promise<SessionUser | null> {
   return toSessionUser(user);
 }
 
-/** `getUser`, read once per request: the header and the pseudo banner share one session read. */
+/** `getUser`, read once per request: the layout and the page of a render share one session read. */
 export const getRequestUser = cache(getUser);
 
 /** The signed-in user, or a redirect to the login that comes back to `path`. */
 export async function requireUser(locale: string, path: string): Promise<SessionUser> {
-  const user = await getUser();
+  const user = await getRequestUser();
   if (!user) {
     redirect(loginHref(locale, path));
   }

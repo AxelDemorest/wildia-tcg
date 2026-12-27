@@ -1,19 +1,20 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
+import { usePlayerSession } from "@/components/layout/player-session";
 import { Link } from "@/i18n/navigation";
-import { getRequestUser } from "@/server/auth/require-user";
-import { getOwnProfile } from "@/server/profiles/queries";
 
 /**
  * Invites a signed-in player without a display name to choose one, on every page of the site.
- * Nothing for a visitor, for a player who has a pseudo, or when the profile cannot be read.
+ * Read by the browser. Nothing for a visitor, for a player who has a pseudo, or when the profile cannot be read.
  */
-export async function PseudoBanner() {
-  const user = await getRequestUser();
-  if (!user) return null;
-  const profile = await getOwnProfile(user.id).catch(() => null);
+export function PseudoBanner() {
+  const session = usePlayerSession();
+  const t = useTranslations("Profile.pseudoBanner");
+  if (session.status !== "player") return null;
+  const { profile } = session;
   if (!profile || profile.display_name?.trim()) return null;
 
-  const t = await getTranslations("Profile.pseudoBanner");
   return (
     <section
       data-pseudo-banner
@@ -24,7 +25,7 @@ export async function PseudoBanner() {
         <strong className="font-semibold text-white">{t("title")}</strong> · {t("message")}
       </p>
       <Link
-        href={`/players/${user.id}/settings`}
+        href={`/players/${session.userId}/settings`}
         className="font-semibold text-secondary underline-offset-4 hover:underline"
       >
         {t("cta")}

@@ -5,7 +5,7 @@ import { BoosterShop } from "@/components/boosters/booster-shop";
 import { ShopExplainer } from "@/components/boosters/shop-explainer";
 import { ShopReminder } from "@/components/boosters/shop-reminder";
 import { PageHeader } from "@/components/ui/page-header";
-import { getUser } from "@/server/auth/require-user";
+import { getRequestUser } from "@/server/auth/require-user";
 import { getBoosterShopOffer } from "@/server/boosters/shop";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -30,7 +30,7 @@ export default async function BoostersPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Boosters");
-  const user = await getUser();
+  const user = await getRequestUser();
   const offer = user ? await getBoosterShopOffer().catch(() => null) : null;
 
   const secondsLeft = offer ? secondsUntil(offer.endsAt) : 0;

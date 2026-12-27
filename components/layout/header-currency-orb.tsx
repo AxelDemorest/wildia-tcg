@@ -1,8 +1,9 @@
-import { getTranslations } from "next-intl/server";
-import { CoinIcon } from "@/components/ui/icons";
-import { syncUserEconomy } from "@/server/economy/sync-balance";
+"use client";
 
-type Props = { userId: string };
+import { useTranslations } from "next-intl";
+import { HeaderCurrencyOrbSkeleton } from "@/components/layout/header-currency-orb-skeleton";
+import { usePlayerSession } from "@/components/layout/player-session";
+import { CoinIcon } from "@/components/ui/icons";
 
 function formatCompact(value: number): string {
   const n = Math.floor(value);
@@ -14,11 +15,16 @@ function formatCompact(value: number): string {
 const pillClass =
   "inline-flex h-9 items-center gap-2 rounded-md bg-white/[0.04] py-1.5 pl-2 pr-3 text-sm font-bold tabular-nums";
 
-export async function HeaderCurrencyOrb({ userId }: Props) {
-  const t = await getTranslations("Economy");
-  const economy = await syncUserEconomy(userId).catch(() => null);
+/** The signed-in player's balance, read by the browser. */
+export function HeaderCurrencyOrb() {
+  const session = usePlayerSession();
+  const t = useTranslations("Economy");
 
-  if (!economy) {
+  if (session.status !== "player" || session.balance === undefined) {
+    return <HeaderCurrencyOrbSkeleton />;
+  }
+
+  if (session.balance === null) {
     return (
       <div
         data-tour="coins"
@@ -31,14 +37,15 @@ export async function HeaderCurrencyOrb({ userId }: Props) {
     );
   }
 
+  const { balance } = session.balance;
   return (
     <div
       data-tour="coins"
       className={pillClass}
-      title={`${Math.floor(economy.balance).toLocaleString()} ${t("currencyShort")}`}
+      title={`${Math.floor(balance).toLocaleString()} ${t("currencyShort")}`}
     >
       <CoinIcon className="size-5" />
-      {formatCompact(economy.balance)}
+      {formatCompact(balance)}
       <span className="hidden text-xs font-medium text-muted sm:inline">{t("currencyShort")}</span>
     </div>
   );
