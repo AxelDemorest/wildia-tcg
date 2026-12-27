@@ -8,8 +8,9 @@ const cardId = "3f1c2b7e-8a4d-4e6f-9b1a-5c7d9e0f2a31";
 function deps(session: StaffSession | null = superAdmin) {
   return {
     getSession: vi.fn(async () => session),
-    writeNames: vi.fn(async () => undefined),
-    refresh: vi.fn(),
+    readSlug: vi.fn(async () => "lynx-boreal"),
+    writeNames: vi.fn(async () => {}),
+    refreshCardPages: vi.fn(),
   };
 }
 
@@ -22,11 +23,13 @@ describe("runRenameCard", () => {
       d,
     );
 
+    expect(d.readSlug).toHaveBeenCalledWith(cardId);
     expect(d.writeNames).toHaveBeenCalledWith(cardId, {
       nameFr: "Lynx boréal",
       nameEn: "Eurasian lynx",
     });
-    expect(d.refresh).toHaveBeenCalledTimes(1);
+    expect(d.refreshCardPages).toHaveBeenCalledTimes(1);
+    expect(d.refreshCardPages).toHaveBeenCalledWith("lynx-boreal");
     expect(result).toEqual({ ok: true });
   });
 
@@ -40,7 +43,7 @@ describe("runRenameCard", () => {
 
     expect(result).toEqual({ ok: false, error: "forbidden" });
     expect(d.writeNames).not.toHaveBeenCalled();
-    expect(d.refresh).not.toHaveBeenCalled();
+    expect(d.refreshCardPages).not.toHaveBeenCalled();
   });
 
   it("refuses an empty name, a name that is too long, or a card id that is not a UUID", async () => {
@@ -63,6 +66,27 @@ describe("runRenameCard", () => {
     expect(d.writeNames).not.toHaveBeenCalled();
   });
 
+  it("reads the slug before writing the names", async () => {
+    const d = deps();
+
+    await runRenameCard({ cardId, nameFr: "Lynx", nameEn: "Lynx" }, d);
+
+    expect(d.readSlug.mock.invocationCallOrder[0]).toBeLessThan(
+      d.writeNames.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("reports a failed slug read without writing the names nor refreshing", async () => {
+    const d = deps();
+    d.readSlug.mockRejectedValue(new Error("db"));
+
+    const result = await runRenameCard({ cardId, nameFr: "Lynx", nameEn: "Lynx" }, d);
+
+    expect(result).toEqual({ ok: false, error: "failed" });
+    expect(d.writeNames).not.toHaveBeenCalled();
+    expect(d.refreshCardPages).not.toHaveBeenCalled();
+  });
+
   it("reports a failed write and does not refresh", async () => {
     const d = deps();
     d.writeNames.mockRejectedValue(new Error("db"));
@@ -70,6 +94,6 @@ describe("runRenameCard", () => {
     const result = await runRenameCard({ cardId, nameFr: "Lynx", nameEn: "Lynx" }, d);
 
     expect(result).toEqual({ ok: false, error: "failed" });
-    expect(d.refresh).not.toHaveBeenCalled();
+    expect(d.refreshCardPages).not.toHaveBeenCalled();
   });
 });

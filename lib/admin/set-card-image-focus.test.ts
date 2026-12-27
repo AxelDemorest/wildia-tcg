@@ -8,8 +8,8 @@ const cardId = "3f1c2b7e-8a4d-4e6f-9b1a-5c7d9e0f2a31";
 function deps(session: StaffSession | null = superAdmin) {
   return {
     getSession: vi.fn(async () => session),
-    writeFocus: vi.fn(async () => undefined),
-    refresh: vi.fn(),
+    writeFocus: vi.fn(async () => "lynx"),
+    refreshCardPages: vi.fn(),
   };
 }
 
@@ -21,7 +21,8 @@ describe("runSetCardImageFocus", () => {
 
     expect(d.writeFocus).toHaveBeenCalledTimes(1);
     expect(d.writeFocus).toHaveBeenCalledWith(cardId, 20, 35.5);
-    expect(d.refresh).toHaveBeenCalledTimes(1);
+    expect(d.refreshCardPages).toHaveBeenCalledTimes(1);
+    expect(d.refreshCardPages).toHaveBeenCalledWith("lynx");
     expect(result).toEqual({ ok: true });
   });
 
@@ -36,7 +37,7 @@ describe("runSetCardImageFocus", () => {
 
     expect(result).toEqual({ ok: false, error: "forbidden" });
     expect(d.writeFocus).not.toHaveBeenCalled();
-    expect(d.refresh).not.toHaveBeenCalled();
+    expect(d.refreshCardPages).not.toHaveBeenCalled();
   });
 
   it("refuses a point or a card id the page would not send", async () => {
@@ -46,7 +47,7 @@ describe("runSetCardImageFocus", () => {
 
     expect(result).toEqual({ ok: false, error: "invalid" });
     expect(d.writeFocus).not.toHaveBeenCalled();
-    expect(d.refresh).not.toHaveBeenCalled();
+    expect(d.refreshCardPages).not.toHaveBeenCalled();
   });
 
   it("reports a failed write and does not refresh", async () => {
@@ -56,6 +57,6 @@ describe("runSetCardImageFocus", () => {
     const result = await runSetCardImageFocus({ cardId, x: 20, y: 35 }, d);
 
     expect(result).toEqual({ ok: false, error: "failed" });
-    expect(d.refresh).not.toHaveBeenCalled();
+    expect(d.refreshCardPages).not.toHaveBeenCalled();
   });
 });

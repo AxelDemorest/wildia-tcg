@@ -74,6 +74,85 @@ export function usePlayerRefresh(): PlayerRefresh {
   return value;
 }
 
+/** What the browser knows of the signed-in player on one card; a field is `undefined` while it loads. */
+type PlayerCard = {
+  /** What the player owns: 0 when it cannot be read. */
+  quantity: number | undefined;
+  /** Whether the player has an open report on the card: false when it cannot be read. */
+  hasOpenReport: boolean | undefined;
+  /** Shows the report as open, after a successful report, without reading it again. */
+  markReportOpen: () => void;
+};
+
+type CardRead = { userId: string; quantity: number; hasOpenReport: boolean };
+
+const PlayerCardContext = createContext<PlayerCard | null>(null);
+
+/** The quantity and the open-report state of the card of the enclosing `PlayerCardProvider`. */
+export function usePlayerCard(): PlayerCard {
+  const value = useContext(PlayerCardContext);
+  if (!value) throw new Error("usePlayerCard must be used within PlayerCardProvider");
+  return value;
+}
+
+/**
+ * Reads once, for everything under it, what the signed-in player owns of a card (`user_cards`,
+ * under RLS) and whether they have an open report on it (`has_open_card_report`, a boolean only).
+ * Both are `undefined` while they load or when there is no player.
+ */
+export function PlayerCardProvider({ cardId, children }: { cardId: string; children: ReactNode }) {
+  const session = usePlayerSession();
+  const userId = session.status === "player" ? session.userId : null;
+  const [read, setRead] = useState<(CardRead & { cardId: string }) | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    const client = createClient();
+    let active = true;
+    void Promise.all([
+      orWhenUnreadable(
+        () => readCardQuantity(client, userId, cardId),
+        0,
+        logFailure("Owned quantity"),
+      ),
+      orWhenUnreadable(() => readHasOpenReport(client, cardId), false, logFailure("Open report")),
+    ]).then(([quantity, hasOpenReport]) => {
+      if (active) setRead({ userId, cardId, quantity, hasOpenReport });
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId, cardId]);
+
+  const markReportOpen = useCallback(() => {
+    setRead((current) => (current ? { ...current, hasOpenReport: true } : current));
+  }, []);
+
+  const value = useMemo<PlayerCard>(() => {
+    const current = read?.userId === userId && read?.cardId === cardId ? read : null;
+    return { quantity: current?.quantity, hasOpenReport: current?.hasOpenReport, markReportOpen };
+  }, [read, userId, cardId, markReportOpen]);
+
+  return <PlayerCardContext value={value}>{children}</PlayerCardContext>;
+}
+
+async function readCardQuantity(client: Client, userId: string, cardId: string): Promise<number> {
+  const { data, error } = await client
+    .from("user_cards")
+    .select("quantity")
+    .eq("user_id", userId)
+    .eq("card_id", cardId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.quantity ?? 0;
+}
+
+async function readHasOpenReport(client: Client, cardId: string): Promise<boolean> {
+  const { data, error } = await client.rpc("has_open_card_report", { p_card_id: cardId });
+  if (error) throw new Error(error.message);
+  return data === true;
+}
+
 async function readHeaderProfile(client: Client, userId: string): Promise<HeaderProfile | null> {
   const { data, error } = await client
     .from("profiles")

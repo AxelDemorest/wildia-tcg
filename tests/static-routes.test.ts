@@ -39,4 +39,14 @@ describe("prerendered routes", () => {
     };
     expect(manifest.routes["/sitemap.xml"].initialRevalidateSeconds).toBe(3600);
   });
+
+  // The card page is rendered once without session then served from cache (ISR, CYR-143): it is a
+  // dynamic route of the manifest (rendered on demand, then kept), no longer a per-request page.
+  it.skipIf(!built && !process.env.CI)("serves the card page as an ISR route", () => {
+    expect(built, ".next/prerender-manifest.json is missing: run `next build` first").toBe(true);
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+      dynamicRoutes: Record<string, unknown>;
+    };
+    expect(Object.keys(manifest.dynamicRoutes)).toContain("/[locale]/cards/[slug]");
+  });
 });

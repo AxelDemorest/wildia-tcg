@@ -59,3 +59,7 @@ where id = '<id de la file>';
 ```
 
 La note interne reste dans `card_reports`. Aucune policy ne la donne à un joueur : il ne peut pas lire ses signalements, ni ceux des autres. Après **traité** ou **rejeté**, le même joueur peut envoyer un nouveau signalement sur la même carte.
+
+## État du signalement sur la fiche (CYR-143)
+
+La fiche d’une carte est mise en cache (une heure) et ne contient aucune donnée de joueur : le bouton « Signaler » est rendu par le navigateur. Il lit l’état par `has_open_card_report(p_card_id)` (migration `20261222010000_has_open_card_report.sql`), fonction `security definer` réservée aux joueurs connectés, qui répond un booléen : vrai si l’appelant a un signalement **ouvert** sur la carte. Un signalement traité ou rejeté rend donc le bouton (lecture en direct). Un échec de lecture donne « pas de signalement ouvert » (journalisé une fois) ; l’action serveur refuse quand même un doublon (`already_open`). Envoyer un signalement ne purge aucune page : le bouton passe à « déjà ouvert » sans rechargement.

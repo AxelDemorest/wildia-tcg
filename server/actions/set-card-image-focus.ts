@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { routing } from "@/i18n/routing";
 import {
   CARD_FOCUS_ROLE,
@@ -9,6 +8,7 @@ import {
 } from "@/lib/admin/set-card-image-focus";
 import { setCardImageFocus } from "@/server/cards/set-image-focus";
 import { getStaffSession } from "@/server/auth/require-staff";
+import { refreshCardPages } from "@/server/cards/refresh-card-pages";
 
 /**
  * Saves the focal point of one illustration from the admin page. The session is read again here:
@@ -22,6 +22,6 @@ export async function setCardImageFocusAction(input: {
   return runSetCardImageFocus(input, {
     getSession: () => getStaffSession(routing.defaultLocale, CARD_FOCUS_ROLE),
     writeFocus: setCardImageFocus,
-    refresh: () => revalidatePath("/", "layout"),
+    refreshCardPages,
   });
 }

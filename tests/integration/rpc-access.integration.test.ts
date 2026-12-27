@@ -45,10 +45,11 @@ describe("function privileges, for every function in public", () => {
     expect(callableBy("anon")).toEqual(["profile_is_player_discoverable"]);
   });
 
-  it("players can only call get_booster_shop_offer, get_referral_summary, open_booster_shop_slot, profile_is_player_discoverable, sees_coming_soon_staff_banner, send_salon_message and sync_user_economy", () => {
+  it("players can only call get_booster_shop_offer, get_referral_summary, has_open_card_report, open_booster_shop_slot, profile_is_player_discoverable, sees_coming_soon_staff_banner, send_salon_message and sync_user_economy", () => {
     expect(callableBy("authenticated")).toEqual([
       "get_booster_shop_offer",
       "get_referral_summary",
+      "has_open_card_report",
       "open_booster_shop_slot",
       "profile_is_player_discoverable",
       "sees_coming_soon_staff_banner",

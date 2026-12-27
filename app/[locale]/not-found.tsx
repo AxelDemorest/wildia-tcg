@@ -1,28 +1,18 @@
 import type { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
-import { NotFoundScreen } from "@/components/layout/not-found-screen";
+import { getTranslations } from "next-intl/server";
+import { LocaleNotFoundScreen } from "@/components/layout/locale-not-found-screen";
 import { knownLocaleOrDefault } from "@/i18n/routing";
 
-async function notFoundTranslations() {
-  const locale = knownLocaleOrDefault(await getLocale());
-  return { locale, t: await getTranslations({ locale, namespace: "NotFound" }) };
-}
+type Props = {
+  params: Promise<{ locale: string }>;
+};
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await notFoundTranslations();
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: knownLocaleOrDefault(locale), namespace: "NotFound" });
   return { title: t("title") };
 }
 
-export default async function LocaleNotFound() {
-  const { locale, t } = await notFoundTranslations();
-
-  return (
-    <NotFoundScreen
-      homeHref={`/${locale}`}
-      kicker={t("kicker")}
-      heading={t("heading")}
-      body={t("body")}
-      back={t("back")}
-    />
-  );
+export default function LocaleNotFound() {
+  return <LocaleNotFoundScreen />;
 }

@@ -188,3 +188,7 @@ Un **code avantage** donne soit un nombre de pièces, soit une ou plusieurs cart
 - **Une fois par joueur** : chaque compte peut l’activer une fois.
 
 Le joueur active le code dans les paramètres de son profil, ou le saisit à l’inscription (e-mail ou Google / Discord), à côté du code de parrainage. L’avantage est donné tout de suite : une ligne `advantage_code` au journal des pièces, ou les cartes dans le classeur. Un code inconnu, inactif ou épuisé ne refuse pas l’inscription ; le joueur est prévenu que le code n’a pas été utilisé. Désactiver un code empêche les activations suivantes et ne retire rien de déjà donné.
+
+## Illustrations : purge ciblée (CYR-143)
+
+Renommer une carte, remplacer son image ou placer son point de focus (`/{locale}/admin/cards`) purge seulement la fiche de cette carte, dans toutes les langues (`cardPagePaths(slug)`, `lib/cards/card-page-paths.ts`), puis appelle `refresh()`. Aucune autre page n’est purgée. Le slug vient de l’écriture (`renameCard`, `replaceCardImage`, `setCardImageFocus` le renvoient). Un changement fait hors de l’application (script, SQL) apparaît au plus une heure plus tard ; une carte retirée de cette façon reste servie jusque-là.

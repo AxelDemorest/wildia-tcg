@@ -17,10 +17,10 @@ export type SetCardImageFocusResult = { ok: true } | { ok: false; error: SetCard
 export type SetCardImageFocusDeps = {
   /** Read again by the action: a server action is reachable by a plain POST. */
   getSession: () => Promise<StaffSession | null>;
-  /** Throws when the write fails, after logging it. */
-  writeFocus: (cardId: string, x: number, y: number) => Promise<void>;
-  /** Drops cached pages that show the illustration, after a successful write. */
-  refresh: () => void;
+  /** Returns the slug of the card; throws when the write fails, after logging it. */
+  writeFocus: (cardId: string, x: number, y: number) => Promise<string>;
+  /** Drops the cached pages of the card, given its slug, after a successful write. */
+  refreshCardPages: (slug: string) => void;
 };
 
 /**
@@ -38,12 +38,13 @@ export async function runSetCardImageFocus(
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
 
+  let slug: string;
   try {
-    await deps.writeFocus(parsed.data.cardId, parsed.data.x, parsed.data.y);
+    slug = await deps.writeFocus(parsed.data.cardId, parsed.data.x, parsed.data.y);
   } catch {
     return { ok: false, error: "failed" };
   }
 
-  deps.refresh();
+  deps.refreshCardPages(slug);
   return { ok: true };
 }

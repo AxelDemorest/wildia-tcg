@@ -34,6 +34,17 @@ async function writeLocaleName(
   }
 }
 
+/** Reads the slug of a card. */
+export async function readCardSlug(cardId: string): Promise<string> {
+  const supabase = createServiceClient();
+  const { data, error } = await supabase.from("cards").select("slug").eq("id", cardId).single();
+  if (error) {
+    console.error(`Card rename: reading the slug of ${cardId} failed.`, error);
+    throw new Error(error.message);
+  }
+  return data.slug;
+}
+
 /** Writes the French and English display names of a card. */
 export async function renameCard(cardId: string, names: CardNames): Promise<void> {
   const supabase = createServiceClient();

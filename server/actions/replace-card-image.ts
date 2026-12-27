@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { routing } from "@/i18n/routing";
 import {
   CARD_IMAGE_REPLACE_ROLE,
@@ -10,6 +9,7 @@ import {
 } from "@/lib/admin/replace-card-image";
 import { getStaffSession } from "@/server/auth/require-staff";
 import { replaceCardImage } from "@/server/cards/replace-image";
+import { refreshCardPages } from "@/server/cards/refresh-card-pages";
 
 async function uploadFromForm(formData: FormData): Promise<CardArtUpload | null> {
   const value = formData.get("file");
@@ -25,7 +25,7 @@ export async function replaceCardImageAction(formData: FormData): Promise<Replac
     {
       getSession: () => getStaffSession(routing.defaultLocale, CARD_IMAGE_REPLACE_ROLE),
       replaceImage: replaceCardImage,
-      refresh,
+      refreshCardPages,
     },
   );
 }

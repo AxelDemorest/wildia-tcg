@@ -142,10 +142,7 @@ export async function createPlayer(
 export async function markTutorialCompleted(userId: string): Promise<void> {
   const { error } = await admin
     .from("player_tutorials")
-    .upsert(
-      { user_id: userId, completed_at: new Date().toISOString() },
-      { onConflict: "user_id" },
-    );
+    .upsert({ user_id: userId, completed_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) throw error;
 }
 
@@ -658,6 +655,13 @@ export async function boosterBySlug(slug: string): Promise<{
     rarityWeights: data.rarity_weights as Record<string, number>,
     rarityMax: (data.rarity_max as Record<string, number>) ?? {},
   };
+}
+
+/** The slug of a card, by id (a test card's slug is generated). */
+export async function cardSlugOf(id: string): Promise<string> {
+  const { data, error } = await admin.from("cards").select("slug").eq("id", id).single();
+  if (error) throw error;
+  return data.slug;
 }
 
 /** The slug of a booster définition, by id (a test booster's slug is generated). */

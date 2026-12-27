@@ -20,9 +20,13 @@ export type CardArtUpload = {
 
 export type ReplaceCardImageDeps = {
   getSession: () => Promise<StaffSession | null>;
-  /** Converts to WebP, stores the new file, points the card at it, then deletes the previous object. */
-  replaceImage: (cardId: string, file: CardArtUpload) => Promise<void>;
-  refresh: () => void;
+  /**
+   * Converts to WebP, stores the new file, points the card at it, then deletes the previous
+   * object. Returns the slug of the card.
+   */
+  replaceImage: (cardId: string, file: CardArtUpload) => Promise<string>;
+  /** Drops the cached pages of the card, given its slug. */
+  refreshCardPages: (slug: string) => void;
 };
 
 /**
@@ -43,12 +47,13 @@ export async function runReplaceCardImage(
   if (!check.ok) return { ok: false, error: check.error };
   if (input.file.bytes.byteLength !== input.file.size) return { ok: false, error: "invalid" };
 
+  let slug: string;
   try {
-    await deps.replaceImage(cardId.data, input.file);
+    slug = await deps.replaceImage(cardId.data, input.file);
   } catch {
     return { ok: false, error: "failed" };
   }
 
-  deps.refresh();
+  deps.refreshCardPages(slug);
   return { ok: true };
 }

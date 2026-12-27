@@ -3,6 +3,7 @@ import { expect, test, type Page } from "./fixtures";
 import {
   addTeamMember,
   admin,
+  cardSlugOf,
   cleanup,
   createCatalogCard,
   createPlayer,
@@ -30,7 +31,9 @@ async function openCardArt(page: Page, name: string) {
   await page.getByLabel("Rechercher une carte").fill(name);
   await page.getByRole("button", { name: "Rechercher" }).click();
   await page.getByRole("link", { name: `Ouvrir ${name}` }).click();
-  await expect(page.locator("article header").getByRole("heading", { level: 2, name })).toBeVisible();
+  await expect(
+    page.locator("article header").getByRole("heading", { level: 2, name }),
+  ).toBeVisible();
 }
 
 test("a super administrator opens the illustration focus page and saves a point", async ({
@@ -41,6 +44,7 @@ test("a super administrator opens the illustration focus page and saves a point"
   const cardName = uniqueName("Lynx du test");
   const cardId = await createCatalogCard("common", cardName);
   const imagePath = `cards/test-${cardId}.webp`;
+  const slug = await cardSlugOf(cardId);
   const uploaded = await admin.storage
     .from("card-art")
     .upload(imagePath, readFileSync("assets/brand/card-back.webp"), {
@@ -84,6 +88,15 @@ test("a super administrator opens the illustration focus page and saves a point"
 
     await openCardArt(page, cardName);
 
+    // Requested before the save: on a production build this renders and caches the card page.
+    const cardPath = `/fr/cards/${slug}`;
+    expect((await page.request.get(cardPath)).status()).toBe(200);
+    const cookiesPage = "/fr/legal/cookies";
+    if (process.env.CI) {
+      await page.request.get(cookiesPage);
+      expect((await page.request.get(cookiesPage)).headers()["x-nextjs-cache"]).toBe("HIT");
+    }
+
     const pick = page.getByRole("button", { name: `Choisir le point de focus de ${cardName}` });
     await pick.scrollIntoViewIfNeeded();
     await expect
@@ -103,6 +116,17 @@ test("a super administrator opens the illustration focus page and saves a point"
     expect(Number(data.image_focus_x)).toBeLessThan(50);
     expect(Number(data.image_focus_y)).toBeGreaterThan(0);
     expect(Number(data.image_focus_y)).toBeLessThan(50);
+
+    const position = `object-position:${Number(data.image_focus_x)}% ${Number(data.image_focus_y)}%`;
+    await expect
+      .poll(async () => (await (await page.request.get(cardPath)).text()).includes(position), {
+        timeout: 20_000,
+      })
+      .toBe(true);
+    if (process.env.CI) {
+      // Only the card page is purged, not the whole site.
+      expect((await page.request.get(cookiesPage)).headers()["x-nextjs-cache"]).toBe("HIT");
+    }
   } finally {
     const current = await admin.from("cards").select("image_path").eq("id", cardId).maybeSingle();
     const paths = [imagePath, current.data?.image_path].filter(
@@ -118,6 +142,7 @@ test("a super administrator replaces a card image and renames the card", async (
   const cardName = uniqueName("Loutre du test");
   const cardId = await createCatalogCard("common", cardName);
   const imagePath = `cards/test-${cardId}.webp`;
+  const slug = await cardSlugOf(cardId);
   const uploaded = await admin.storage
     .from("card-art")
     .upload(imagePath, readFileSync("assets/brand/card-back.webp"), {
@@ -137,6 +162,10 @@ test("a super administrator replaces a card image and renames the card", async (
     });
     await openCardArt(page, cardName);
 
+    // Requested before the changes: on a production build this renders and caches the page.
+    const cardPath = `/en/cards/${slug}`;
+    expect((await page.request.get(cardPath)).status()).toBe(200);
+
     await page.getByLabel("Nouvelle image").setInputFiles("assets/brand/card-back.webp");
     await page.getByRole("button", { name: "Remplacer" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Image remplacée" })).toBeVisible({
@@ -147,6 +176,12 @@ test("a super administrator replaces a card image and renames the card", async (
     if (afterImage.error) throw afterImage.error;
     expect(afterImage.data.image_path).not.toBe(imagePath);
     expect(afterImage.data.image_path).toMatch(/\.webp$/);
+    const newFileName = afterImage.data.image_path.split("/").pop() as string;
+    await expect
+      .poll(async () => (await (await page.request.get(cardPath)).text()).includes(newFileName), {
+        timeout: 20_000,
+      })
+      .toBe(true);
     const oldFile = await admin.storage.from("card-art").download(imagePath);
     expect(oldFile.error).not.toBeNull();
     const newFile = await admin.storage.from("card-art").download(afterImage.data.image_path);
@@ -159,6 +194,16 @@ test("a super administrator replaces a card image and renames the card", async (
     await expect(
       page.locator("article header").getByRole("heading", { level: 2, name: renamed }),
     ).toBeVisible();
+
+    await expect
+      .poll(
+        async () => {
+          const html = await (await page.request.get(cardPath)).text();
+          return /<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1];
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(renamed);
 
     const names = await admin
       .from("card_translations")

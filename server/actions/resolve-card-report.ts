@@ -2,7 +2,11 @@
 
 import { refresh, revalidatePath } from "next/cache";
 import { routing } from "@/i18n/routing";
-import { runResolveCardReport, type ResolveCardReportResult } from "@/lib/admin/card-reports";
+import {
+  pathsRevalidatedAfterResolve,
+  runResolveCardReport,
+  type ResolveCardReportResult,
+} from "@/lib/admin/card-reports";
 import { resolveOpenCardReport } from "@/server/admin/card-reports";
 import { getStaffSession } from "@/server/auth/require-staff";
 
@@ -10,10 +14,7 @@ import { getStaffSession } from "@/server/auth/require-staff";
 const getSession = () => getStaffSession(routing.defaultLocale);
 
 function refreshReports() {
-  for (const locale of routing.locales) {
-    revalidatePath(`/${locale}/admin/reports`, "layout");
-    revalidatePath(`/${locale}/cards`, "layout");
-  }
+  for (const path of pathsRevalidatedAfterResolve()) revalidatePath(path, "layout");
   refresh();
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   CARD_REPORTS_PAGE_SIZE,
+  pathsRevalidatedAfterResolve,
   runListCardReports,
   runLoadCardReport,
   runResolveCardReport,
@@ -198,5 +199,14 @@ describe("runResolveCardReport", () => {
       ),
     ).resolves.toEqual({ ok: false, error: "failed" });
     expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("pathsRevalidatedAfterResolve", () => {
+  it("targets the report queue of each locale and no public card page", () => {
+    expect([...pathsRevalidatedAfterResolve()].sort()).toEqual([
+      "/en/admin/reports",
+      "/fr/admin/reports",
+    ]);
   });
 });
