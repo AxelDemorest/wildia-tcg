@@ -38,7 +38,7 @@
     "feature_boosters_title": "Boosters à ouvrir",
     "feature_boosters_description": "Dépense tes pièces dans des packs de 5 cartes et révèle-les une par une.",
     "feature_farm_title": "Farm passif",
-    "feature_farm_description": "Tes espèces rapportent des pièces en continu, jusqu’à 3 heures d’absence. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
+    "feature_farm_description": "Tes espèces rapportent des pièces en continu, jusqu’à 4 heures d’absence. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
     "feature_binder_title": "Un classeur à trier",
     "feature_binder_description": "Retrouve toutes tes cartes, triées par rareté, par nom ou par quantité.",
     "feature_profile_title": "Profil joueur",
@@ -55,7 +55,7 @@
     "faq_rarity_q": "Comment fonctionnent les raretés ?",
     "faq_rarity_a": "Il existe six raretés, de commune à mythique. Elles sont déduites du statut de conservation de l’espèce selon la liste rouge de l’UICN : une espèce de préoccupation mineure est commune, une espèce en danger critique est légendaire, et une espèce éteinte à l’état sauvage est mythique.",
     "faq_farm_q": "Comment fonctionne le farm de pièces ?",
-    "faq_farm_a": "Chaque espèce que tu possèdes rapporte des pièces en continu, d’autant plus que sa rareté est élevée. Les copies en double ne farment pas. Le gain s’accumule jusqu’à 3 heures d’absence, puis s’arrête jusqu’à ta prochaine visite. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
+    "faq_farm_a": "Chaque espèce que tu possèdes rapporte des pièces en continu, d’autant plus que sa rareté est élevée. Les copies en double ne farment pas. Le gain s’accumule jusqu’à 4 heures d’absence, puis s’arrête jusqu’à ta prochaine visite. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
     "faq_duplicates_q": "À quoi servent les doublons ?",
     "faq_duplicates_a": "Chaque copie supplémentaire d’une carte augmente la quantité affichée dans ton classeur. Un doublon ne farme pas : seule la première copie de l’espèce rapporte des pièces.",
     "faq_fairness_q": "Les tirages sont-ils équitables ?",
@@ -1171,7 +1171,7 @@
       },
       "coins": {
         "title": "Les pièces",
-        "body": "Les pièces servent à ouvrir des boosters. Tes espèces en rapportent en farmant, jusqu’à 3 heures d’absence. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain. Tu peux ouvrir 10 boosters par jour.",
+        "body": "Les pièces servent à ouvrir des boosters. Tes espèces en rapportent en farmant, jusqu’à 4 heures d’absence. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain. Tu peux ouvrir 10 boosters par jour.",
         "guestTitle": "Les pièces",
         "guestBody": "Les pièces servent à ouvrir des boosters. Crée un compte pour en recevoir, puis farme avec les cartes de ton classeur."
       },
@@ -1183,9 +1183,9 @@
       },
       "farm": {
         "title": "Le farm",
-        "body": "Chaque espèce rapporte des pièces en continu, jusqu’à 3 heures d’absence. Le gain se crédite à ta prochaine visite. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
+        "body": "Chaque espèce rapporte des pièces en continu, jusqu’à 4 heures d’absence. Le gain se crédite à ta prochaine visite. Une collection plus productive peut débloquer des paliers de farm et ralentir ce gain.",
         "guestTitle": "Le farm",
-        "guestBody": "Les espèces d’un joueur rapportent des pièces en continu, jusqu’à 3 heures d’absence. C’est ce farm qui alimente les ouvertures."
+        "guestBody": "Les espèces d’un joueur rapportent des pièces en continu, jusqu’à 4 heures d’absence. C’est ce farm qui alimente les ouvertures."
       },
       "profile": {
         "title": "Ton profil",

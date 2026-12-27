@@ -16,8 +16,8 @@ describe("computeFarmAccrual", () => {
     expect(computeFarmAccrual(0, 60)).toBe(0);
   });
 
-  it("credits at most 3 hours of farm, however long the player was away", () => {
-    expect(FARM_OFFLINE_CAP_SECONDS).toBe(3 * 3600);
+  it("credits at most 4 hours of farm, however long the player was away", () => {
+    expect(FARM_OFFLINE_CAP_SECONDS).toBe(4 * 3600);
     expect(computeFarmAccrual(1, FARM_OFFLINE_CAP_SECONDS)).toBe(FARM_OFFLINE_CAP_SECONDS);
     expect(computeFarmAccrual(1, FARM_OFFLINE_CAP_SECONDS + 3600)).toBe(FARM_OFFLINE_CAP_SECONDS);
     expect(computeFarmAccrual(1, 30 * 24 * 3600)).toBe(FARM_OFFLINE_CAP_SECONDS);

@@ -38,7 +38,7 @@
     "feature_boosters_title": "Boosters to open",
     "feature_boosters_description": "Spend your coins on 5-card packs and reveal the cards one by one.",
     "feature_farm_title": "Passive farming",
-    "feature_farm_description": "Your species keep earning coins, for up to 3 hours away. A more productive collection can unlock farm paliers and slow that gain.",
+    "feature_farm_description": "Your species keep earning coins, for up to 4 hours away. A more productive collection can unlock farm paliers and slow that gain.",
     "feature_binder_title": "A binder to sort",
     "feature_binder_description": "Find all your cards, sorted by rarity, name or quantity.",
     "feature_profile_title": "Player profile",
@@ -55,7 +55,7 @@
     "faq_rarity_q": "How do rarities work?",
     "faq_rarity_a": "There are six rarities, from common to mythic. They come from each species’ conservation status on the IUCN Red List: a least-concern species is common, a critically endangered one is legendary, and a species extinct in the wild is mythic.",
     "faq_farm_q": "How does coin farming work?",
-    "faq_farm_a": "Every species you own earns coins continuously, and the higher its rarity, the more it earns. Extra copies do not farm. Earnings build for up to 3 hours away, then stop until your next visit. A more productive collection can unlock farm paliers and slow that gain.",
+    "faq_farm_a": "Every species you own earns coins continuously, and the higher its rarity, the more it earns. Extra copies do not farm. Earnings build for up to 4 hours away, then stop until your next visit. A more productive collection can unlock farm paliers and slow that gain.",
     "faq_duplicates_q": "What are duplicates for?",
     "faq_duplicates_a": "Each extra copy of a card raises the quantity shown in your binder. A duplicate does not farm: only the first copy of the species earns coins.",
     "faq_fairness_q": "Are the draws fair?",
@@ -1171,7 +1171,7 @@
       },
       "coins": {
         "title": "Coins",
-        "body": "Coins are spent to open boosters. Your species earn them by farming, for up to 3 hours away. A more productive collection can unlock farm paliers and slow that gain. You can open 10 boosters a day.",
+        "body": "Coins are spent to open boosters. Your species earn them by farming, for up to 4 hours away. A more productive collection can unlock farm paliers and slow that gain. You can open 10 boosters a day.",
         "guestTitle": "Coins",
         "guestBody": "Coins are spent to open boosters. Create an account to receive some, then farm with the cards in your binder."
       },
@@ -1183,9 +1183,9 @@
       },
       "farm": {
         "title": "Farming",
-        "body": "Each species earns coins over time, for up to 3 hours away. The gain is credited on your next visit. A more productive collection can unlock farm paliers and slow that gain.",
+        "body": "Each species earns coins over time, for up to 4 hours away. The gain is credited on your next visit. A more productive collection can unlock farm paliers and slow that gain.",
         "guestTitle": "Farming",
-        "guestBody": "A player's species earn coins over time, for up to 3 hours away. That farm is what pays for new openings."
+        "guestBody": "A player's species earn coins over time, for up to 4 hours away. That farm is what pays for new openings."
       },
       "profile": {
         "title": "Your profile",
