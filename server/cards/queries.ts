@@ -142,6 +142,11 @@ export async function getCatalogCardBySlug(
   return mapCard(data as CardQueryRow, locale);
 }
 
+/** The playable cards read without session, for the catalogue that is cached and so holds no player data. */
+export function listPublicCatalogCards(locale: string): Promise<CatalogCard[]> {
+  return listCatalogCards(locale, { client: publicClient() });
+}
+
 /** The card of a slug read without session, for pages that are cached and so hold no player data. */
 export function getPublicCatalogCardBySlug(
   locale: string,

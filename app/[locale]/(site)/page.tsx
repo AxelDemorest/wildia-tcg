@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountDeletedNotice } from "@/components/home/account-deleted-notice";
@@ -7,14 +8,12 @@ import { HomeFeatures } from "@/components/home/home-features";
 import { HomeHero } from "@/components/home/home-hero";
 import { HomeHowItWorks } from "@/components/home/home-how-it-works";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ACCOUNT_DELETED_NOTICE } from "@/lib/account/delete-account";
 import { knownLocaleOrDefault } from "@/i18n/routing";
 import { faqJsonLd, websiteJsonLd } from "@/lib/seo/json-ld";
 import { publicPageMetadata } from "@/server/seo/metadata";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ notice?: string | string[] }>;
 };
 
 const FAQ_KEYS = ["free", "getCards", "rarity", "farm", "duplicates", "fairness", "profile"] as const;
@@ -31,9 +30,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function HomePage({ params, searchParams }: Props) {
+/**
+ * The same page for everyone, built once and served from cache: what depends on the player (the
+ * buttons) or on the address (the deletion notice) is chosen by the browser.
+ */
+export default async function HomePage({ params }: Props) {
   const { locale } = await params;
-  const { notice } = await searchParams;
   setRequestLocale(locale);
   const seo = await getTranslations("Seo");
   const home = await getTranslations("Home");
@@ -50,7 +52,9 @@ export default async function HomePage({ params, searchParams }: Props) {
           })),
         )}
       />
-      {notice === ACCOUNT_DELETED_NOTICE && <AccountDeletedNotice />}
+      <Suspense fallback={null}>
+        <AccountDeletedNotice />
+      </Suspense>
       <HomeHero />
       <HomeHowItWorks />
       <HomeFeatures />
