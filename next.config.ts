@@ -34,13 +34,19 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
       // `import text from "./file.md?raw"` gives the file content as a string.
       "*.md": { condition: { query: "?raw" }, type: "raw" },
     },
+  },
+  webpack: (config) => {
+    // Legal pages import Markdown with `?raw`. Webpack is required for production
+    // builds on Hostinger, whose glibc cannot load Turbopack's native bindings.
+    config.module.rules.push({
+      test: /\.md$/,
+      resourceQuery: /raw/,
+      type: "asset/source",
+    });
+    return config;
   },
 };
 
