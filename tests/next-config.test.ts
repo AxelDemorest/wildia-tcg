@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { hasRemoteMatch } from "next/dist/shared/lib/match-remote-pattern";
-import nextConfig from "@/next.config";
+import { imageRemotePatterns } from "@/lib/images/remote-patterns";
 
 // Next's own matcher decides which remote images /_next/image may fetch: the tests run URLs
-// through it, with the patterns of the real config.
+// through it, with the same patterns next.config.ts passes to the image proxy.
 function isAllowed(src: string): boolean {
-  return hasRemoteMatch([], nextConfig.images?.remotePatterns ?? [], new URL(src));
+  return hasRemoteMatch([], imageRemotePatterns(process.env.NEXT_PUBLIC_SUPABASE_URL), new URL(src));
 }
 
 describe("images.remotePatterns", () => {
